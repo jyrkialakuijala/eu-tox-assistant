@@ -63,6 +63,44 @@ test("a verified constant names the page it was read on", () => {
   visit(reference, "reference");
 });
 
+// as_published starts with the value in the unit of the source for most
+// constants; those are compared with the SI value. The rest are ranges, prose
+// or derived values and are listed by count, so that a new unparsed entry is
+// noticed.
+const PUBLISHED_UNITS = {
+  "g/mol": 1e-3, "mg/L": 1e-3, "mg/dL": 1e-2, "mg/kg": 1e-6, "L/kg": 1e-3, "g/mL": 1e3, "h": 3600, "g": 1e-3, "%": 1e-2,
+};
+
+test("SI values agree with the leading quantity of as_published", () => {
+  const pattern = /^(\d+(?:\.\d+)?) ?(g\/mol|mg\/L|mg\/dL|mg\/kg|L\/kg|g\/mL|h|g|%)(?![\w/])/;
+  let parsed = 0;
+  const unparsed = [];
+  for (const [where, constant] of constants(reference)) {
+    const found = pattern.exec(constant.as_published);
+    if (!found) {
+      unparsed.push(where);
+      continue;
+    }
+    parsed += 1;
+    close(constant.value, Number(found[1]) * PUBLISHED_UNITS[found[2]], 1e-9, where);
+  }
+  assert.ok(parsed >= 22, `parsed ${parsed}; unparsed: ${unparsed.join(", ")}`);
+  assert.ok(unparsed.length <= 14, `unparsed: ${unparsed.join(", ")}`);
+});
+
+test("body mass formulas in the data reproduce their published wording", () => {
+  const byId = Object.fromEntries(reference.body_mass_estimation.formulas.map((formula) => [formula.id, formula]));
+  for (const formula of Object.values(byId)) {
+    const stated = /= (\d+(?:\.\d+)?) x age in (month|year)s \+ (\d+)/.exec(formula.as_published);
+    assert.ok(stated, formula.id);
+    assert.equal(formula.slope, Number(stated[1]), formula.id);
+    assert.equal(formula.age_unit.name, stated[2], formula.id);
+    assert.equal(formula.intercept, Number(stated[3]), formula.id);
+  }
+  close(byId.infant.age_unit.seconds, MONTH);
+  close(byId.young_child.age_unit.seconds, JULIAN_YEAR);
+});
+
 test("dose bands ascend and end unbounded", () => {
   for (const [id, substance] of Object.entries(substances)) {
     if (!substance.dose_bands) continue;
@@ -160,9 +198,12 @@ test("paracetamol nomogram: classification and validity window", () => {
   assert.equal(at(75, 8).atOrAboveLine, true, "a value on the line is treated");
   assert.deepEqual(at(300, 2), { valid: false, reason: "before_validity_window" });
   assert.deepEqual(at(5, 30), { valid: false, reason: "after_validity_window" });
-  assert.equal(at(20, 15, "treatment_100").valid, true);
-  assert.deepEqual(at(20, 16, "treatment_100"), { valid: false, reason: "after_validity_window" }, "the UK line ends at 15 h");
-  assert.equal(at(20, 16, "treatment_150").valid, true);
+  assert.equal(at(20, 15, "treatment_100").extrapolated, false);
+  const late = at(20, 16, "treatment_100");
+  assert.equal(late.valid, true);
+  assert.equal(late.extrapolated, true, "beyond the second defining point of the UK line at 15 h");
+  close(late.threshold, 12.5 * MILLIGRAM_PER_LITRE);
+  assert.equal(at(20, 16, "treatment_150").extrapolated, false);
 });
 
 test("150 mg/L of paracetamol is 0.99 mmol/L", () => {
@@ -177,8 +218,9 @@ test("age-based body mass estimates", () => {
   assert.equal(estimateBodyMassFromAge(reference, 8 * JULIAN_YEAR + 1).estimate, 31);
   assert.equal(estimateBodyMassFromAge(reference, 30 * JULIAN_YEAR), null);
   const { range } = estimateBodyMassFromAge(reference, 3 * JULIAN_YEAR + 1);
-  close(range.low, 10.5);
-  close(range.high, 17.5);
+  close(range.low, 14 * reference.body_mass_estimation.range_factors.low);
+  close(range.high, 14 * reference.body_mass_estimation.range_factors.high);
+  assert.ok(range.low <= 8.4 + 1e-9 && range.high >= 19.6 - 1e-9, "the range is at least [0.6, 1.4] x estimate");
 });
 
 test("interval division gives the worst and best case", () => {
@@ -189,26 +231,26 @@ test("interval division gives the worst and best case", () => {
 
 test("band boundaries: the upper bound belongs to the next band", () => {
   const { bands } = substances.paracetamol.dose_bands;
-  assert.equal(bandOfDose(bands, 74.9 * MILLIGRAM_PER_KILOGRAM), "below_referral");
-  assert.equal(bandOfDose(bands, bands[0].upper.value), "possible_toxicity");
-  assert.equal(bandOfDose(bands, bands[1].upper.value), "probable_toxicity");
+  assert.equal(bandOfDose(bands, 74.9 * MILLIGRAM_PER_KILOGRAM), "below_75_mg_per_kg");
+  assert.equal(bandOfDose(bands, bands[0].upper.value), "from_75_below_150_mg_per_kg");
+  assert.equal(bandOfDose(bands, bands[1].upper.value), "from_150_mg_per_kg");
 });
 
 test("paracetamol: 2 to 5 g missing, child of 10 to 14 kg", () => {
   const result = assessIngestion({ substance: substances.paracetamol, amount: interval(2 * GRAM, 5 * GRAM), bodyMass: interval(10, 14) });
   close(result.dosePerBodyMass.low, 142.857 * MILLIGRAM_PER_KILOGRAM, 1e-5);
   close(result.dosePerBodyMass.high, 500 * MILLIGRAM_PER_KILOGRAM);
-  assert.equal(result.bestCaseBand, "possible_toxicity");
-  assert.equal(result.worstCaseBand, "probable_toxicity");
-  assert.equal(result.reachesAbsoluteReferralMass, null, "the 10 g rule needs a known age of 6 years or more");
+  assert.equal(result.bestCaseBand, "from_75_below_150_mg_per_kg");
+  assert.equal(result.worstCaseBand, "from_150_mg_per_kg");
+  assert.equal(result.reachesAbsoluteReferralMass, false, "unknown age: the 10 g rule is evaluated, and 5 g does not reach it");
 });
 
 test("paracetamol: the 10 g rule applies from 6 years of age", () => {
   const adult = { substance: substances.paracetamol, amount: interval(12 * GRAM), bodyMass: interval(90) };
   assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).reachesAbsoluteReferralMass, true);
-  assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).worstCaseBand, "possible_toxicity");
+  assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).worstCaseBand, "from_75_below_150_mg_per_kg");
   assert.equal(assessIngestion({ ...adult, age: 3 * JULIAN_YEAR }).reachesAbsoluteReferralMass, null);
-  assert.equal(assessIngestion(adult).reachesAbsoluteReferralMass, null);
+  assert.equal(assessIngestion(adult).reachesAbsoluteReferralMass, true, "unknown age is the worst case: the rule applies");
 });
 
 test("iron: ten 325 mg ferrous sulfate tablets, 13 kg child", () => {
@@ -265,7 +307,10 @@ test("likelihood table rows sum to 1", () => {
 });
 
 test("no findings: uniform posterior over all classes", () => {
-  const result = classifyToxidrome(toxidromes, {});
+  const classification = classifyToxidrome(toxidromes, {});
+  assert.equal(classification.likelihoodsVerified, false, "the table is expert-elicited");
+  assert.deepEqual(classification.strengths, toxidromes.strengths);
+  const result = classification.posteriors;
   const classCount = Object.keys(toxidromes.classes).length + 1;
   for (const { posterior } of result) close(posterior, 1 / classCount, 1e-12);
   close(posteriorEntropy(result), Math.log2(classCount), 1e-12);
@@ -282,7 +327,7 @@ const vignettes = [
 
 for (const [expected, findings] of vignettes) {
   test(`toxidrome vignette: ${expected}`, () => {
-    const result = classifyToxidrome(toxidromes, findings);
+    const result = classifyToxidrome(toxidromes, findings).posteriors;
     close(result.reduce((sum, { posterior }) => sum + posterior, 0), 1, 1e-12);
     assert.equal(result[0].id, expected, JSON.stringify(result));
     assert.ok(result[0].posterior > 0.5, JSON.stringify(result));
@@ -294,21 +339,37 @@ test("skin moisture separates anticholinergic from sympathomimetic", () => {
   const gains = expectedInformationGain(toxidromes, shared);
   assert.ok(gains.every(({ gain }) => gain >= -1e-12), "information gain is non-negative");
   assert.ok(["skin", "neuromuscular", "bowel_sounds", "secretions"].includes(gains[0].feature), JSON.stringify(gains));
-  assert.equal(classifyToxidrome(toxidromes, { ...shared, skin: "dry" })[0].id, "anticholinergic");
-  assert.notEqual(classifyToxidrome(toxidromes, { ...shared, skin: "diaphoretic" })[0].id, "anticholinergic");
+  assert.equal(classifyToxidrome(toxidromes, { ...shared, skin: "dry" }).posteriors[0].id, "anticholinergic");
+  assert.notEqual(classifyToxidrome(toxidromes, { ...shared, skin: "diaphoretic" }).posteriors[0].id, "anticholinergic");
 });
 
 test("an atypical finding lowers but never zeroes a posterior", () => {
-  const result = classifyToxidrome(toxidromes, { pupils: "mydriasis", respiratory_rate: "low", mental_state: "depressed" });
+  const result = classifyToxidrome(toxidromes, { pupils: "mydriasis", respiratory_rate: "low", mental_state: "depressed" }).posteriors;
   for (const { posterior } of result) assert.ok(posterior > 0);
   assert.ok(result.some(({ id }) => id === BACKGROUND_CLASS));
 });
 
 test("priors shift the posterior; unknown findings are rejected", () => {
   const findings = { pupils: "miosis" };
-  const flat = classifyToxidrome(toxidromes, findings).find(({ id }) => id === "opioid").posterior;
-  const informed = classifyToxidrome(toxidromes, findings, { priors: { opioid: 5, cholinergic: 1, [BACKGROUND_CLASS]: 1 } }).find(({ id }) => id === "opioid").posterior;
+  const flat = classifyToxidrome(toxidromes, findings).posteriors.find(({ id }) => id === "opioid").posterior;
+  const informed = classifyToxidrome(toxidromes, findings, { priors: { opioid: 5, cholinergic: 1, [BACKGROUND_CLASS]: 1 } }).posteriors.find(({ id }) => id === "opioid").posterior;
   assert.ok(informed > flat);
   assert.throws(() => classifyToxidrome(toxidromes, { pupils: "square" }));
   assert.throws(() => classifyToxidrome(toxidromes, { aura: "purple" }));
+});
+
+test("priors: a class left out keeps weight 1, an unknown class is an error", () => {
+  const findings = { pupils: "miosis" };
+  const partial = classifyToxidrome(toxidromes, findings, { priors: { opioid: 5 } }).posteriors;
+  assert.ok(partial.find(({ id }) => id === BACKGROUND_CLASS).posterior > 0, "the background class survives");
+  close(partial.reduce((sum, { posterior }) => sum + posterior, 0), 1, 1e-12);
+  assert.throws(() => classifyToxidrome(toxidromes, findings, { priors: { opiod: 5 } }), /unknown class/);
+  assert.throws(() => classifyToxidrome(toxidromes, findings, { priors: { opioid: Number.NaN } }));
+  const allZero = Object.fromEntries([...Object.keys(toxidromes.classes), BACKGROUND_CLASS].map((id) => [id, 0]));
+  assert.throws(() => classifyToxidrome(toxidromes, findings, { priors: allZero }));
+});
+
+test("organophosphate pattern ranks cholinergic first", () => {
+  const { posteriors } = classifyToxidrome(toxidromes, { secretions: "increased", respiratory_rate: "low", mental_state: "depressed" });
+  assert.equal(posteriors[0].id, "cholinergic", JSON.stringify(posteriors));
 });

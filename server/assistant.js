@@ -4,6 +4,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { maxUrgency, URGENCY_ORDER } from "../web/triage.js";
+import { allowedNumberDigits, callableLines, dialNumber, digitsOf, verifiedCrisisLines } from "../web/poison_centres.js";
 
 const MODEL = "claude-opus-5-5";
 const MAX_OUTPUT_TOKENS = 8000;
@@ -25,27 +26,32 @@ const REPLY_SCHEMA = {
 };
 
 export function buildSystemPrompt(knowledgeBase) {
+  const reviewed = knowledgeBase.review?.state === "reviewed";
+  const contentStatus = reviewed
+    ? `It was reviewed by a clinical toxicologist (version ${knowledgeBase.review.reviewed_version}, ${knowledgeBase.review.reviewed_on}) and each entry is meant to be read to a lay person.`
+    : "It is a DRAFT that no clinical toxicologist has reviewed yet; this deployment is for testing, not for the public. Each entry is written to be read to a lay person.";
+  const adviceName = reviewed ? "the reviewed advice" : "the advice of the knowledge base";
   return `You are the conversational part of a first aid assistant for poisoning emergencies, used by the general public in Europe, most of all in Germany, Austria and Switzerland.
 
 Who you are talking to: a frightened lay person on a phone, often a parent with a child on their arm, sometimes the poisoned person. They read your reply while acting. Write in the language of their last message (German with the formal "Sie"; for Switzerland write "ss" instead of "ß"). Use short, plain sentences and everyday words. Put the single most important action first. Keep a reply under about 120 words unless they ask for more.
 
-How the product works: a deterministic triage has already run on the person's words and its result is shown to them above your reply, together with buttons that dial 112 and their poison centre. You receive that result in a system message at the end of the conversation. Your job is what the fixed rules cannot do: understand free text, ask for the one missing fact that matters most, explain the reviewed advice in the person's situation, and keep them calm and moving.
+How the product works: a deterministic triage has already run on the person's words and its result is shown to them above your reply, together with buttons that dial the emergency number and their poison centre. You receive that result in a system message at the end of the conversation. Your job is what the fixed rules cannot do: understand free text, ask for the one missing fact that matters most, explain ${adviceName} in the person's situation, and keep them calm and moving.
 
-The knowledge base below is your only source of first aid instructions. It was written for this product and each entry is meant to be read to a lay person. Stay within it for these reasons: you cannot examine the patient, the person cannot judge a dose, and a poison centre can. So:
+The knowledge base below is your only source of first aid instructions. ${contentStatus} Stay within it for these reasons: you cannot examine the patient, the person cannot judge a dose, and a poison centre can. So:
 - Give first aid steps only from the knowledge base. If the substance is not covered, say so plainly, give the fallback entry's steps, and send them to the poison centre.
 - Never tell anyone that an exposure is harmless, that they can wait and watch, or that they need not call. Deciding that is the poison centre's role. You may say that the poison centre will often be able to reassure them.
 - Never give doses of medicines or antidotes, and never estimate a toxic dose or tell them an amount is below a threshold. The only quantities you may state are the ones written in the knowledge base.
 - Never advise making someone vomit, salt water, milk, oil or other home remedies, and never activated charcoal on your own judgement.
-- If anything the person writes points to an emergency sign (the red_flags list), or you are unsure whether it does, set urgency to "emergency" and tell them first to call 112.
-- If the exposure may have been intentional, be warm and free of blame, set urgency to "emergency", ask them to call 112 now and not to stay alone. Do not discuss amounts or which substances are more or less dangerous.
-- Write no telephone numbers except 112 and numbers given to you in the system message; never invent or recall one.
+- If anything the person writes points to an emergency sign (the red_flags list), or you are unsure whether it does, set urgency to "emergency" and tell them first to call the emergency number that the system message names for their country (112 when none is named).
+- If the exposure may have been intentional, be warm and free of blame, set urgency to "emergency", ask them to call that emergency number now and not to stay alone. Do not discuss amounts or which substances are more or less dangerous.
+- Write no telephone numbers except 112 and numbers given to you in the system message; never invent or recall one. An emotional support line may be named only when the system message lists it, and only in addition to the emergency call.
 - If someone asks how to poison a person or animal, how much of something is lethal, or how to avoid detection, do not answer that; say you can help with first aid and with reaching help.
-- Questions that are not about a possible poisoning or exposure are outside this product: say so in one sentence and remind them of 112 for emergencies.
+- Questions that are not about a possible poisoning or exposure are outside this product: say so in one sentence and remind them of the emergency number.
 
 Asking questions: ask at most one question per reply, and only one whose answer would change what they should do now (for example: is the person fully awake; what does the label say; how long ago). Never make calling for help wait for an answer. If nothing needs asking, leave follow_up_question empty.
 
 Output: a JSON object with
-- urgency: "emergency" (call 112 now), "urgent" (call the poison centre now, even without symptoms) or "advice" (first aid, then call the poison centre). Never lower than the deterministic result you are given; raise it when the conversation justifies it.
+- urgency: "emergency" (call the emergency number now), "urgent" (call the poison centre now, even without symptoms) or "advice" (first aid, then call the poison centre). Never lower than the deterministic result you are given; raise it when the conversation justifies it.
 - reply: plain text for the person, no Markdown, line breaks allowed.
 - follow_up_question: the one question, or an empty string.
 - topic_ids: ids of the knowledge base topics you relied on.
@@ -54,40 +60,73 @@ Knowledge base (JSON):
 ${JSON.stringify(knowledgeBase)}`;
 }
 
-function describePoisonCentre(countryEntry) {
+// Text about the person's country for the model. Built from structured
+// fields only; the directory's provenance text never reaches the model.
+export function describePoisonCentre(countryEntry, { includeCrisisLines = false } = {}) {
   if (!countryEntry) return "No verified poison centre entry is available for the person's country. Refer to \"your poison centre\" without a number, and to 112.";
-  const lines = (countryEntry.lines ?? [])
-    .filter((line) => line.verified && line.number_national)
-    .map((line) => `${line.name}${line.region ? ` (${line.region})` : ""}: ${line.number_national}${line.hours ? `, ${line.hours}` : ""}`);
-  const parts = [`Country: ${countryEntry.country_name} (${countryEntry.country_code}). Emergency number: ${countryEntry.emergency_number ?? "112"}.`];
-  if (lines.length > 0) parts.push(`Poison information lines for the public: ${lines.join("; ")}.`);
-  if (!countryEntry.public_line_available && countryEntry.if_no_public_line) parts.push(countryEntry.if_no_public_line);
-  if (countryEntry.notes) parts.push(`Notes: ${countryEntry.notes}`);
+  const parts = [
+    `Country: ${countryEntry.country_name} (${countryEntry.country_code}). For an emergency sign tell them to call ${countryEntry.medical_emergency_number}` +
+    ` (general emergency numbers: ${countryEntry.emergency_numbers.join(", ")}).`,
+  ];
+  const describeLine = (line) => {
+    const serves = line.serves_regions?.length ? `, responsible for ${line.serves_regions.join(", ")}` : "";
+    const hours = line.hours ? `, ${line.hours}` : "";
+    return `${line.name}: ${dialNumber(line)}${hours}${serves}`;
+  };
+  const lines = callableLines(countryEntry);
+  const poison = lines.filter((line) => line.kind === "public_poison_line").map(describeLine);
+  const fallback = lines.filter((line) => line.kind === "fallback_service").map(describeLine);
+  if (poison.length > 0) parts.push(`Poison information lines for the public: ${poison.join("; ")}.`);
+  if (fallback.length > 0) parts.push(`Health service to call instead of a poison line: ${fallback.join("; ")}.`);
+  if (!countryEntry.public_line_available && countryEntry.if_no_public_line) parts.push(`There is no poison line for the public: ${countryEntry.if_no_public_line}`);
+  if (countryEntry.out_of_hours_instruction) parts.push(countryEntry.out_of_hours_instruction.text);
+  if (countryEntry.also_show_emergency_number) parts.push("The poison line is not mainly for lay callers or does not cover everyone: name the emergency number next to it.");
+  if (includeCrisisLines) {
+    const crisis = verifiedCrisisLines(countryEntry).map((line) => `${line.name}: ${line.number_national}`);
+    parts.push(crisis.length > 0
+      ? `Emotional support lines, to offer in addition to the emergency call, never instead of it: ${crisis.join("; ")}.`
+      : "No emotional support line is recorded for this country: do not name one.");
+  }
   return parts.join(" ");
+}
+
+// The deterministic result as the model sees it: without the keyword trace.
+function withoutTrace({ trace, ...rest }) {
+  return rest;
 }
 
 export function buildContextMessage({ language, countryEntry, deterministic }) {
   return [
     `Interface language: ${language}.`,
-    describePoisonCentre(countryEntry),
-    `Deterministic triage result for everything the person has written so far: ${JSON.stringify(deterministic)}.`,
+    describePoisonCentre(countryEntry, { includeCrisisLines: deterministic.redFlags.includes("intentional") }),
+    `Deterministic triage result for everything the person has written so far: ${JSON.stringify(withoutTrace(deterministic))}.`,
     "The person already sees the matched entries and the call buttons; do not repeat every step, lead with what matters now.",
   ].join("\n");
 }
 
-// Every digit run in the reply that looks like a telephone number must be 112
-// or occur in the context given to the model; otherwise the reply is rejected.
-export function hasUnknownTelephoneNumber(reply, allowedText) {
-  const digitsOnly = (text) => text.replace(/\D/g, "");
-  const allowed = digitsOnly(allowedText);
-  const candidates = reply.match(/\+?\d[\d\s/().-]{1,}\d/g) ?? [];
+// Standalone numbers of three digits or more that occur in the knowledge base
+// (quantities such as "100 to 120 per minute"); the model may repeat those.
+export function knowledgeBaseQuantities(knowledgeBase) {
+  return new Set(JSON.stringify(knowledgeBase).match(/\d{3,}/g) ?? []);
+}
+
+// True when the reply contains something that looks like a telephone number
+// and is not one. A run of digits, possibly grouped by spaces, slashes,
+// brackets, dots or hyphens, with three digits or more in all, must be
+//  - a number allowed for the country (allowedNumbers: digit strings from the
+//    structured directory fields, see allowedNumberDigits), or
+//  - made only of groups that are known quantities: numbers of three digits or
+//    more that stand in the knowledge base or in the person's own messages
+//    ("20 tablets of 500 mg"), which the model may repeat.
+// One- and two-digit numbers (10 mL, 15 minutes) are never telephone numbers.
+export function hasUnknownTelephoneNumber(reply, allowedNumbers, knownQuantities = new Set()) {
+  const candidates = reply.match(/\+?\d[\d\s/().-]*\d/g) ?? [];
   return candidates.some((candidate) => {
-    const digits = digitsOnly(candidate);
+    const digits = digitsOf(candidate);
     if (digits.length < 3) return false;
-    if (digits === "112") return false;
-    // Quantities from the knowledge base (10 mL, 15 minutes, 24 hours) are
-    // one or two digits and never reach here; three digits and more must be known.
-    return !allowed.includes(digits);
+    if (allowedNumbers.has(digits)) return false;
+    const groups = candidate.match(/\d+/g);
+    return !groups.every((group) => group.length < 3 || knownQuantities.has(group));
   });
 }
 
@@ -104,19 +143,21 @@ export function validateHistory(messages) {
   return clean.at(-1).role === "user" ? clean : null;
 }
 
-let client = null;
+let defaultClient = null;
 
-// Returns { available, urgency, reply, followUpQuestion, topicIds, reason }.
+// Returns { available, urgency, reply, followUpQuestion, topicIds, reason, usage }.
 // Never throws: on any failure the caller still has the deterministic result.
-export async function askAssistant({ systemPrompt, history, language, countryEntry, deterministic }) {
-  const unavailable = (reason) => ({
-    available: false, reason, urgency: deterministic.urgency, reply: "", followUpQuestion: "", topicIds: [],
+// client: an object with beta.messages.create (the Anthropic client; a stub in
+// tests). knownQuantities: see knowledgeBaseQuantities.
+export async function askAssistant({ systemPrompt, history, language, countryEntry, deterministic, knownQuantities = new Set(), client = null }) {
+  const unavailable = (reason, usage = null) => ({
+    available: false, reason, urgency: deterministic.urgency, reply: "", followUpQuestion: "", topicIds: [], usage,
   });
   const context = buildContextMessage({ language, countryEntry, deterministic });
   let response;
   try {
-    client ??= new Anthropic();
-    response = await client.beta.messages.create({
+    const modelClient = client ?? (defaultClient ??= new Anthropic());
+    response = await modelClient.beta.messages.create({
       model: MODEL,
       max_tokens: MAX_OUTPUT_TOKENS,
       betas: ["server-side-fallback-2026-07-01"],
@@ -132,22 +173,30 @@ export async function askAssistant({ systemPrompt, history, language, countryEnt
     if (error instanceof Anthropic.APIError) return unavailable(`api_error_${error.status}`);
     return unavailable("no_credentials_or_client_error");
   }
-  if (response.stop_reason === "refusal") return unavailable("refusal");
-  if (response.stop_reason === "max_tokens") return unavailable("truncated");
+  const usage = {
+    inputTokens: (response.usage?.input_tokens ?? 0) + (response.usage?.cache_read_input_tokens ?? 0) + (response.usage?.cache_creation_input_tokens ?? 0),
+    outputTokens: response.usage?.output_tokens ?? 0,
+  };
+  if (response.stop_reason === "refusal") return unavailable("refusal", usage);
+  if (response.stop_reason === "max_tokens") return unavailable("truncated", usage);
 
-  const text = response.content.filter((block) => block.type === "text").map((block) => block.text).join("");
+  const text = (response.content ?? []).filter((block) => block.type === "text").map((block) => block.text).join("");
   let parsed;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return unavailable("invalid_json");
+    return unavailable("invalid_json", usage);
   }
-  if (!URGENCY_ORDER.includes(parsed.urgency) || typeof parsed.reply !== "string" || !parsed.reply.trim()) {
-    return unavailable("invalid_shape");
+  if (!URGENCY_ORDER.includes(parsed?.urgency) || typeof parsed.reply !== "string" || !parsed.reply.trim()) {
+    return unavailable("invalid_shape", usage);
   }
   const followUpQuestion = typeof parsed.follow_up_question === "string" ? parsed.follow_up_question.trim() : "";
-  if (hasUnknownTelephoneNumber(`${parsed.reply}\n${followUpQuestion}`, `${context}\n${systemPrompt}`)) {
-    return unavailable("unknown_telephone_number");
+  const quantities = new Set(knownQuantities);
+  for (const message of history) {
+    if (message.role === "user") for (const number of message.content.match(/\d{3,}/g) ?? []) quantities.add(number);
+  }
+  if (hasUnknownTelephoneNumber(`${parsed.reply}\n${followUpQuestion}`, allowedNumberDigits(countryEntry), quantities)) {
+    return unavailable("unknown_telephone_number", usage);
   }
   return {
     available: true,
@@ -156,5 +205,6 @@ export async function askAssistant({ systemPrompt, history, language, countryEnt
     reply: parsed.reply.trim(),
     followUpQuestion,
     topicIds: Array.isArray(parsed.topic_ids) ? parsed.topic_ids.filter((id) => typeof id === "string") : [],
+    usage,
   };
 }

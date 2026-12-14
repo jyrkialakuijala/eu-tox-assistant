@@ -7,7 +7,8 @@
 //  - Any red flag forces "emergency".
 //  - Text that matches no topic falls back to "urgent" (unknown substance).
 //  - Matching errs towards escalation; the only de-escalating mechanism is the
-//    negation window in front of a red flag phrase ("not unconscious").
+//    negation window in front of a red flag phrase ("not unconscious"), and
+//    every match it suppresses is reported in the result's trace.
 
 export const URGENCY_ORDER = ["advice", "urgent", "emergency"];
 
@@ -25,22 +26,61 @@ export function normalize(text) {
   return " " + lowered.replace(/[^a-z0-9]+/g, " ").trim() + " ";
 }
 
+// Clause separators: comma, semicolon, colon, exclamation and question mark,
+// line break, and a full stop that ends a word ("K.-o.-Tropfen" is not split).
+const CLAUSE_SEPARATOR = /[,;:!?\n]+|\.(?=\s|$)/;
+
+// Normalised text plus the offsets at which a new clause starts. A negation
+// word never reaches across a clause boundary: in "No, he's not breathing"
+// the "no" answers a question and negates nothing that follows.
+export function normalizeWithClauses(text) {
+  let normalized = " ";
+  const clauseStarts = [0];
+  for (const clause of String(text ?? "").split(CLAUSE_SEPARATOR)) {
+    const part = normalize(clause).trim();
+    if (!part) continue;
+    if (normalized.length > 1) clauseStarts.push(normalized.length);
+    normalized += part + " ";
+  }
+  return { text: normalized, clauseStarts };
+}
+
 const SHORT_KEYWORD_LENGTH = 4;
 const SHORT_KEYWORD_SUFFIXES = ["", "s", "es", "e", "n", "en"];
-const NEGATION_TOKENS = new Set([
-  "no", "not", "never", "without", "isn", "doesn", "don", "wasn", "didn", "hasn", "neither", "nor",
-  "kein", "keine", "keinen", "keiner", "keinem", "keinerlei", "nicht", "ohne", "nie", "niemals", "weder", "noch",
+
+// Negation words, by how far in front of a red flag phrase they still negate
+// it, counted in tokens within the same clause.
+//  - Verb negators ("is not unconscious", "ist nicht mehr bewusstlos"): 3.
+//  - Determiners ("no seizure", "keine starke Atemnot", "without"): 2, so that
+//    "No he is not breathing" is not read as a negated "not breathing".
+//  - Second halves of correlatives ("nor", German "noch") negate only when the
+//    first half ("neither", "weder") stands earlier in the clause. German
+//    "noch" alone means "still": "noch bewusstlos" is an emergency.
+const VERB_NEGATORS = new Set([
+  "not", "never", "isn", "doesn", "don", "wasn", "didn", "hasn", "aren", "weren",
+  "nicht", "nie", "niemals",
 ]);
-const NEGATION_WINDOW_TOKENS = 3;
+const DETERMINER_NEGATORS = new Set([
+  "no", "without", "neither",
+  "kein", "keine", "keinen", "keiner", "keinem", "keinerlei", "ohne", "weder",
+]);
+const CORRELATIVE_SECOND = new Map([["nor", "neither"], ["noch", "weder"]]);
+const VERB_NEGATION_WINDOW = 3;
+const DETERMINER_NEGATION_WINDOW = 2;
 
 function compileKeyword(raw) {
   const anywhere = raw.startsWith("*");
   const body = normalize(anywhere ? raw.slice(1) : raw).trim();
-  return { body, anywhere };
+  return { raw, body, anywhere };
 }
 
 // All occurrences of one compiled keyword in normalised text, as [start, end).
-function findKeyword(text, keyword) {
+// A plain keyword matches at the start of a word; one of SHORT_KEYWORD_LENGTH
+// characters or fewer must in addition be a whole word apart from an
+// inflection suffix ("gas" must not match "gasoline"). A starred keyword
+// matches anywhere inside a word, whatever its length: the star is the
+// editor's explicit choice for German compounds ("*pilz" in "Giftpilz").
+export function findKeyword(text, keyword) {
   const spans = [];
   const { body, anywhere } = keyword;
   if (!body) return spans;
@@ -50,27 +90,40 @@ function findKeyword(text, keyword) {
     if (at < 0) break;
     from = at + 1;
     const end = at + body.length;
-    if (!anywhere && text[at - 1] !== " ") continue;
-    if (body.length <= SHORT_KEYWORD_LENGTH) {
-      // Short keywords must be a whole word, apart from an inflection suffix.
-      const restEnd = text.indexOf(" ", end);
-      const rest = text.slice(end, restEnd < 0 ? text.length : restEnd);
-      if (!SHORT_KEYWORD_SUFFIXES.includes(rest)) continue;
-      if (anywhere && text[at - 1] !== " ") continue;
+    if (!anywhere) {
+      if (text[at - 1] !== " ") continue;
+      if (body.length <= SHORT_KEYWORD_LENGTH) {
+        const restEnd = text.indexOf(" ", end);
+        const rest = text.slice(end, restEnd < 0 ? text.length : restEnd);
+        if (!SHORT_KEYWORD_SUFFIXES.includes(rest)) continue;
+      }
     }
     spans.push([at, end]);
   }
   return spans;
 }
 
-function isNegated(text, start) {
-  const before = text.slice(0, start).trim().split(" ");
-  return before.slice(-NEGATION_WINDOW_TOKENS).some((token) => NEGATION_TOKENS.has(token));
+// The negation word that suppresses a phrase starting at `start`, or null.
+function negatorOf(text, clauseStarts, start) {
+  let clauseStart = 0;
+  for (const offset of clauseStarts) {
+    if (offset <= start) clauseStart = offset;
+  }
+  const tokens = text.slice(clauseStart, start).trim().split(" ").filter(Boolean);
+  for (let distance = 1; distance <= Math.min(VERB_NEGATION_WINDOW, tokens.length); distance += 1) {
+    const token = tokens[tokens.length - distance];
+    if (VERB_NEGATORS.has(token)) return token;
+    if (distance <= DETERMINER_NEGATION_WINDOW) {
+      if (DETERMINER_NEGATORS.has(token)) return token;
+      const firstHalf = CORRELATIVE_SECOND.get(token);
+      if (firstHalf && tokens.slice(0, tokens.length - distance).includes(firstHalf)) return token;
+    }
+  }
+  return null;
 }
 
 function allKeywords(entry) {
-  const keywords = entry.keywords ?? {};
-  return Object.values(keywords).flat();
+  return Object.values(entry.keywords ?? {}).flat();
 }
 
 // Compiles the knowledge base once. Keywords of every language are merged:
@@ -91,29 +144,31 @@ export function compileKnowledgeBase(knowledgeBase) {
   };
 }
 
-function collectMatches(text, compiledEntries, { skipNegated }) {
+function collectMatches(text, compiledEntries, kind) {
   const matches = [];
   for (const { entry, keywords } of compiledEntries) {
     for (const keyword of keywords) {
       for (const [start, end] of findKeyword(text, keyword)) {
-        if (skipNegated && isNegated(text, start)) continue;
-        matches.push({ id: entry.id, entry, start, end });
+        matches.push({ kind, id: entry.id, entry, keyword: keyword.raw, start, end, suppressedBy: null });
       }
     }
   }
   return matches;
 }
 
-// Drops a match whose span lies strictly inside a longer match of another
+// Marks a match whose span lies strictly inside a longer match of another
 // entry: "dishwasher tablet" must not also count as "tablet".
-function dropContainedMatches(matches) {
-  return matches.filter((inner) => !matches.some((outer) =>
-    outer.id !== inner.id &&
-    outer.start <= inner.start && inner.end <= outer.end &&
-    (outer.end - outer.start) > (inner.end - inner.start)));
+function markContainedMatches(matches) {
+  for (const inner of matches) {
+    const outer = matches.find((other) =>
+      (other.kind !== inner.kind || other.id !== inner.id) &&
+      other.start <= inner.start && inner.end <= other.end &&
+      (other.end - other.start) > (inner.end - inner.start));
+    if (outer) inner.suppressedBy = { reason: "contained", in: `${outer.kind}:${outer.id}` };
+  }
 }
 
-function rankById(matches) {
+function rankTopics(matches) {
   const best = new Map();
   for (const match of matches) {
     const length = match.end - match.start;
@@ -121,34 +176,52 @@ function rankById(matches) {
     if (!known || length > known.length) best.set(match.id, { entry: match.entry, length });
   }
   return [...best.values()].sort((a, b) =>
-    URGENCY_ORDER.indexOf(b.entry.urgency ?? "advice") - URGENCY_ORDER.indexOf(a.entry.urgency ?? "advice") ||
-    b.length - a.length);
+    URGENCY_ORDER.indexOf(b.entry.urgency) - URGENCY_ORDER.indexOf(a.entry.urgency) || b.length - a.length)
+    .map((ranked) => ranked.entry.id);
 }
 
 // input: { text: string, checkedRedFlags?: string[], routes?: string[] }
 // output: { urgency, redFlags: id[], topics: id[], routes: id[], outOfScope: id[],
-//           usedFallback: boolean }
+//           usedFallback: boolean, trace: match[] }
+// trace lists every keyword match as { kind, id, keyword, start, end,
+// suppressedBy }, offsets into the normalised text; suppressedBy is null for a
+// match that counted, { reason: "negation", by } for a red flag phrase behind
+// a negation word, { reason: "contained", in } for a match inside a longer one.
 export function triage(compiled, input) {
-  const text = normalize(input.text);
+  const { text, clauseStarts } = normalizeWithClauses(input.text);
   const hasText = text.trim().length > 0;
+  const kb = compiled.knowledgeBase;
 
+  const redFlagMatches = collectMatches(text, compiled.redFlags, "red_flag");
+  for (const match of redFlagMatches) {
+    const by = negatorOf(text, clauseStarts, match.start);
+    if (by) match.suppressedBy = { reason: "negation", by };
+  }
   const redFlagIds = new Set(input.checkedRedFlags ?? []);
-  for (const match of collectMatches(text, compiled.redFlags, { skipNegated: true })) redFlagIds.add(match.id);
+  for (const match of redFlagMatches) {
+    if (!match.suppressedBy) redFlagIds.add(match.id);
+  }
 
-  const topicMatches = collectMatches(text, compiled.topics, { skipNegated: false });
-  const routeMatches = collectMatches(text, compiled.routes, { skipNegated: false });
   // Containment is judged over topics and routes together ("gas heater" is a
   // carbon monoxide topic match and also contains the route keyword "gas").
-  const kept = dropContainedMatches([
-    ...topicMatches.map((m) => ({ ...m, kind: "topic" })),
-    ...routeMatches.map((m) => ({ ...m, id: "route:" + m.id, kind: "route" })),
-  ]);
-  const topics = rankById(kept.filter((m) => m.kind === "topic")).map((r) => r.entry.id);
+  const contentMatches = [
+    ...collectMatches(text, compiled.topics, "topic"),
+    ...collectMatches(text, compiled.routes, "route"),
+  ];
+  markContainedMatches(contentMatches);
+  const counted = contentMatches.filter((match) => !match.suppressedBy);
+  const topics = rankTopics(counted.filter((match) => match.kind === "topic"));
   const routeIds = new Set(input.routes ?? []);
-  for (const match of kept.filter((m) => m.kind === "route")) routeIds.add(match.entry.id);
-  const routes = compiled.knowledgeBase.routes.map((r) => r.id).filter((id) => routeIds.has(id));
+  for (const match of counted) {
+    if (match.kind === "route") routeIds.add(match.id);
+  }
+  const routes = kb.routes.map((route) => route.id).filter((id) => routeIds.has(id));
 
-  if (redFlagIds.has("intentional") && !topics.includes("self_harm")) topics.unshift("self_harm");
+  // A red flag may name a topic that it brings with it (adds_topic in the
+  // knowledge base): an intentional ingestion always shows the self-harm entry.
+  for (const flag of kb.red_flags) {
+    if (flag.adds_topic && redFlagIds.has(flag.id) && !topics.includes(flag.adds_topic)) topics.unshift(flag.adds_topic);
+  }
 
   const outOfScope = compiled.outOfScope
     .filter(({ keywords }) => keywords.some((keyword) => findKeyword(text, keyword).length > 0))
@@ -158,18 +231,20 @@ export function triage(compiled, input) {
 
   let urgency = "advice";
   const byId = (list, id) => list.find((entry) => entry.id === id);
-  for (const id of topics) urgency = maxUrgency(urgency, byId(compiled.knowledgeBase.topics, id).urgency);
-  for (const id of routes) urgency = maxUrgency(urgency, byId(compiled.knowledgeBase.routes, id).urgency);
-  if (usedFallback) urgency = maxUrgency(urgency, compiled.knowledgeBase.fallback.urgency);
+  for (const id of topics) urgency = maxUrgency(urgency, byId(kb.topics, id).urgency);
+  for (const id of routes) urgency = maxUrgency(urgency, byId(kb.routes, id).urgency);
+  if (usedFallback) urgency = maxUrgency(urgency, kb.fallback.urgency);
   if (redFlagIds.size > 0) urgency = "emergency";
 
   return {
     urgency,
-    redFlags: compiled.knowledgeBase.red_flags.map((f) => f.id).filter((id) => redFlagIds.has(id)),
+    redFlags: kb.red_flags.map((flag) => flag.id).filter((id) => redFlagIds.has(id)),
     topics,
     routes,
     outOfScope,
     usedFallback,
+    trace: [...redFlagMatches, ...contentMatches].map(({ kind, id, keyword, start, end, suppressedBy }) =>
+      ({ kind, id, keyword, start, end, suppressedBy })),
   };
 }
 

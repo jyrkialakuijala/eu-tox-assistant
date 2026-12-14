@@ -6,30 +6,23 @@
 // the reported band of an ingestion is the band of the highest possible dose
 // per body mass.
 
-import { JULIAN_YEAR, MONTH, interval, divideIntervals, scaleInterval } from "./units.js";
+import { interval, divideIntervals, scaleInterval } from "./units.js";
 import { exponentialLine } from "./toxicokinetics.js";
 
-// Relative half-width of the body mass interval around an age-based estimate.
-// Assumption (not from the cited source): +-25 % spans roughly the 3rd to 97th
-// weight-for-age centiles of European children.
-export const BODY_MASS_RELATIVE_SPREAD = 0.25;
-
-// Age (s) -> { estimate, range } in kg, or null outside 0 to 13 years.
-// Formulas: Advanced Paediatric Life Support (see body_mass_estimation in the
-// reference data): infant 0.5 x months + 4; 1 to 5 years 2 x years + 8;
-// 6 to 12 years 3 x years + 7.
+// Age (s) -> { formula, estimate, range } in kg, or null outside the ages the
+// formulas cover (0 to 13 years). Formula, coefficients and the factors of the
+// range all come from body_mass_estimation in the reference data:
+//   estimate = slope x floor(age / age_unit) + intercept
+//   range = [range_factors.low, range_factors.high] x estimate
+// The range is what the worst-case dose per body mass rests on when no weight
+// is known; its factors are an uncited assumption (see the reference data).
 export function estimateBodyMassFromAge(reference, age) {
   if (!(age >= 0)) throw new RangeError("age must be non-negative");
-  const formula = reference.body_mass_estimation.formulas.find((f) => age >= f.age_from && age < f.age_until);
+  const { formulas, range_factors: factors } = reference.body_mass_estimation;
+  const formula = formulas.find((f) => age >= f.age_from && age < f.age_until);
   if (!formula) return null;
-  const years = Math.floor(age / JULIAN_YEAR);
-  const months = Math.floor(age / MONTH);
-  const estimate = { infant: 0.5 * months + 4, young_child: 2 * years + 8, older_child: 3 * years + 7 }[formula.id];
-  return {
-    formula: formula.id,
-    estimate,
-    range: interval(estimate * (1 - BODY_MASS_RELATIVE_SPREAD), estimate * (1 + BODY_MASS_RELATIVE_SPREAD)),
-  };
+  const estimate = formula.slope * Math.floor(age / formula.age_unit.seconds) + formula.intercept;
+  return { formula: formula.id, estimate, range: interval(estimate * factors.low, estimate * factors.high) };
 }
 
 // bands: ascending list of { id, upper: { value } | null }; a dose belongs to
@@ -47,8 +40,9 @@ export function bandOfDose(bands, dosePerBodyMass) {
 // amount, bodyMass: intervals in kg. activeFraction: interval or number, the
 // mass fraction of the assessed moiety in the amount (elemental iron in a salt).
 // age (s, optional): an absolute referral mass that carries applies_from_age
-// is evaluated only when the age is known to reach it; otherwise the result
-// field is null and the dose per body mass alone decides.
+// is not evaluated for a person known to be younger (the field is then null).
+// With an unknown age it is evaluated: that is the worst case, since the rule
+// can only add a referral.
 export function assessIngestion({ substance, amount, bodyMass, activeFraction = 1, age = null }) {
   if (!substance?.dose_bands) throw new Error("substance has no dose bands");
   const fraction = typeof activeFraction === "number" ? interval(activeFraction) : activeFraction;
@@ -69,29 +63,38 @@ export function assessIngestion({ substance, amount, bodyMass, activeFraction = 
 function absoluteReferralMassApplies(absoluteReferralMass, age) {
   if (!absoluteReferralMass) return false;
   if (absoluteReferralMass.applies_from_age === undefined) return true;
-  return age !== null && age >= absoluteReferralMass.applies_from_age;
+  return age === null || age >= absoluteReferralMass.applies_from_age;
 }
 
 // Rumack-Matthew nomogram. concentration in kg/m^3, timeSinceIngestion in s.
 // Returns { valid: false, reason } outside the validity window: before 4 h
-// absorption is incomplete and the line does not apply; after the end of the
-// window (24 h, or the line's own valid_until: 15 h for the UK line) it is not
+// absorption is incomplete and the line does not apply; after 24 h it is not
 // defined. Applies to a single acute ingestion with a known time only.
+// extrapolated is true when the time lies beyond the last point by which the
+// source defines the line (15 h for the UK line): the threshold is then the
+// continuation of the published line, not a published value.
 export function paracetamolNomogram({ reference, concentration, timeSinceIngestion, line = "treatment_150" }) {
   const nomogram = reference.substances.paracetamol.nomogram;
   const lineEntry = nomogram.lines[line];
   if (!lineEntry) throw new Error(`unknown nomogram line ${line}`);
   if (!(concentration >= 0)) throw new RangeError("concentration must be non-negative");
   if (timeSinceIngestion < nomogram.valid_from.value) return { valid: false, reason: "before_validity_window" };
-  const validUntil = lineEntry.valid_until ?? nomogram.valid_until.value;
-  if (timeSinceIngestion > validUntil) return { valid: false, reason: "after_validity_window" };
+  if (timeSinceIngestion > nomogram.valid_until.value) return { valid: false, reason: "after_validity_window" };
   const threshold = exponentialLine({
     referenceConcentration: lineEntry.value,
     referenceTime: nomogram.valid_from.value,
     halfLife: nomogram.half_life.value,
     time: timeSinceIngestion,
   });
-  return { valid: true, line, threshold, ratio: concentration / threshold, atOrAboveLine: concentration >= threshold };
+  const lastDefiningTime = lineEntry.second_defining_point_time?.value ?? nomogram.valid_until.value;
+  return {
+    valid: true,
+    line,
+    threshold,
+    ratio: concentration / threshold,
+    atOrAboveLine: concentration >= threshold,
+    extrapolated: timeSinceIngestion > lastDefiningTime,
+  };
 }
 
 export function massToMolarConcentration(massConcentration, molarMass) {

@@ -1,22 +1,35 @@
-// HTTP server: static files of the web app, the two data files, and the chat
-// endpoint. No request content is logged or stored: messages describe health
-// emergencies (special category data under GDPR Article 9).
+// Entry point: reads and validates the data files, then serves the static web
+// app, the two data files and POST /api/chat. Request handling is in app.js.
+//
+// Deployment: the server binds to 127.0.0.1 and is meant to run behind a
+// reverse proxy that terminates TLS and appends the client address to
+// X-Forwarded-For. Set TRUSTED_PROXY_HOPS to the number of your own proxies in
+// front of it (1 for a single proxy); with 0 the header is ignored and the
+// socket address is used, which is right only without a proxy.
+//
+// Environment: PORT (8080), HOST (127.0.0.1), TRUSTED_PROXY_HOPS (0),
+// ASSISTANT_CALLS_PER_HOUR (600), ASSISTANT_CALLS_PER_DAY (5000),
+// ALLOW_DRAFT_CONTENT (unset: refuse to start while the knowledge base is a
+// draft), MAX_DIRECTORY_AGE_DAYS (183: warn when the directory is older).
 
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileKnowledgeBase, triage } from "../web/triage.js";
-import { askAssistant, buildSystemPrompt, validateHistory } from "./assistant.js";
+import { validateDirectory, directoryAgeDays } from "../web/poison_centres.js";
+import { askAssistant } from "./assistant.js";
+import { createApp, clientAddress, DEFAULT_LIMITS } from "./app.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const webDirectory = path.join(root, "web");
 const dataDirectory = path.join(root, "data");
 const port = Number(process.env.PORT ?? 8080);
 const host = process.env.HOST ?? "127.0.0.1";
+const trustedProxyHops = Number(process.env.TRUSTED_PROXY_HOPS ?? 0);
+const maxDirectoryAgeDays = Number(process.env.MAX_DIRECTORY_AGE_DAYS ?? 183);
 
 const MAX_BODY_BYTES = 32 * 1024;
-const DATA_FILES = new Set(["knowledge_base.json", "poison_centres.json"]);
+const COUNTER_LOG_SECONDS = 3600;
 const CONTENT_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -32,37 +45,54 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "no-referrer",
 };
 
-const knowledgeBase = JSON.parse(fs.readFileSync(path.join(dataDirectory, "knowledge_base.json"), "utf8"));
-const compiled = compileKnowledgeBase(knowledgeBase);
-const systemPrompt = buildSystemPrompt(knowledgeBase);
+function fail(message) {
+  console.error(`Refusing to start: ${message}`);
+  process.exit(1);
+}
 
-function readPoisonCentres() {
+// Both data files are read once; a broken file stops the server here instead
+// of degrading silently later.
+function loadData(name) {
+  const raw = fs.readFileSync(path.join(dataDirectory, name));
   try {
-    return JSON.parse(fs.readFileSync(path.join(dataDirectory, "poison_centres.json"), "utf8"));
-  } catch {
-    return { countries: [] };
+    return { raw, parsed: JSON.parse(raw.toString("utf8")) };
+  } catch (error) {
+    return fail(`${name} is not valid JSON (${error.message})`);
   }
 }
 
-// Leaky bucket per client address: the level drains at DRAIN_PER_SECOND and
-// each chat request adds 1; a request that would exceed CAPACITY is refused.
-const BUCKET_CAPACITY = 10;
-const DRAIN_PER_SECOND = 1 / 6;
-const buckets = new Map();
-function allowRequest(address, nowSeconds) {
-  const bucket = buckets.get(address) ?? { level: 0, at: nowSeconds };
-  bucket.level = Math.max(0, bucket.level - (nowSeconds - bucket.at) * DRAIN_PER_SECOND);
-  bucket.at = nowSeconds;
-  const allowed = bucket.level + 1 <= BUCKET_CAPACITY;
-  if (allowed) bucket.level += 1;
-  buckets.set(address, bucket);
-  if (buckets.size > 10000) {
-    for (const [key, value] of buckets) {
-      if ((nowSeconds - value.at) * DRAIN_PER_SECOND >= value.level) buckets.delete(key);
-    }
-  }
-  return allowed;
+const knowledgeBaseFile = loadData("knowledge_base.json");
+const poisonCentresFile = loadData("poison_centres.json");
+const knowledgeBase = knowledgeBaseFile.parsed;
+const poisonCentres = poisonCentresFile.parsed;
+
+const directoryErrors = validateDirectory(poisonCentres);
+if (directoryErrors.length > 0) fail(`poison_centres.json is inconsistent:\n  ${directoryErrors.join("\n  ")}`);
+if (directoryAgeDays(poisonCentres, Date.now() / 1000) > maxDirectoryAgeDays) {
+  console.warn(`Warning: telephone numbers were last verified on ${poisonCentres.verified_on}, more than ${maxDirectoryAgeDays} days ago.`);
 }
+if (knowledgeBase.review?.state !== "reviewed") {
+  if (process.env.ALLOW_DRAFT_CONTENT !== "1") {
+    fail("the first aid knowledge base is a draft that no clinical toxicologist has reviewed. Set ALLOW_DRAFT_CONTENT=1 to run it for testing; do not expose it to the public.");
+  }
+  console.warn("Warning: serving DRAFT first aid content (ALLOW_DRAFT_CONTENT=1). Not for the public.");
+}
+
+const DATA_FILES = new Map([
+  ["knowledge_base.json", knowledgeBaseFile.raw],
+  ["poison_centres.json", poisonCentresFile.raw],
+]);
+
+const app = createApp({
+  knowledgeBase,
+  poisonCentres,
+  askAssistant,
+  limits: {
+    ...DEFAULT_LIMITS,
+    assistantCallsPerHour: Number(process.env.ASSISTANT_CALLS_PER_HOUR ?? DEFAULT_LIMITS.assistantCallsPerHour),
+    assistantCallsPerDay: Number(process.env.ASSISTANT_CALLS_PER_DAY ?? DEFAULT_LIMITS.assistantCallsPerDay),
+  },
+});
 
 function send(response, status, headers, body) {
   response.writeHead(status, { ...SECURITY_HEADERS, ...headers });
@@ -71,6 +101,10 @@ function send(response, status, headers, body) {
 
 function sendJson(response, status, value) {
   send(response, status, { "Content-Type": CONTENT_TYPES[".json"], "Cache-Control": "no-store" }, JSON.stringify(value));
+}
+
+function notFound(response) {
+  send(response, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found");
 }
 
 function readBody(request) {
@@ -91,12 +125,7 @@ function readBody(request) {
   });
 }
 
-async function handleChat(request, response) {
-  const address = request.socket.remoteAddress ?? "unknown";
-  if (!allowRequest(address, Date.now() / 1000)) {
-    sendJson(response, 429, { error: "rate_limited" });
-    return;
-  }
+async function handleChatRequest(request, response) {
   let body;
   try {
     body = JSON.parse(await readBody(request));
@@ -104,43 +133,23 @@ async function handleChat(request, response) {
     sendJson(response, 400, { error: "invalid_request" });
     return;
   }
-  const history = validateHistory(body.messages);
-  const language = body.language === "de" ? "de" : "en";
-  const validFlagIds = new Set(knowledgeBase.red_flags.map((flag) => flag.id));
-  const validRouteIds = new Set(knowledgeBase.routes.map((route) => route.id));
-  const onlyKnown = (list, known) => (Array.isArray(list) ? list.filter((id) => known.has(id)) : []);
-  if (!history) {
-    sendJson(response, 400, { error: "invalid_request" });
-    return;
-  }
-  const deterministic = triage(compiled, {
-    text: history.filter((message) => message.role === "user").map((message) => message.content).join("\n"),
-    checkedRedFlags: onlyKnown(body.checked_red_flags, validFlagIds),
-    routes: onlyKnown(body.routes, validRouteIds),
+  const address = clientAddress({
+    socketAddress: request.socket.remoteAddress,
+    forwardedFor: request.headers["x-forwarded-for"],
+    trustedProxyHops,
   });
-  const countryCode = typeof body.country === "string" ? body.country.toUpperCase() : "";
-  const countryEntry = readPoisonCentres().countries.find((country) => country.country_code === countryCode) ?? null;
-  const answer = await askAssistant({ systemPrompt, history, language, countryEntry, deterministic });
-  sendJson(response, 200, {
-    urgency: answer.urgency,
-    deterministic,
-    assistant_available: answer.available,
-    unavailable_reason: answer.reason,
-    reply: answer.reply,
-    follow_up_question: answer.followUpQuestion,
-    topic_ids: answer.topicIds,
-  });
+  const result = await app.handleChat(body, address);
+  sendJson(response, result.status, result.body);
 }
 
 function serveFile(response, filePath) {
   fs.readFile(filePath, (error, content) => {
     if (error) {
-      send(response, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found");
+      notFound(response);
       return;
     }
     const type = CONTENT_TYPES[path.extname(filePath)] ?? "application/octet-stream";
-    // The service worker and the data files must be revalidated on every load,
-    // so that corrected first aid text or telephone numbers reach clients.
+    // Revalidated on every load, so that a corrected app reaches clients.
     send(response, 200, { "Content-Type": type, "Cache-Control": "no-cache" }, content);
   });
 }
@@ -148,7 +157,7 @@ function serveFile(response, filePath) {
 const server = http.createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://localhost");
   if (request.method === "POST" && url.pathname === "/api/chat") {
-    handleChat(request, response).catch(() => {
+    handleChatRequest(request, response).catch(() => {
       if (!response.headersSent) sendJson(response, 500, { error: "server_error" });
     });
     return;
@@ -158,22 +167,33 @@ const server = http.createServer((request, response) => {
     return;
   }
   if (url.pathname.startsWith("/data/")) {
-    const name = url.pathname.slice("/data/".length);
-    if (!DATA_FILES.has(name)) {
-      send(response, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found");
+    const content = DATA_FILES.get(url.pathname.slice("/data/".length));
+    if (!content) {
+      notFound(response);
       return;
     }
-    serveFile(response, path.join(dataDirectory, name));
+    send(response, 200, { "Content-Type": CONTENT_TYPES[".json"], "Cache-Control": "no-cache" }, content);
     return;
   }
-  const relative = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
+  let relative;
+  try {
+    relative = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
+  } catch {
+    notFound(response);
+    return;
+  }
   const filePath = path.resolve(webDirectory, relative);
   if (!filePath.startsWith(webDirectory + path.sep)) {
-    send(response, 404, { "Content-Type": "text/plain; charset=utf-8" }, "Not found");
+    notFound(response);
     return;
   }
   serveFile(response, filePath);
 });
+
+// Anonymous run-rate counters, once an hour: numbers only, no request content.
+setInterval(() => {
+  console.log(`counters ${new Date().toISOString()} ${JSON.stringify(app.counters)}`);
+}, COUNTER_LOG_SECONDS * 1000).unref();
 
 server.listen(port, host, () => {
   console.log(`European toxicology assistant listening on http://${host}:${port}`);

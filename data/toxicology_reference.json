@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "units": "All numeric values are in coherent SI units: mass kg, time s, volume m^3, amount mol, mass concentration kg/m^3, dose per body mass kg/kg (dimensionless), specific volume of distribution m^3/kg, molar mass kg/mol. The as_published string gives the value in the unit of the source.",
   "verification": "Each constant carries the citation it is taken from and a verified flag. verified=true means the value was read on the page verified_source on 2026-12-15; verified_kind says whether that page is the cited primary source, a secondary source quoting the value, or a derivation from a verified value. verified=false means: written from the standard literature, no page stating it has been read yet.",
   "substances": {
@@ -15,7 +15,7 @@
         "as_published": "151.16 g/mol",
         "source": "PubChem CID 1983",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/1983",
         "verified_kind": "primary"
       },
       "mechanism": "Saturation of glucuronidation and sulfation shifts metabolism to CYP2E1/CYP3A4 oxidation to N-acetyl-p-benzoquinone imine (NAPQI); hepatic glutathione depletion below about 30 % of normal allows covalent binding to hepatocyte proteins and centrilobular necrosis.",
@@ -103,7 +103,15 @@
             "verified": true,
             "verified_source": "https://www.gov.uk/drug-safety-update/treating-paracetamol-overdose-with-intravenous-acetylcysteine-new-guidance",
             "verified_kind": "primary",
-            "valid_until": 54000
+            "second_defining_point_time": {
+              "value": 54000,
+              "as_published": "15 h (the line joins 100 mg/L at 4 h and 15 mg/L at 15 h)",
+              "source": "MHRA Drug Safety Update, September 2012: Intravenous acetylcysteine for paracetamol overdose",
+              "verified": true,
+              "verified_source": "https://www.gov.uk/drug-safety-update/treating-paracetamol-overdose-with-intravenous-acetylcysteine-new-guidance",
+              "verified_kind": "primary",
+              "note": "The MHRA text defines the line by these two points and states no end. Whether the printed chart extends to 24 h was not confirmed on a readable page, so a result beyond this time is reported as an extrapolation instead of being refused."
+            }
           }
         }
       },
@@ -111,7 +119,7 @@
         "basis": "single acute ingestion (within one hour) with a known time, dose per body mass; deliberate self-harm, symptoms, staggered or repeated ingestion are referred regardless of dose",
         "bands": [
           {
-            "id": "below_referral",
+            "id": "below_75_mg_per_kg",
             "upper": {
               "value": 7.5e-05,
               "as_published": "75 mg/kg",
@@ -122,7 +130,7 @@
             }
           },
           {
-            "id": "possible_toxicity",
+            "id": "from_75_below_150_mg_per_kg",
             "upper": {
               "value": 0.00015,
               "as_published": "150 mg/kg or more (approximately 7.5 to 10 g in adults)",
@@ -133,7 +141,7 @@
             }
           },
           {
-            "id": "probable_toxicity",
+            "id": "from_150_mg_per_kg",
             "upper": null
           }
         ],
@@ -145,7 +153,8 @@
           "verified_source": "https://www.clintox.org/wp-content/uploads/2016/05/Acetaminophen-Poisoning.pdf",
           "verified_kind": "primary",
           "applies_from_age": 189345600
-        }
+        },
+        "band_ids": "Band ids name the thresholds only. What a band means clinically is stated by the source cited on its bounds, not by the id."
       }
     },
     "ethanol": {
@@ -159,16 +168,16 @@
         "as_published": "46.07 g/mol",
         "source": "PubChem CID 702",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/702",
         "verified_kind": "primary"
       },
       "density": {
         "value": 789.3,
         "as_published": "0.7893 g/mL at 20 °C",
-        "source": "CRC Handbook of Chemistry and Physics",
+        "source": "PubChem CID 702 (experimental properties, density)",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
-        "verified_kind": "secondary"
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/702",
+        "verified_kind": "primary"
       },
       "mechanism": "GABA-A potentiation and NMDA antagonism (central nervous system depression); in children inhibition of gluconeogenesis through the raised NADH/NAD+ ratio causes hypoglycaemia.",
       "kinetics": {
@@ -290,7 +299,7 @@
         "as_published": "180.16 g/mol",
         "source": "PubChem CID 2244",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
         "verified_kind": "primary"
       },
       "mechanism": "Stimulation of the medullary respiratory centre (respiratory alkalosis) and uncoupling of oxidative phosphorylation (raised oxygen consumption, hyperthermia, anion gap metabolic acidosis); elimination becomes zero order at toxic concentrations.",
@@ -356,7 +365,7 @@
         "as_published": "32.042 g/mol",
         "source": "PubChem CID 887",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/887",
         "verified_kind": "primary"
       },
       "mechanism": "Alcohol dehydrogenase oxidises methanol to formaldehyde, aldehyde dehydrogenase to formic acid; formate inhibits cytochrome c oxidase (optic nerve and basal ganglia injury, anion gap metabolic acidosis).",
@@ -381,7 +390,7 @@
         "as_published": "62.07 g/mol",
         "source": "PubChem CID 174",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/174",
         "verified_kind": "primary"
       },
       "mechanism": "Alcohol dehydrogenase pathway to glycolaldehyde, glycolic acid (anion gap metabolic acidosis) and oxalic acid; calcium oxalate monohydrate deposition causes acute tubular injury and hypocalcaemia.",
@@ -406,14 +415,14 @@
         "as_published": "60.10 g/mol",
         "source": "PubChem CID 3776",
         "verified": true,
-        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/",
+        "verified_source": "https://pubchem.ncbi.nlm.nih.gov/compound/3776",
         "verified_kind": "primary"
       },
       "mechanism": "Central nervous system depression; oxidised by alcohol dehydrogenase to acetone (ketosis without acidosis, osmolal gap without anion gap)."
     }
   },
   "body_mass_estimation": {
-    "description": "Age-based estimates of body mass for children when no weight is known.",
+    "description": "Age-based estimates of body mass for children when no weight is known: mass/kg = slope x floor(age / age_unit) + intercept.",
     "source": "Advanced Paediatric Life Support, 5th edition (2011); Luscombe M, Owens B. Arch Dis Child 2007;92:412-415",
     "formulas": [
       {
@@ -421,7 +430,13 @@
         "age_from": 0,
         "age_until": 31557600,
         "as_published": "0 to 12 months: mass/kg = 0.5 x age in months + 4",
-        "verified": false
+        "verified": false,
+        "age_unit": {
+          "name": "month",
+          "seconds": 2629800
+        },
+        "slope": 0.5,
+        "intercept": 4
       },
       {
         "id": "young_child",
@@ -430,7 +445,13 @@
         "as_published": "1 to 5 years: mass/kg = 2 x age in years + 8",
         "verified": true,
         "verified_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3506443/",
-        "verified_kind": "secondary"
+        "verified_kind": "secondary",
+        "age_unit": {
+          "name": "year",
+          "seconds": 31557600
+        },
+        "slope": 2,
+        "intercept": 8
       },
       {
         "id": "older_child",
@@ -439,9 +460,22 @@
         "as_published": "6 to 12 years: mass/kg = 3 x age in years + 7",
         "verified": true,
         "verified_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3506443/",
-        "verified_kind": "secondary"
+        "verified_kind": "secondary",
+        "age_unit": {
+          "name": "year",
+          "seconds": 31557600
+        },
+        "slope": 3,
+        "intercept": 7
       }
-    ]
+    ],
+    "range_factors": {
+      "low": 0.6,
+      "high": 1.4,
+      "verified": false,
+      "source": "Assumption, not taken from a growth reference: chosen so that the lower bound lies below the 3rd weight-for-age centile at every age the formulas cover (school-age children deviate most from the formula). To be replaced by cited WHO or national centiles per age.",
+      "as_published": "range = [0.6, 1.4] x estimate"
+    }
   },
   "laboratory": {
     "calculated_osmolality": {
@@ -635,6 +669,10 @@
           "neuromuscular": [
             "fasciculations_or_weakness",
             "strong"
+          ],
+          "mental_state": [
+            "depressed",
+            "weak"
           ]
         }
       },
@@ -783,6 +821,6 @@
         }
       }
     },
-    "verification_notes": "Checked on 2026-12-15 against the CDC toxidromes chart, the MSD Manual table of common toxic syndromes and the Boyer and Shannon 2005 table. Cholinergic heart rate is uninformative (muscarinic bradycardia, nicotinic tachycardia); sympathomimetic neuromuscular findings are uninformative (hyperreflexia occurs). Holstege and Borek 2012 was not read in full text, so the table as a whole stays verified=false."
+    "verification_notes": "Checked on 2026-12-15 against the CDC toxidromes chart, the MSD Manual table of common toxic syndromes and the Boyer and Shannon 2005 table. Cholinergic heart rate is uninformative (muscarinic bradycardia, nicotinic tachycardia); sympathomimetic neuromuscular findings are uninformative (hyperreflexia occurs). Holstege and Borek 2012 was not read in full text, so the table as a whole stays verified=false. Cholinergic mental state is 'depressed' (weak): the CDC chart lists confusion and coma. Cholinergic respiratory rate stays uninformative: bronchospasm and bronchorrhoea raise it, respiratory muscle weakness and central depression lower it."
   }
 }

@@ -1,7 +1,13 @@
 {
-  "version": "0.1.0",
-  "review_status": "DRAFT: not yet reviewed by a clinical toxicologist. Do not release to the public before review.",
-  "keyword_syntax": "Keywords are matched after normalisation (lower case, ä→ae, ö→oe, ü→ue, ß→ss, other diacritics removed). A keyword matches at the start of a word; a leading * lets it match anywhere inside a word (German compounds).",
+  "version": "0.2.0",
+  "review": {
+    "state": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "reviewed_version": null,
+    "note": "Not yet reviewed by a clinical toxicologist. state is \"draft\" or \"reviewed\"; the server refuses to start with a draft unless ALLOW_DRAFT_CONTENT=1, and the model prompt names the state."
+  },
+  "keyword_syntax": "Keywords are matched after normalisation (lower case, ä→ae, ö→oe, ü→ue, ß→ss, other diacritics removed). A keyword matches at the start of a word, and one of 4 characters or fewer must be a whole word apart from an inflection suffix (s, es, e, n, en). A leading * lets a keyword of any length match anywhere inside a word (German compounds). A red flag may carry adds_topic: the id of a topic shown whenever that flag is present.",
   "urgency_levels": {
     "emergency": {
       "en": "Call 112 now",
@@ -96,6 +102,7 @@
     },
     {
       "id": "intentional",
+      "adds_topic": "self_harm",
       "label": {
         "en": "The substance was taken on purpose to self-harm",
         "de": "Die Substanz wurde absichtlich eingenommen, um sich selbst zu schaden"
@@ -490,12 +497,12 @@
       "do": {
         "en": [
           "Call the poison centre now, even if the person feels completely well. Liver damage develops silently over 1 to 3 days, and the antidote works best when started early.",
-          "Count how many tablets or how much syrup is missing, note the strength (mg) and the time, and the person's weight.",
+          "Count how many tablets or how much syrup is missing at most, and note the strength (mg per tablet, or mg per 5 mL of syrup as printed on the label), the time of the first dose, whether it was taken over several hours, and the person's weight.",
           "Mention all other products taken: many cold and pain medicines also contain paracetamol."
         ],
         "de": [
           "Jetzt den Giftnotruf anrufen, auch wenn sich die Person völlig wohl fühlt. Ein Leberschaden entwickelt sich unbemerkt über 1 bis 3 Tage, und das Gegenmittel wirkt am besten bei frühem Beginn.",
-          "Nachzählen, wie viele Tabletten oder wie viel Saft fehlen, Stärke (mg), Uhrzeit und Körpergewicht notieren.",
+          "Nachzählen, wie viele Tabletten oder wie viel Saft höchstens fehlen, und Stärke (mg pro Tablette oder mg pro 5 ml Saft laut Etikett), Uhrzeit der ersten Einnahme, ob über mehrere Stunden eingenommen wurde, und Körpergewicht notieren.",
           "Alle weiteren eingenommenen Präparate nennen: Viele Erkältungs- und Schmerzmittel enthalten ebenfalls Paracetamol."
         ]
       },
@@ -554,12 +561,12 @@
       "do": {
         "en": [
           "Call the poison centre now. Several of these medicines can be life-threatening for a small child in a dose of one or two tablets, and symptoms can start hours later (slow-release tablets even later).",
-          "Count the missing tablets, read out the exact name and strength, and say the time and the person's weight.",
+          "Count how many tablets are missing at most, read out the exact name and strength, and say the time of the first tablet, whether they were taken over several hours, and the person's weight.",
           "Drowsiness, fainting, sweating and shakiness, a slow pulse or a seizure: call 112."
         ],
         "de": [
           "Jetzt den Giftnotruf anrufen. Einige dieser Medikamente können für ein Kleinkind schon in einer Menge von ein bis zwei Tabletten lebensbedrohlich sein, und Beschwerden können erst Stunden später beginnen (bei Retardtabletten noch später).",
-          "Fehlende Tabletten nachzählen, genauen Namen und Stärke vorlesen, Uhrzeit und Körpergewicht nennen.",
+          "Nachzählen, wie viele Tabletten höchstens fehlen, genauen Namen und Stärke vorlesen, Uhrzeit der ersten Tablette, ob über mehrere Stunden eingenommen wurde, und Körpergewicht nennen.",
           "Bei Schläfrigkeit, Ohnmacht, Schwitzen und Zittern, langsamem Puls oder Krampfanfall: 112 anrufen."
         ]
       },

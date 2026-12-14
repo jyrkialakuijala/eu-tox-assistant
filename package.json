@@ -6,8 +6,7 @@
   "private": true,
   "scripts": {
     "start": "node server/server.js",
-    "test": "node --test tests/*.test.js",
-    "bench": "node bench/assistant_bench.js"
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=22"
