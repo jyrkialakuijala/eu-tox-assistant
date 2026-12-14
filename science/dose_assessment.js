@@ -46,7 +46,10 @@ export function bandOfDose(bands, dosePerBodyMass) {
 // substance: an entry of reference.substances with dose_bands.
 // amount, bodyMass: intervals in kg. activeFraction: interval or number, the
 // mass fraction of the assessed moiety in the amount (elemental iron in a salt).
-export function assessIngestion({ substance, amount, bodyMass, activeFraction = 1 }) {
+// age (s, optional): an absolute referral mass that carries applies_from_age
+// is evaluated only when the age is known to reach it; otherwise the result
+// field is null and the dose per body mass alone decides.
+export function assessIngestion({ substance, amount, bodyMass, activeFraction = 1, age = null }) {
   if (!substance?.dose_bands) throw new Error("substance has no dose bands");
   const fraction = typeof activeFraction === "number" ? interval(activeFraction) : activeFraction;
   const activeAmount = scaleInterval(amount, fraction);
@@ -57,13 +60,22 @@ export function assessIngestion({ substance, amount, bodyMass, activeFraction = 
     dosePerBodyMass,
     bestCaseBand: bandOfDose(bands, dosePerBodyMass.low),
     worstCaseBand: bandOfDose(bands, dosePerBodyMass.high),
-    reachesAbsoluteReferralMass: absoluteReferralMass ? activeAmount.high >= absoluteReferralMass.value : null,
+    reachesAbsoluteReferralMass: absoluteReferralMassApplies(absoluteReferralMass, age)
+      ? activeAmount.high >= absoluteReferralMass.value
+      : null,
   };
+}
+
+function absoluteReferralMassApplies(absoluteReferralMass, age) {
+  if (!absoluteReferralMass) return false;
+  if (absoluteReferralMass.applies_from_age === undefined) return true;
+  return age !== null && age >= absoluteReferralMass.applies_from_age;
 }
 
 // Rumack-Matthew nomogram. concentration in kg/m^3, timeSinceIngestion in s.
 // Returns { valid: false, reason } outside the validity window: before 4 h
-// absorption is incomplete and the line does not apply; after 24 h it is not
+// absorption is incomplete and the line does not apply; after the end of the
+// window (24 h, or the line's own valid_until: 15 h for the UK line) it is not
 // defined. Applies to a single acute ingestion with a known time only.
 export function paracetamolNomogram({ reference, concentration, timeSinceIngestion, line = "treatment_150" }) {
   const nomogram = reference.substances.paracetamol.nomogram;
@@ -71,7 +83,8 @@ export function paracetamolNomogram({ reference, concentration, timeSinceIngesti
   if (!lineEntry) throw new Error(`unknown nomogram line ${line}`);
   if (!(concentration >= 0)) throw new RangeError("concentration must be non-negative");
   if (timeSinceIngestion < nomogram.valid_from.value) return { valid: false, reason: "before_validity_window" };
-  if (timeSinceIngestion > nomogram.valid_until.value) return { valid: false, reason: "after_validity_window" };
+  const validUntil = lineEntry.valid_until ?? nomogram.valid_until.value;
+  if (timeSinceIngestion > validUntil) return { valid: false, reason: "after_validity_window" };
   const threshold = exponentialLine({
     referenceConcentration: lineEntry.value,
     referenceTime: nomogram.valid_from.value,

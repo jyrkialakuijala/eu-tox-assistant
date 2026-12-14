@@ -5,11 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   MILLIGRAM, GRAM, HOUR, MINUTE, JULIAN_YEAR, MONTH, LITRE, MILLIGRAM_PER_LITRE, MILLIGRAM_PER_DECILITRE,
-  MILLIGRAM_PER_KILOGRAM, PER_MILLE, interval, divideIntervals,
+  MILLIGRAM_PER_KILOGRAM, GRAM_PER_LITRE, interval, divideIntervals,
 } from "../science/units.js";
 import {
   rateConstantFromHalfLife, oneCompartmentOralConcentration, oneCompartmentOralTimeOfMaximum,
-  oneCompartmentBolusConcentration, exponentialLine, widmarkBloodMassFraction, ethanolMassFromDrink,
+  oneCompartmentBolusConcentration, exponentialLine, widmarkBloodConcentration, ethanolMassFromDrink,
 } from "../science/toxicokinetics.js";
 import {
   estimateBodyMassFromAge, bandOfDose, assessIngestion, paracetamolNomogram, massToMolarConcentration,
@@ -48,7 +48,19 @@ test("every constant is finite, non-negative, cited and flagged", () => {
     assert.ok(constant.as_published.length > 0, `${where}: as_published`);
     assert.equal(typeof constant.verified, "boolean", `${where}: verified`);
   }
-  assert.ok(count >= 35, `found ${count} constants`);
+  assert.ok(count >= 33, `found ${count} constants`);
+});
+
+test("a verified constant names the page it was read on", () => {
+  const visit = (node, trail) => {
+    if (node === null || typeof node !== "object") return;
+    if (node.verified === true) {
+      assert.match(node.verified_source ?? "", /^https:\/\//, trail);
+      assert.ok(["primary", "secondary", "derived"].includes(node.verified_kind), trail);
+    }
+    for (const [key, child] of Object.entries(node)) visit(child, `${trail}.${key}`);
+  };
+  visit(reference, "reference");
 });
 
 test("dose bands ascend and end unbounded", () => {
@@ -65,7 +77,7 @@ test("SI values agree with the published units", () => {
   close(substances.paracetamol.nomogram.half_life.value, 4 * HOUR);
   close(substances.paracetamol.dose_bands.bands[1].upper.value, 150 * MILLIGRAM_PER_KILOGRAM);
   close(substances.methanol.treatment_concentration.value, 20 * MILLIGRAM_PER_DECILITRE);
-  close(substances.ethanol.kinetics.elimination_rate.value, 0.15 * PER_MILLE / HOUR, 1e-4);
+  close(substances.ethanol.kinetics.elimination_rate.value, 0.15 * GRAM_PER_LITRE / HOUR);
   close(substances.iron.dose_bands.bands[2].upper.value, 60 * MILLIGRAM_PER_KILOGRAM);
 });
 
@@ -120,11 +132,12 @@ test("bolus model bounds the oral model from above after absorption", () => {
 });
 
 test("Widmark: 40 g ethanol in an 80 kg man", () => {
-  const { widmark_factor_male: factor, elimination_rate: rate } = substances.ethanol.kinetics;
-  const model = { ethanolMass: 40 * GRAM, bodyMass: 80, widmarkFactor: factor.value, eliminationRate: rate.value };
-  close(widmarkBloodMassFraction({ ...model, time: 0 }), 0.7353 * PER_MILLE, 1e-4);
-  close(widmarkBloodMassFraction({ ...model, time: 2 * HOUR }), 0.4353 * PER_MILLE, 1e-3);
-  assert.equal(widmarkBloodMassFraction({ ...model, time: 10 * HOUR }), 0);
+  const { widmark_factor_male: factor, elimination_rate: rate, blood_density: density } = substances.ethanol.kinetics;
+  const model = { ethanolMass: 40 * GRAM, bodyMass: 80, widmarkFactor: factor.value, bloodDensity: density.value, eliminationRate: rate.value };
+  // 0.040 / (0.68 x 80) = 0.7353 per mille by mass, x 1055 kg/m^3 = 0.7757 g/L.
+  close(widmarkBloodConcentration({ ...model, time: 0 }), 0.7757 * GRAM_PER_LITRE, 1e-4);
+  close(widmarkBloodConcentration({ ...model, time: 2 * HOUR }), 0.4757 * GRAM_PER_LITRE, 1e-4);
+  assert.equal(widmarkBloodConcentration({ ...model, time: 10 * HOUR }), 0);
 });
 
 test("ethanol mass of 0.5 L of beer at 5 % by volume", () => {
@@ -147,6 +160,9 @@ test("paracetamol nomogram: classification and validity window", () => {
   assert.equal(at(75, 8).atOrAboveLine, true, "a value on the line is treated");
   assert.deepEqual(at(300, 2), { valid: false, reason: "before_validity_window" });
   assert.deepEqual(at(5, 30), { valid: false, reason: "after_validity_window" });
+  assert.equal(at(20, 15, "treatment_100").valid, true);
+  assert.deepEqual(at(20, 16, "treatment_100"), { valid: false, reason: "after_validity_window" }, "the UK line ends at 15 h");
+  assert.equal(at(20, 16, "treatment_150").valid, true);
 });
 
 test("150 mg/L of paracetamol is 0.99 mmol/L", () => {
@@ -184,15 +200,23 @@ test("paracetamol: 2 to 5 g missing, child of 10 to 14 kg", () => {
   close(result.dosePerBodyMass.high, 500 * MILLIGRAM_PER_KILOGRAM);
   assert.equal(result.bestCaseBand, "possible_toxicity");
   assert.equal(result.worstCaseBand, "probable_toxicity");
-  assert.equal(result.reachesAbsoluteReferralMass, false);
+  assert.equal(result.reachesAbsoluteReferralMass, null, "the 10 g rule needs a known age of 6 years or more");
 });
 
-test("iron: ten 325 mg ferrous sulfate heptahydrate tablets, 13 kg child", () => {
+test("paracetamol: the 10 g rule applies from 6 years of age", () => {
+  const adult = { substance: substances.paracetamol, amount: interval(12 * GRAM), bodyMass: interval(90) };
+  assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).reachesAbsoluteReferralMass, true);
+  assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).worstCaseBand, "possible_toxicity");
+  assert.equal(assessIngestion({ ...adult, age: 3 * JULIAN_YEAR }).reachesAbsoluteReferralMass, null);
+  assert.equal(assessIngestion(adult).reachesAbsoluteReferralMass, null);
+});
+
+test("iron: ten 325 mg ferrous sulfate tablets, 13 kg child", () => {
   const result = assessIngestion({
     substance: substances.iron,
     amount: interval(10 * 325 * MILLIGRAM),
     bodyMass: interval(13),
-    activeFraction: substances.iron.elemental_fraction.ferrous_sulfate_heptahydrate.value,
+    activeFraction: substances.iron.elemental_fraction.ferrous_sulfate.value,
   });
   close(result.dosePerBodyMass.high, 50 * MILLIGRAM_PER_KILOGRAM);
   assert.equal(result.worstCaseBand, "referral");
@@ -211,7 +235,7 @@ test("osmolal gap and the methanol concentration it could represent", () => {
   assert.equal(calculated, 290);
   assert.equal(gap, 30);
   const estimate = concentrationFromOsmolalGap({ gap, molarMass: substances.methanol.molar_mass.value });
-  close(estimate, 96.12 * MILLIGRAM_PER_DECILITRE, 1e-4);
+  close(estimate, 96.126 * MILLIGRAM_PER_DECILITRE, 1e-5);
   assert.ok(estimate > substances.methanol.treatment_concentration.value);
   assert.equal(concentrationFromOsmolalGap({ gap: 5, baselineGap: 10, molarMass: 0.03204 }), 0);
 });

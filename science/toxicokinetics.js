@@ -54,23 +54,21 @@ export function exponentialLine({ referenceConcentration, referenceTime, halfLif
 
 // Widmark model of ethanol: complete absorption into a distribution mass r m,
 // elimination of zero order (alcohol dehydrogenase saturated):
-//   w(t) = A / (r m) - beta t, clamped at 0
-// w is the mass fraction of ethanol in blood (1e-3 = 1 per mille), A the mass
-// of ethanol, m the body mass, r the Widmark factor, beta the elimination rate
-// in mass fraction per second. Absorption delay is neglected, so w(t) is an
-// upper bound during the absorption phase.
-export function widmarkBloodMassFraction({ ethanolMass, bodyMass, widmarkFactor, eliminationRate, time }) {
-  if (!(bodyMass > 0) || !(widmarkFactor > 0)) throw new RangeError("body mass and Widmark factor must be positive");
-  return Math.max(0, ethanolMass / (widmarkFactor * bodyMass) - eliminationRate * Math.max(0, time));
+//   C(t) = rho A / (r m) - beta t, clamped at 0
+// C is the mass concentration of ethanol in blood (kg/m^3), A the mass of
+// ethanol, m the body mass, r the Widmark factor (ratio of the ethanol
+// concentration per body mass to that per blood mass), rho the density of
+// blood, beta the elimination rate in kg/m^3/s. Absorption delay is
+// neglected, so C(t) is an upper bound during the absorption phase.
+export function widmarkBloodConcentration({ ethanolMass, bodyMass, widmarkFactor, bloodDensity, eliminationRate, time }) {
+  if (!(bodyMass > 0) || !(widmarkFactor > 0) || !(bloodDensity > 0)) {
+    throw new RangeError("body mass, Widmark factor and blood density must be positive");
+  }
+  return Math.max(0, bloodDensity * ethanolMass / (widmarkFactor * bodyMass) - eliminationRate * Math.max(0, time));
 }
 
 // Mass of ethanol in a drink: volume x volume fraction x density of ethanol.
 export function ethanolMassFromDrink({ volume, volumeFraction, ethanolDensity }) {
   if (!(volumeFraction >= 0 && volumeFraction <= 1)) throw new RangeError("volume fraction must lie in [0, 1]");
   return volume * volumeFraction * ethanolDensity;
-}
-
-// Mass fraction in blood -> mass concentration in blood (kg/m^3).
-export function bloodMassFractionToConcentration(massFraction, bloodDensity) {
-  return massFraction * bloodDensity;
 }
