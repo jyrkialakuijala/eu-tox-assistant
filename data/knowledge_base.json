@@ -1,0 +1,1106 @@
+{
+  "version": "0.1.0",
+  "review_status": "DRAFT: not yet reviewed by a clinical toxicologist. Do not release to the public before review.",
+  "keyword_syntax": "Keywords are matched after normalisation (lower case, ä→ae, ö→oe, ü→ue, ß→ss, other diacritics removed). A keyword matches at the start of a word; a leading * lets it match anywhere inside a word (German compounds).",
+  "urgency_levels": {
+    "emergency": {
+      "en": "Call 112 now",
+      "de": "Jetzt 112 anrufen"
+    },
+    "urgent": {
+      "en": "Call the poison centre now, even if there are no symptoms",
+      "de": "Jetzt den Giftnotruf anrufen, auch ohne Beschwerden"
+    },
+    "advice": {
+      "en": "Do the first aid below, then call the poison centre for advice",
+      "de": "Erste Hilfe wie unten leisten, dann den Giftnotruf um Rat fragen"
+    }
+  },
+  "red_flags": [
+    {
+      "id": "unresponsive",
+      "label": {
+        "en": "Unconscious, cannot be woken, or very drowsy and getting worse",
+        "de": "Bewusstlos, nicht weckbar oder stark benommen und zunehmend schläfrig"
+      },
+      "keywords": {
+        "en": ["unconscious", "unresponsive", "passed out", "won't wake", "wont wake", "can't wake", "cant wake", "cannot wake", "not waking", "doesn't wake", "not responding", "collapsed", "limp", "fainted", "very drowsy", "barely awake", "hard to wake"],
+        "de": ["bewusstlos", "ohnmächtig", "ohnmacht", "nicht ansprechbar", "nicht weckbar", "wacht nicht auf", "reagiert nicht", "kollabiert", "zusammengebrochen", "schlaff", "kaum wach", "stark benommen", "nicht mehr wach", "lässt sich nicht wecken"]
+      }
+    },
+    {
+      "id": "breathing",
+      "label": {
+        "en": "Not breathing, struggling to breathe, noisy or very slow breathing, blue lips",
+        "de": "Atmet nicht, Atemnot, pfeifende oder sehr langsame Atmung, blaue Lippen"
+      },
+      "keywords": {
+        "en": ["not breathing", "stopped breathing", "isn't breathing", "isnt breathing", "can't breathe", "cant breathe", "cannot breathe", "trouble breathing", "difficulty breathing", "struggling to breathe", "hard to breathe", "short of breath", "gasping", "wheezing", "choking", "blue lips", "turning blue", "lips are blue", "breathing very slowly", "slow breathing"],
+        "de": ["atmet nicht", "atemstillstand", "keine atmung", "atemnot", "luftnot", "bekommt keine luft", "kriegt keine luft", "schwer zu atmen", "ringt nach luft", "röchelt", "pfeifende atmung", "blaue lippen", "läuft blau an", "blau angelaufen", "atmet sehr langsam", "erstickt"]
+      }
+    },
+    {
+      "id": "seizure",
+      "label": {
+        "en": "Seizure (fit, convulsions)",
+        "de": "Krampfanfall"
+      },
+      "keywords": {
+        "en": ["seizure", "seizing", "convulsion", "convulsing", "fitting", "having a fit", "jerking uncontrollably"],
+        "de": ["krampfanfall", "krampft", "krampfen", "krämpfe am ganzen", "zuckt am ganzen", "epileptisch"]
+      }
+    },
+    {
+      "id": "airway_swelling",
+      "label": {
+        "en": "Swelling of the lips, tongue or throat, cannot swallow, drooling, hoarse voice",
+        "de": "Schwellung von Lippen, Zunge oder Rachen, kann nicht schlucken, starker Speichelfluss, heisere Stimme"
+      },
+      "keywords": {
+        "en": ["tongue is swelling", "swollen tongue", "swollen lips", "throat is swelling", "throat swelling", "throat closing", "can't swallow", "cant swallow", "cannot swallow", "drooling", "face is swelling"],
+        "de": ["zunge schwillt", "geschwollene zunge", "lippen schwellen", "geschwollene lippen", "hals schwillt", "rachen schwillt", "kann nicht schlucken", "speichelfluss", "sabbert stark", "gesicht schwillt"]
+      }
+    },
+    {
+      "id": "chest_or_heart",
+      "label": {
+        "en": "Chest pain, or a very fast, very slow or irregular heartbeat",
+        "de": "Brustschmerzen oder sehr schneller, sehr langsamer oder unregelmäßiger Herzschlag"
+      },
+      "keywords": {
+        "en": ["chest pain", "chest tightness", "heart racing", "irregular heartbeat", "heart is pounding", "palpitations"],
+        "de": ["brustschmerz", "schmerzen in der brust", "engegefühl in der brust", "herzrasen", "herzstolpern", "unregelmäßiger herzschlag"]
+      }
+    },
+    {
+      "id": "severe_bleeding_or_vomiting",
+      "label": {
+        "en": "Vomiting blood, or vomiting again and again",
+        "de": "Bluterbrechen oder wiederholtes, anhaltendes Erbrechen"
+      },
+      "keywords": {
+        "en": ["vomiting blood", "throwing up blood", "blood in vomit", "keeps vomiting", "won't stop vomiting", "vomiting repeatedly"],
+        "de": ["erbricht blut", "bluterbrechen", "blut erbrochen", "erbricht ständig", "erbricht immer wieder", "hört nicht auf zu erbrechen"]
+      }
+    },
+    {
+      "id": "confusion",
+      "label": {
+        "en": "Sudden confusion, hallucinations or severe agitation",
+        "de": "Plötzliche Verwirrtheit, Halluzinationen oder starke Unruhe"
+      },
+      "keywords": {
+        "en": ["confused", "hallucinating", "hallucinations", "delirious", "not making sense", "extremely agitated"],
+        "de": ["verwirrt", "halluziniert", "halluzinationen", "redet wirr", "deliran", "extrem unruhig"]
+      }
+    },
+    {
+      "id": "intentional",
+      "label": {
+        "en": "The substance was taken on purpose to self-harm",
+        "de": "Die Substanz wurde absichtlich eingenommen, um sich selbst zu schaden"
+      },
+      "keywords": {
+        "en": ["on purpose", "suicide", "suicidal", "kill myself", "kill herself", "kill himself", "end my life", "want to die", "wants to die", "self-harm", "self harm", "overdosed deliberately", "deliberate overdose", "intentional overdose"],
+        "de": ["absichtlich", "mit absicht", "suizid", "selbstmord", "mich umbringen", "sich umbringen", "umbringen wollen", "nicht mehr leben", "will sterben", "wollte sterben", "möchte sterben", "selbstverletz", "lebensmüde"]
+      }
+    }
+  ],
+  "general_rules": {
+    "always": {
+      "en": [
+        "Stay calm and stay with the person.",
+        "Take away what is left of the substance and keep the package or label at hand.",
+        "Call 112 at once if any emergency sign appears, even after calling the poison centre.",
+        "If the person is unconscious but breathing, put them on their side (recovery position). If they are not breathing normally, call 112 and start chest compressions.",
+        "Protect yourself: do not enter a room with gas or fumes, and avoid touching the substance."
+      ],
+      "de": [
+        "Ruhe bewahren und bei der betroffenen Person bleiben.",
+        "Reste der Substanz entfernen und Verpackung oder Etikett bereithalten.",
+        "Sofort 112 anrufen, sobald ein Notfallzeichen auftritt, auch nach dem Anruf beim Giftnotruf.",
+        "Bewusstlose Person, die atmet: in die stabile Seitenlage bringen. Keine normale Atmung: 112 anrufen und mit der Herzdruckmassage beginnen.",
+        "Eigenschutz beachten: keine Räume mit Gas oder Dämpfen betreten, Kontakt mit der Substanz vermeiden."
+      ]
+    },
+    "never": {
+      "en": [
+        "Do not make the person vomit. No salt water.",
+        "Do not give anything by mouth to someone who is drowsy, unconscious or having a seizure.",
+        "Do not give milk, oil, alcohol or home remedies as an antidote.",
+        "Do not give activated charcoal unless the poison centre or a doctor tells you to.",
+        "Do not wait for symptoms before calling: some dangerous poisonings cause no symptoms for hours."
+      ],
+      "de": [
+        "Kein Erbrechen auslösen. Kein Salzwasser geben.",
+        "Benommenen, bewusstlosen oder krampfenden Personen nichts in den Mund geben.",
+        "Keine Milch, kein Öl, keinen Alkohol und keine Hausmittel als Gegenmittel geben.",
+        "Medizinische Kohle nur geben, wenn der Giftnotruf oder ein Arzt dazu rät.",
+        "Mit dem Anruf nicht auf Beschwerden warten: Manche gefährlichen Vergiftungen verursachen stundenlang keine Beschwerden."
+      ]
+    },
+    "tell_the_poison_centre": {
+      "en": [
+        "Who: age and approximate weight, pregnancy, illnesses, regular medicines",
+        "What: exact product name from the package, or a description or photo",
+        "How much: the largest amount it could have been",
+        "When: time of the exposure",
+        "How: swallowed, inhaled, on the skin, in the eye, bite or sting",
+        "Symptoms now, and what has been done already",
+        "Your telephone number for a call back"
+      ],
+      "de": [
+        "Wer: Alter und ungefähres Gewicht, Schwangerschaft, Vorerkrankungen, Dauermedikamente",
+        "Was: genauer Produktname von der Verpackung, sonst Beschreibung oder Foto",
+        "Wie viel: die größtmögliche Menge",
+        "Wann: Zeitpunkt des Kontakts",
+        "Wie: verschluckt, eingeatmet, auf der Haut, im Auge, Biss oder Stich",
+        "Aktuelle Beschwerden und bereits getroffene Maßnahmen",
+        "Ihre Telefonnummer für einen Rückruf"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "swallowed",
+      "label": {"en": "Swallowed", "de": "Verschluckt"},
+      "keywords": {
+        "en": ["swallowed", "swallow", "ate", "eaten", "drank", "drunk", "drink", "ingested", "took", "taken", "licked", "in his mouth", "in her mouth", "in the mouth", "chewed", "bit into"],
+        "de": ["verschluckt", "geschluckt", "gegessen", "getrunken", "eingenommen", "genommen", "geleckt", "abgeleckt", "im mund", "in den mund", "gekaut", "hineingebissen", "reingebissen", "probiert"]
+      },
+      "urgency": "advice",
+      "do": {
+        "en": [
+          "Take any remaining substance out of the mouth and rinse the mouth with water.",
+          "If the person is fully awake and can swallow, a few sips of water are allowed.",
+          "Keep the package and call the poison centre."
+        ],
+        "de": [
+          "Reste aus dem Mund entfernen und den Mund mit Wasser ausspülen.",
+          "Ist die Person ganz wach und kann schlucken, sind einige Schlucke Wasser erlaubt.",
+          "Verpackung bereithalten und den Giftnotruf anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not give large amounts to drink."],
+        "de": ["Kein Erbrechen auslösen.", "Keine großen Mengen zu trinken geben."]
+      }
+    },
+    {
+      "id": "eye",
+      "label": {"en": "In the eye", "de": "Im Auge"},
+      "keywords": {
+        "en": ["in the eye", "in my eye", "in his eye", "in her eye", "in the eyes", "into the eye", "eye splash", "splashed in"],
+        "de": ["im auge", "ins auge", "in die augen", "in den augen", "auge gespritzt", "augen gespritzt", "auge bekommen"]
+      },
+      "urgency": "advice",
+      "do": {
+        "en": [
+          "Rinse the eye at once with lukewarm running water for at least 15 minutes. Hold the eyelids open and let the water run from the inner corner outwards.",
+          "Take out contact lenses while rinsing.",
+          "For drain cleaner, oven cleaner, cement, lime, acids or other corrosive products: keep rinsing and call 112; do not stop rinsing to travel.",
+          "Call the poison centre after rinsing. Pain, redness or blurred vision that remains needs an eye doctor the same day."
+        ],
+        "de": [
+          "Auge sofort mindestens 15 Minuten unter lauwarmem, fließendem Wasser spülen. Die Lider offen halten, Wasser vom inneren Augenwinkel nach außen laufen lassen.",
+          "Kontaktlinsen beim Spülen entfernen.",
+          "Bei Rohrreiniger, Backofenreiniger, Zement, Kalk, Säuren oder anderen ätzenden Produkten: weiter spülen und 112 anrufen; das Spülen nicht für die Fahrt unterbrechen.",
+          "Nach dem Spülen den Giftnotruf anrufen. Bleiben Schmerzen, Rötung oder verschwommenes Sehen bestehen, noch am selben Tag zum Augenarzt."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not rub the eye.", "Do not use eye drops or try to neutralise the substance."],
+        "de": ["Auge nicht reiben.", "Keine Augentropfen verwenden und nicht versuchen, die Substanz zu neutralisieren."]
+      }
+    },
+    {
+      "id": "skin",
+      "label": {"en": "On the skin", "de": "Auf der Haut"},
+      "keywords": {
+        "en": ["on the skin", "on my skin", "on his skin", "on her skin", "on my hand", "on my hands", "on my arm", "spilled on", "spilt on", "skin contact", "burned my skin"],
+        "de": ["auf der haut", "auf die haut", "haut gekommen", "auf der hand", "auf die hand", "über die hand", "auf den arm", "hautkontakt", "über die hose", "verschüttet"]
+      },
+      "urgency": "advice",
+      "do": {
+        "en": [
+          "Take off contaminated clothing, shoes and jewellery.",
+          "Rinse the skin with plenty of lukewarm running water for at least 15 minutes. Use soap for oily substances.",
+          "Call the poison centre. Blisters, a burn larger than the person's palm, or a burn on the face, hands or genitals need emergency care."
+        ],
+        "de": [
+          "Verunreinigte Kleidung, Schuhe und Schmuck entfernen.",
+          "Haut mindestens 15 Minuten mit reichlich lauwarmem, fließendem Wasser spülen. Bei öligen Stoffen Seife verwenden.",
+          "Giftnotruf anrufen. Blasen, eine Verätzung größer als die Handfläche der Person oder Verätzungen an Gesicht, Händen oder Genitalien müssen notfallmäßig behandelt werden."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not apply creams, oils or neutralising agents.", "Do not burst blisters."],
+        "de": ["Keine Cremes, Öle oder neutralisierenden Mittel auftragen.", "Blasen nicht öffnen."]
+      }
+    },
+    {
+      "id": "inhaled",
+      "label": {"en": "Breathed in", "de": "Eingeatmet"},
+      "keywords": {
+        "en": ["inhaled", "breathed in", "breathing in", "fumes", "vapour", "vapours", "vapor", "vapors", "smoke", "gas", "sprayed"],
+        "de": ["eingeatmet", "inhaliert", "dämpfe", "dampf eingeatmet", "rauch", "gas", "gesprüht", "eingesprüht"]
+      },
+      "urgency": "advice",
+      "do": {
+        "en": [
+          "Get the person into fresh air, without putting yourself in danger. Open windows and doors.",
+          "Let the person rest, sitting upright.",
+          "Call the poison centre. Cough that does not settle, breathlessness, wheezing or chest pain: call 112."
+        ],
+        "de": [
+          "Person an die frische Luft bringen, ohne sich selbst zu gefährden. Fenster und Türen öffnen.",
+          "Person in Ruhe aufrecht sitzen lassen.",
+          "Giftnotruf anrufen. Bei anhaltendem Husten, Atemnot, pfeifender Atmung oder Brustschmerzen: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not go into a room with gas or smoke to rescue someone without protection."],
+        "de": ["Keine Räume mit Gas oder Rauch ohne Schutz betreten, um jemanden zu retten."]
+      }
+    }
+  ],
+  "topics": [
+    {
+      "id": "button_battery",
+      "urgency": "emergency",
+      "title": {"en": "Button battery swallowed, or in the nose or ear", "de": "Knopfbatterie verschluckt oder in Nase oder Ohr"},
+      "keywords": {
+        "en": ["button battery", "button cell", "coin battery", "coin cell", "lithium battery", "watch battery", "hearing aid battery", "battery"],
+        "de": ["*knopfzelle", "*knopfbatterie", "lithiumbatterie", "uhrenbatterie", "hörgerätebatterie", "*batterie"]
+      },
+      "do": {
+        "en": [
+          "Call 112 or go to the nearest emergency department immediately, even if the child seems well. A battery stuck in the food pipe can burn through tissue within 2 hours.",
+          "Say clearly: \"possible button battery\". An X-ray is needed.",
+          "If the child is older than 1 year, swallowed the battery within the last 12 hours and can swallow: give 2 teaspoons (10 mL) of honey every 10 minutes, at most 6 times, on the way. Never delay the journey for honey.",
+          "Take the package or a matching battery with you."
+        ],
+        "de": [
+          "Sofort 112 anrufen oder in die nächste Notaufnahme fahren, auch wenn es dem Kind gut geht. Eine in der Speiseröhre steckende Batterie kann innerhalb von 2 Stunden das Gewebe verätzen.",
+          "Deutlich sagen: „Verdacht auf Knopfbatterie“. Es ist eine Röntgenaufnahme nötig.",
+          "Ist das Kind älter als 1 Jahr, liegt das Verschlucken höchstens 12 Stunden zurück und kann es schlucken: alle 10 Minuten 2 Teelöffel (10 ml) Honig geben, höchstens 6-mal, auf dem Weg. Die Fahrt niemals für den Honig verzögern.",
+          "Verpackung oder eine gleiche Batterie mitnehmen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the child vomit.", "Do not give food or other drinks.", "Do not wait for symptoms.", "No honey for babies under 1 year."],
+        "de": ["Kein Erbrechen auslösen.", "Nichts zu essen und keine anderen Getränke geben.", "Nicht auf Beschwerden warten.", "Kein Honig für Säuglinge unter 1 Jahr."]
+      },
+      "watch_for": {
+        "en": ["Refusing food, drooling, cough, noisy breathing, chest or belly pain, vomiting, black or bloody stool, even days later"],
+        "de": ["Nahrungsverweigerung, Speichelfluss, Husten, pfeifende Atmung, Brust- oder Bauchschmerzen, Erbrechen, schwarzer oder blutiger Stuhl, auch noch Tage später"]
+      },
+      "sources": ["ESPGHAN position paper on button battery ingestion in children (2021)", "National Capital Poison Center button battery triage guideline"]
+    },
+    {
+      "id": "corrosive",
+      "urgency": "urgent",
+      "title": {"en": "Corrosive product: drain cleaner, oven cleaner, descaler, strong acid or alkali", "de": "Ätzendes Produkt: Rohrreiniger, Backofenreiniger, Entkalker, starke Säure oder Lauge"},
+      "keywords": {
+        "en": ["drain cleaner", "drain opener", "oven cleaner", "caustic soda", "lye", "sodium hydroxide", "descaler", "limescale remover", "toilet cleaner", "rust remover", "acid", "ammonia", "dishwasher tablet", "dishwasher detergent", "dishwasher powder", "corrosive", "grill cleaner", "paint stripper"],
+        "de": ["*rohrreiniger", "*abflussreiniger", "*backofenreiniger", "*grillreiniger", "ätznatron", "natronlauge", "*lauge", "*entkalker", "*wc-reiniger", "*wc reiniger", "*kloreiniger", "*rostentferner", "*säure", "essigessenz", "ammoniak", "salmiak", "*spülmaschinentab", "*geschirrspültab", "*spülmaschinenpulver", "*geschirrspülmittel für die maschine", "*maschinengeschirrspül", "ätzend", "*abbeizer", "melkmaschinenreiniger"]
+      },
+      "do": {
+        "en": [
+          "Rinse the mouth with water and wipe out any remains.",
+          "If the person is awake and can swallow: give a few sips of water (not more than half a glass for a child, one glass for an adult).",
+          "Call the poison centre now. Pain in the mouth, throat or chest, drooling, trouble swallowing, vomiting or a hoarse voice: call 112.",
+          "On the skin or in the eye: rinse with running water for at least 15 minutes; for the eye keep rinsing until help arrives."
+        ],
+        "de": [
+          "Mund mit Wasser ausspülen und Reste auswischen.",
+          "Ist die Person wach und kann schlucken: einige Schlucke Wasser geben (Kind höchstens ein halbes Glas, Erwachsene ein Glas).",
+          "Jetzt den Giftnotruf anrufen. Bei Schmerzen in Mund, Rachen oder Brust, Speichelfluss, Schluckbeschwerden, Erbrechen oder heiserer Stimme: 112 anrufen.",
+          "Auf der Haut oder im Auge: mindestens 15 Minuten unter fließendem Wasser spülen; das Auge weiter spülen, bis Hilfe da ist."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit: the product burns again on the way up.", "Do not try to neutralise with vinegar, lemon juice or baking soda.", "Do not give activated charcoal."],
+        "de": ["Kein Erbrechen auslösen: Das Produkt verätzt beim Hochkommen erneut.", "Nicht mit Essig, Zitronensaft oder Natron neutralisieren.", "Keine medizinische Kohle geben."]
+      },
+      "watch_for": {
+        "en": ["Drooling, refusing to drink, pain on swallowing, vomiting, noisy breathing, burns on lips or in the mouth (serious burns are possible without visible marks)"],
+        "de": ["Speichelfluss, Trinkverweigerung, Schmerzen beim Schlucken, Erbrechen, pfeifende Atmung, Verätzungen an Lippen oder im Mund (schwere Verätzungen sind auch ohne sichtbare Spuren möglich)"]
+      },
+      "sources": ["EAPCCT/AACT position statements on gastrointestinal decontamination", "Poison centre first aid advice for caustic ingestion"]
+    },
+    {
+      "id": "bleach",
+      "urgency": "advice",
+      "title": {"en": "Household bleach or chlorine cleaner", "de": "Haushaltsbleiche oder Chlorreiniger"},
+      "keywords": {
+        "en": ["bleach", "chlorine cleaner", "hypochlorite", "domestos"],
+        "de": ["*bleiche", "*bleichmittel", "*chlorreiniger", "chlorix", "danklorix", "hypochlorit", "domestos", "javel", "javelwasser"]
+      },
+      "do": {
+        "en": [
+          "Rinse the mouth and give a few sips of water.",
+          "Call the poison centre and read out the product name: concentrated or professional products are corrosive and need urgent assessment.",
+          "Fumes after mixing with another cleaner: go to fresh air (see cleaning product gases)."
+        ],
+        "de": [
+          "Mund ausspülen und einige Schlucke Wasser geben.",
+          "Giftnotruf anrufen und den Produktnamen vorlesen: Konzentrierte oder gewerbliche Produkte sind ätzend und müssen dringend beurteilt werden.",
+          "Dämpfe nach dem Mischen mit einem anderen Reiniger: an die frische Luft gehen (siehe Gase aus Reinigungsmitteln)."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not give vinegar or other acids."],
+        "de": ["Kein Erbrechen auslösen.", "Keinen Essig und keine anderen Säuren geben."]
+      },
+      "watch_for": {
+        "en": ["Pain in mouth or throat, repeated vomiting, drooling, cough or breathlessness"],
+        "de": ["Schmerzen in Mund oder Rachen, wiederholtes Erbrechen, Speichelfluss, Husten oder Atemnot"]
+      },
+      "sources": ["Poison centre first aid advice for hypochlorite products"]
+    },
+    {
+      "id": "cleaning_gases",
+      "urgency": "advice",
+      "title": {"en": "Gas from mixed cleaning products (chlorine, chloramine)", "de": "Gase aus gemischten Reinigungsmitteln (Chlorgas, Chloramin)"},
+      "keywords": {
+        "en": ["mixed bleach", "mixed cleaning", "mixed cleaners", "bleach and vinegar", "bleach and ammonia", "bleach with", "chlorine gas", "pool chlorine", "chloramine", "mixed two cleaners"],
+        "de": ["reiniger gemischt", "reinigungsmittel gemischt", "putzmittel gemischt", "zusammengeschüttet", "zusammen gemischt", "chlorgas", "chlorgeruch", "pool chlor", "poolchlor", "chlortabletten", "chloramin", "chlorreiniger und", "essigreiniger und"]
+      },
+      "do": {
+        "en": [
+          "Leave the room at once and breathe fresh air. Open windows from outside if possible; do not go back in to clean up.",
+          "Rest sitting upright. Rinse irritated eyes with water.",
+          "Call the poison centre. Persistent cough, breathlessness, wheezing or chest tightness: call 112. Breathing problems can worsen over several hours."
+        ],
+        "de": [
+          "Raum sofort verlassen und frische Luft atmen. Fenster möglichst von außen öffnen; nicht zum Aufräumen zurückgehen.",
+          "Aufrecht sitzend ausruhen. Gereizte Augen mit Wasser spülen.",
+          "Giftnotruf anrufen. Bei anhaltendem Husten, Atemnot, pfeifender Atmung oder Engegefühl in der Brust: 112 anrufen. Atembeschwerden können sich über mehrere Stunden verschlimmern."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not stay in the room to finish cleaning.", "Do not add water or another product to the mixture."],
+        "de": ["Nicht im Raum bleiben, um fertig zu putzen.", "Weder Wasser noch ein weiteres Mittel zur Mischung geben."]
+      },
+      "watch_for": {
+        "en": ["Cough, breathlessness or chest tightness, especially in people with asthma, children and older people"],
+        "de": ["Husten, Atemnot oder Engegefühl in der Brust, besonders bei Asthma, Kindern und älteren Menschen"]
+      },
+      "sources": ["Poison centre first aid advice for irritant gases"]
+    },
+    {
+      "id": "detergent_pod",
+      "urgency": "urgent",
+      "title": {"en": "Liquid laundry or dishwasher capsule (pod)", "de": "Flüssigwaschmittel-Kapsel (Pod, Cap) oder Gel-Tab"},
+      "keywords": {
+        "en": ["laundry pod", "laundry capsule", "detergent pod", "detergent capsule", "washing capsule", "liquid tab", "liquitab", "pod"],
+        "de": ["*waschmittelkapsel", "*waschmittel-kapsel", "*waschkapsel", "waschmittel pod", "*gelkapsel", "*gel-cap", "*flüssigtab", "*caps", "pods", "pod"]
+      },
+      "do": {
+        "en": [
+          "Wipe out the mouth and rinse it. Wash the liquid off the skin and rinse the eyes with water for 15 minutes if splashed.",
+          "Give a few sips of water only.",
+          "Call the poison centre now. Repeated vomiting, cough, noisy breathing or unusual sleepiness: call 112."
+        ],
+        "de": [
+          "Mund auswischen und ausspülen. Flüssigkeit von der Haut abwaschen; bei Spritzern ins Auge 15 Minuten mit Wasser spülen.",
+          "Nur einige Schlucke Wasser geben.",
+          "Jetzt den Giftnotruf anrufen. Bei wiederholtem Erbrechen, Husten, pfeifender Atmung oder ungewöhnlicher Schläfrigkeit: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the child vomit: foam can get into the lungs.", "Do not give large amounts to drink."],
+        "de": ["Kein Erbrechen auslösen: Schaum kann in die Lunge gelangen.", "Keine großen Mengen zu trinken geben."]
+      },
+      "watch_for": {
+        "en": ["Vomiting, cough, breathing trouble, drowsiness, red or painful eyes"],
+        "de": ["Erbrechen, Husten, Atembeschwerden, Schläfrigkeit, rote oder schmerzende Augen"]
+      },
+      "sources": ["European poison centre studies on liquid laundry detergent capsules"]
+    },
+    {
+      "id": "foaming_detergent",
+      "urgency": "advice",
+      "title": {"en": "Washing-up liquid, soap, shampoo or other foaming product", "de": "Spülmittel, Seife, Shampoo oder andere schäumende Produkte"},
+      "keywords": {
+        "en": ["washing-up liquid", "washing up liquid", "dish soap", "dishwashing liquid", "hand soap", "liquid soap", "shampoo", "shower gel", "bubble bath", "laundry detergent", "washing powder", "soap"],
+        "de": ["*spülmittel", "*handspülmittel", "*flüssigseife", "*seife", "shampoo", "*duschgel", "*schaumbad", "*waschmittel", "*waschpulver", "*allzweckreiniger"]
+      },
+      "do": {
+        "en": [
+          "Wipe out the mouth. Give a few sips of water or tea, not more.",
+          "Call the poison centre; it may recommend an antifoaming medicine (simeticone).",
+          "Cough or breathing trouble after vomiting foam: call 112."
+        ],
+        "de": [
+          "Mund auswischen. Einige Schlucke Wasser oder Tee geben, nicht mehr.",
+          "Giftnotruf anrufen; dort wird eventuell ein Entschäumer (Simeticon) empfohlen.",
+          "Husten oder Atembeschwerden nach schaumigem Erbrechen: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not give a lot to drink: it makes more foam."],
+        "de": ["Kein Erbrechen auslösen.", "Nicht viel zu trinken geben: Das erzeugt mehr Schaum."]
+      },
+      "watch_for": {
+        "en": ["Vomiting, cough, breathing trouble"],
+        "de": ["Erbrechen, Husten, Atembeschwerden"]
+      },
+      "sources": ["German-language poison centre first aid advice for surfactants"]
+    },
+    {
+      "id": "hydrocarbon",
+      "urgency": "urgent",
+      "title": {"en": "Lamp oil, petrol, lighter fluid, white spirit or other petroleum product", "de": "Lampenöl, Benzin, Grillanzünder, Terpentinersatz oder andere Erdölprodukte"},
+      "keywords": {
+        "en": ["lamp oil", "petrol", "gasoline", "diesel", "kerosene", "paraffin", "lighter fluid", "barbecue lighter", "firelighter", "white spirit", "turpentine", "paint thinner", "thinner", "furniture polish", "fuel"],
+        "de": ["*lampenöl", "*petroleum", "benzin", "diesel", "*grillanzünder", "flüssiganzünder", "*feuerzeugbenzin", "*terpentin", "*verdünner", "*nitroverdünnung", "*waschbenzin", "*möbelpolitur", "duftöl für lampen", "*kraftstoff", "fackelöl"]
+      },
+      "do": {
+        "en": [
+          "Wipe out the mouth. Take off clothing soaked with the product and wash the skin with soap and water.",
+          "Call the poison centre now, even after a single sip.",
+          "Any cough, choking, fast breathing or fever, now or later: call 112. A small amount in the lungs can cause severe pneumonia."
+        ],
+        "de": [
+          "Mund auswischen. Mit dem Produkt getränkte Kleidung ausziehen, Haut mit Wasser und Seife waschen.",
+          "Jetzt den Giftnotruf anrufen, auch nach einem einzigen Schluck.",
+          "Bei Husten, Würgen, schneller Atmung oder Fieber, jetzt oder später: 112 anrufen. Schon eine kleine Menge in der Lunge kann eine schwere Lungenentzündung verursachen."
+        ]
+      },
+      "do_not": {
+        "en": ["Never make the person vomit: the liquid can enter the lungs.", "Do not give milk or fatty food.", "No smoking or open flame nearby."],
+        "de": ["Auf keinen Fall Erbrechen auslösen: Die Flüssigkeit kann in die Lunge gelangen.", "Keine Milch und keine fetthaltigen Speisen geben.", "Nicht rauchen, kein offenes Feuer in der Nähe."]
+      },
+      "watch_for": {
+        "en": ["Cough, fast or laboured breathing, fever, drowsiness, for at least 24 hours"],
+        "de": ["Husten, schnelle oder angestrengte Atmung, Fieber, Schläfrigkeit, mindestens 24 Stunden lang"]
+      },
+      "sources": ["Poison centre guidance on hydrocarbon aspiration"]
+    },
+    {
+      "id": "paracetamol",
+      "urgency": "urgent",
+      "title": {"en": "Paracetamol (acetaminophen) overdose", "de": "Überdosis Paracetamol"},
+      "keywords": {
+        "en": ["paracetamol", "acetaminophen", "panadol", "tylenol", "calpol"],
+        "de": ["paracetamol", "ben-u-ron", "benuron", "mexalen", "dafalgan", "panadol", "perfalgan", "thomapyrin", "grippostad"]
+      },
+      "do": {
+        "en": [
+          "Call the poison centre now, even if the person feels completely well. Liver damage develops silently over 1 to 3 days, and the antidote works best when started early.",
+          "Count how many tablets or how much syrup is missing, note the strength (mg) and the time, and the person's weight.",
+          "Mention all other products taken: many cold and pain medicines also contain paracetamol."
+        ],
+        "de": [
+          "Jetzt den Giftnotruf anrufen, auch wenn sich die Person völlig wohl fühlt. Ein Leberschaden entwickelt sich unbemerkt über 1 bis 3 Tage, und das Gegenmittel wirkt am besten bei frühem Beginn.",
+          "Nachzählen, wie viele Tabletten oder wie viel Saft fehlen, Stärke (mg), Uhrzeit und Körpergewicht notieren.",
+          "Alle weiteren eingenommenen Präparate nennen: Viele Erkältungs- und Schmerzmittel enthalten ebenfalls Paracetamol."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not be reassured by the absence of symptoms.", "Do not make the person vomit."],
+        "de": ["Sich nicht durch fehlende Beschwerden beruhigen lassen.", "Kein Erbrechen auslösen."]
+      },
+      "watch_for": {
+        "en": ["Nausea and vomiting in the first day; pain under the right ribs, yellow skin or eyes later"],
+        "de": ["Übelkeit und Erbrechen am ersten Tag; später Schmerzen unter dem rechten Rippenbogen, Gelbfärbung von Haut oder Augen"]
+      },
+      "sources": ["National paracetamol overdose treatment guidelines (acetylcysteine)"]
+    },
+    {
+      "id": "opioid",
+      "urgency": "emergency",
+      "title": {"en": "Opioid: morphine, oxycodone, fentanyl, tramadol, methadone, heroin", "de": "Opioid: Morphin, Oxycodon, Fentanyl, Tramadol, Methadon, Heroin"},
+      "keywords": {
+        "en": ["opioid", "opiate", "morphine", "oxycodone", "oxycontin", "fentanyl", "fentanyl patch", "tramadol", "methadone", "buprenorphine", "codeine", "heroin", "tilidine", "hydromorphone"],
+        "de": ["opioid", "opiat", "morphin", "morphium", "oxycodon", "oxygesic", "fentanyl", "*fentanylpflaster", "*schmerzpflaster", "tramadol", "tramal", "methadon", "polamidon", "buprenorphin", "subutex", "codein", "heroin", "tilidin", "valoron", "hydromorphon", "substitol"]
+      },
+      "do": {
+        "en": [
+          "Call 112 now. For a child, a single tablet or a used patch can be fatal.",
+          "Keep the person awake and talking. If they do not respond, check breathing.",
+          "Breathing but unresponsive: recovery position. Not breathing normally: start chest compressions and rescue breaths.",
+          "If naloxone (nasal spray) is available, give it and tell the ambulance crew. Its effect can wear off before the opioid's: stay with the person.",
+          "Remove any medicine patch from the skin."
+        ],
+        "de": [
+          "Jetzt 112 anrufen. Für ein Kind kann schon eine einzige Tablette oder ein gebrauchtes Pflaster tödlich sein.",
+          "Person wach halten und ansprechen. Reagiert sie nicht, Atmung prüfen.",
+          "Atmet, reagiert aber nicht: stabile Seitenlage. Keine normale Atmung: Herzdruckmassage und Beatmung beginnen.",
+          "Ist Naloxon (Nasenspray) vorhanden, verabreichen und den Rettungsdienst informieren. Die Wirkung kann kürzer anhalten als die des Opioids: bei der Person bleiben.",
+          "Medikamentenpflaster von der Haut entfernen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not let the person 'sleep it off'.", "Do not leave them alone.", "Do not put them in a cold bath."],
+        "de": ["Die Person nicht „ausschlafen“ lassen.", "Nicht allein lassen.", "Nicht in kaltes Wasser legen."]
+      },
+      "watch_for": {
+        "en": ["Slow or snoring breathing, pinpoint pupils, blue lips, cannot be woken"],
+        "de": ["Langsame oder schnarchende Atmung, stecknadelkopfgroße Pupillen, blaue Lippen, nicht weckbar"]
+      },
+      "sources": ["European Resuscitation Council guidelines: special circumstances (opioid toxicity)"]
+    },
+    {
+      "id": "high_risk_medicine",
+      "urgency": "urgent",
+      "title": {"en": "Heart, blood pressure, diabetes, psychiatric or sleeping medicine", "de": "Herz-, Blutdruck-, Diabetes-, Psychopharmaka oder Schlafmittel"},
+      "keywords": {
+        "en": ["beta blocker", "metoprolol", "bisoprolol", "propranolol", "calcium channel blocker", "amlodipine", "verapamil", "diltiazem", "digoxin", "clonidine", "blood pressure tablet", "blood pressure pill", "heart tablet", "heart pill", "diabetes tablet", "glibenclamide", "glimepiride", "gliclazide", "insulin", "metformin", "antidepressant", "amitriptyline", "tricyclic", "venlafaxine", "citalopram", "sertraline", "lithium", "quetiapine", "olanzapine", "antipsychotic", "sleeping pill", "sleeping tablet", "benzodiazepine", "diazepam", "lorazepam", "zopiclone", "zolpidem", "flecainide", "chloroquine", "hydroxychloroquine", "colchicine", "methotrexate", "warfarin", "blood thinner", "epilepsy medicine", "carbamazepine", "valproate", "theophylline", "aspirin", "ibuprofen", "antihistamine", "promethazine", "diphenhydramine", "adhd medicine", "methylphenidate"],
+        "de": ["*betablocker", "metoprolol", "bisoprolol", "propranolol", "*calciumantagonist", "*kalziumantagonist", "amlodipin", "verapamil", "diltiazem", "digoxin", "digitoxin", "clonidin", "*blutdrucktablette", "*blutdruckmittel", "*blutdrucksenker", "*herztablette", "*herzmedikament", "*diabetestablette", "*zuckertablette", "glibenclamid", "glimepirid", "insulin", "metformin", "*antidepressiv", "amitriptylin", "trizyklisch", "venlafaxin", "citalopram", "sertralin", "lithium", "quetiapin", "olanzapin", "*neuroleptik", "*schlaftablette", "*schlafmittel", "*beruhigungsmittel", "benzodiazepin", "diazepam", "valium", "lorazepam", "tavor", "zopiclon", "zolpidem", "flecainid", "chloroquin", "hydroxychloroquin", "colchicin", "methotrexat", "marcumar", "*blutverdünner", "carbamazepin", "valproat", "theophyllin", "aspirin", "acetylsalicylsäure", "ibuprofen", "*antihistaminik", "promethazin", "diphenhydramin", "vomex", "methylphenidat", "ritalin", "medikinet"]
+      },
+      "do": {
+        "en": [
+          "Call the poison centre now. Several of these medicines can be life-threatening for a small child in a dose of one or two tablets, and symptoms can start hours later (slow-release tablets even later).",
+          "Count the missing tablets, read out the exact name and strength, and say the time and the person's weight.",
+          "Drowsiness, fainting, sweating and shakiness, a slow pulse or a seizure: call 112."
+        ],
+        "de": [
+          "Jetzt den Giftnotruf anrufen. Einige dieser Medikamente können für ein Kleinkind schon in einer Menge von ein bis zwei Tabletten lebensbedrohlich sein, und Beschwerden können erst Stunden später beginnen (bei Retardtabletten noch später).",
+          "Fehlende Tabletten nachzählen, genauen Namen und Stärke vorlesen, Uhrzeit und Körpergewicht nennen.",
+          "Bei Schläfrigkeit, Ohnmacht, Schwitzen und Zittern, langsamem Puls oder Krampfanfall: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not wait for symptoms.", "Do not make the person vomit.", "Do not give other medicines to counteract it."],
+        "de": ["Nicht auf Beschwerden warten.", "Kein Erbrechen auslösen.", "Keine anderen Medikamente als Gegenmittel geben."]
+      },
+      "watch_for": {
+        "en": ["Drowsiness, dizziness, fainting, slow or irregular pulse, sweating, shakiness, confusion, seizure"],
+        "de": ["Schläfrigkeit, Schwindel, Ohnmacht, langsamer oder unregelmäßiger Puls, Schwitzen, Zittern, Verwirrtheit, Krampfanfall"]
+      },
+      "sources": ["Paediatric toxicology literature on medicines dangerous in one or two dose units"]
+    },
+    {
+      "id": "medicine_unknown",
+      "urgency": "urgent",
+      "title": {"en": "Other or unknown medicine, wrong dose or double dose", "de": "Anderes oder unbekanntes Medikament, falsche oder doppelte Dosis"},
+      "keywords": {
+        "en": ["tablet", "pill", "capsule", "medicine", "medication", "drug", "syrup", "drops", "overdose", "double dose", "wrong dose", "too much", "too many", "suppository", "patch", "vitamin", "supplement", "prescription"],
+        "de": ["*tablette", "pille", "*kapsel", "*medikament", "arznei", "hustensaft", "fiebersaft", "schmerzsaft", "*tropfen", "überdosis", "überdosierung", "doppelte dosis", "doppelt genommen", "falsche dosis", "zu viel", "zu viele", "*zäpfchen", "*pflaster", "vitamin", "*nahrungsergänzung", "*präparat"]
+      },
+      "do": {
+        "en": [
+          "Take any remaining tablets out of the mouth.",
+          "Call the poison centre now with the package in your hand: exact name, strength, how many are missing at most, the time and the person's weight.",
+          "If the medicine cannot be identified, keep a tablet or take a photo of it."
+        ],
+        "de": [
+          "Tablettenreste aus dem Mund entfernen.",
+          "Jetzt den Giftnotruf anrufen, die Packung in der Hand: genauer Name, Stärke, wie viele höchstens fehlen, Uhrzeit und Körpergewicht.",
+          "Lässt sich das Medikament nicht bestimmen, eine Tablette aufbewahren oder fotografieren."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not wait for symptoms."],
+        "de": ["Kein Erbrechen auslösen.", "Nicht auf Beschwerden warten."]
+      },
+      "watch_for": {
+        "en": ["Drowsiness, vomiting, unusual behaviour, breathing changes, paleness, sweating"],
+        "de": ["Schläfrigkeit, Erbrechen, auffälliges Verhalten, veränderte Atmung, Blässe, Schwitzen"]
+      },
+      "sources": ["Poison centre general first aid advice for medicines"]
+    },
+    {
+      "id": "iron",
+      "urgency": "urgent",
+      "title": {"en": "Iron tablets", "de": "Eisentabletten"},
+      "keywords": {
+        "en": ["iron tablet", "iron pill", "iron supplement", "ferrous", "iron"],
+        "de": ["*eisentablette", "*eisenpräparat", "*eisenkapsel", "ferro sanol", "ferrosanol", "eisen"]
+      },
+      "do": {
+        "en": [
+          "Call the poison centre now with the package: the amount of iron per tablet (mg) and the child's weight decide the risk.",
+          "Vomiting, diarrhoea, belly pain or blood in vomit or stool: call 112."
+        ],
+        "de": [
+          "Jetzt den Giftnotruf anrufen, mit der Packung: Die Eisenmenge pro Tablette (mg) und das Gewicht des Kindes bestimmen das Risiko.",
+          "Bei Erbrechen, Durchfall, Bauchschmerzen oder Blut im Erbrochenen oder im Stuhl: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the child vomit.", "Do not be reassured if early symptoms fade: a symptom-free phase can precede serious illness."],
+        "de": ["Kein Erbrechen auslösen.", "Nicht beruhigt sein, wenn frühe Beschwerden nachlassen: Vor einer schweren Erkrankung kann eine beschwerdefreie Phase liegen."]
+      },
+      "watch_for": {
+        "en": ["Vomiting, diarrhoea, dark or bloody stool, drowsiness, paleness"],
+        "de": ["Erbrechen, Durchfall, dunkler oder blutiger Stuhl, Schläfrigkeit, Blässe"]
+      },
+      "sources": ["Paediatric iron poisoning guidance"]
+    },
+    {
+      "id": "alcohol",
+      "urgency": "urgent",
+      "title": {"en": "Alcohol: drinks, hand sanitiser, mouthwash, perfume", "de": "Alkohol: Getränke, Händedesinfektionsmittel, Mundwasser, Parfüm"},
+      "keywords": {
+        "en": ["alcohol", "vodka", "whisky", "whiskey", "wine", "beer", "liquor", "spirits", "schnapps", "hand sanitiser", "hand sanitizer", "disinfectant", "mouthwash", "perfume", "aftershave"],
+        "de": ["alkohol", "wodka", "whisky", "wein", "bier", "*schnaps", "*likör", "spirituosen", "*desinfektionsmittel", "*händedesinfektion", "*mundwasser", "*mundspülung", "parfüm", "parfum", "rasierwasser", "betrunken", "spiritus", "brennspiritus"]
+      },
+      "do": {
+        "en": [
+          "Child: call the poison centre now. Alcohol can drop a child's blood sugar dangerously; if the child is fully awake, give a sugary drink (juice) while you call.",
+          "Adult who is very drunk: recovery position, keep warm, do not leave alone, check breathing regularly.",
+          "Cannot be woken, slow or irregular breathing, seizure, or cold pale skin: call 112."
+        ],
+        "de": [
+          "Kind: jetzt den Giftnotruf anrufen. Alkohol kann den Blutzucker eines Kindes gefährlich senken; ist das Kind ganz wach, während des Anrufs ein zuckerhaltiges Getränk (Saft) geben.",
+          "Stark betrunkene Erwachsene: stabile Seitenlage, warm halten, nicht allein lassen, Atmung regelmäßig prüfen.",
+          "Nicht weckbar, langsame oder unregelmäßige Atmung, Krampfanfall oder kalte, blasse Haut: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not give coffee or a cold shower.", "Do not let a very drunk person sleep on their back, alone.", "Do not make the person vomit."],
+        "de": ["Keinen Kaffee geben, nicht kalt duschen.", "Stark Betrunkene nicht allein auf dem Rücken schlafen lassen.", "Kein Erbrechen auslösen."]
+      },
+      "watch_for": {
+        "en": ["Drowsiness, unsteady walking, vomiting, low body temperature, slow breathing; in children also sweating and shakiness"],
+        "de": ["Schläfrigkeit, unsicherer Gang, Erbrechen, Unterkühlung, langsame Atmung; bei Kindern auch Schwitzen und Zittern"]
+      },
+      "sources": ["Poison centre guidance on ethanol ingestion in children"]
+    },
+    {
+      "id": "toxic_alcohol",
+      "urgency": "urgent",
+      "title": {"en": "Antifreeze, screen wash, de-icer, brake fluid, methanol", "de": "Frostschutzmittel, Scheibenwaschmittel, Enteiser, Bremsflüssigkeit, Methanol"},
+      "keywords": {
+        "en": ["antifreeze", "anti-freeze", "coolant", "screen wash", "screenwash", "windscreen washer", "windshield washer", "de-icer", "deicer", "brake fluid", "methanol", "ethylene glycol", "glycol", "moonshine", "home-distilled", "methylated spirit", "fuel gel"],
+        "de": ["*frostschutz", "*kühlerflüssigkeit", "*kühlmittel", "*scheibenwaschmittel", "*scheibenreiniger", "*scheibenfrostschutz", "*enteiser", "*bremsflüssigkeit", "methanol", "ethylenglykol", "*glykol", "schwarzgebrannt", "selbstgebrannt", "*brennpaste", "modellbaukraftstoff"]
+      },
+      "do": {
+        "en": [
+          "Call the poison centre now, even after a mouthful and even with no symptoms: expect to be sent to hospital. The damage (kidneys, eyesight) starts hours later and an antidote must be given early.",
+          "Take the container with you.",
+          "Drowsiness, fast breathing, vomiting or blurred vision: call 112."
+        ],
+        "de": [
+          "Jetzt den Giftnotruf anrufen, auch nach einem einzigen Schluck und auch ohne Beschwerden: Mit einer Einweisung ins Krankenhaus ist zu rechnen. Die Schäden (Nieren, Sehvermögen) beginnen erst Stunden später, und ein Gegenmittel muss früh gegeben werden.",
+          "Behälter mitnehmen.",
+          "Bei Schläfrigkeit, schneller Atmung, Erbrechen oder verschwommenem Sehen: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not wait for symptoms.", "Do not give alcoholic drinks as a home antidote.", "Do not make the person vomit."],
+        "de": ["Nicht auf Beschwerden warten.", "Keine alkoholischen Getränke als Hausmittel geben.", "Kein Erbrechen auslösen."]
+      },
+      "watch_for": {
+        "en": ["Appearing drunk, vomiting, fast deep breathing, blurred or snowy vision, little urine"],
+        "de": ["Wirkt betrunken, Erbrechen, schnelle tiefe Atmung, verschwommenes Sehen oder „Schneegestöber“, wenig Urin"]
+      },
+      "sources": ["EAPCCT/AACT practice guidelines on methanol and ethylene glycol poisoning"]
+    },
+    {
+      "id": "nicotine",
+      "urgency": "urgent",
+      "title": {"en": "Nicotine: e-cigarette liquid, cigarettes, pouches, gum, patches", "de": "Nikotin: E-Zigaretten-Liquid, Zigaretten, Nikotinbeutel, Kaugummi, Pflaster"},
+      "keywords": {
+        "en": ["nicotine", "e-liquid", "eliquid", "vape", "vape juice", "e-cigarette", "cigarette", "cigarette butt", "tobacco", "snus", "nicotine pouch", "nicotine gum", "nicotine patch"],
+        "de": ["nikotin", "*liquid", "vape", "*e-zigarette", "*zigarette", "*zigarettenkippe", "kippe", "*zigarettenstummel", "tabak", "snus", "*nikotinbeutel", "*nikotinkaugummi", "*nikotinpflaster"]
+      },
+      "do": {
+        "en": [
+          "Take remains out of the mouth and rinse it. Wash liquid off the skin with soap and water.",
+          "Call the poison centre now. E-cigarette liquid and nicotine pouches are far more dangerous for a small child than a piece of cigarette.",
+          "Repeated vomiting, paleness, sweating, drowsiness, shaking or a seizure: call 112."
+        ],
+        "de": [
+          "Reste aus dem Mund entfernen und Mund ausspülen. Flüssigkeit auf der Haut mit Wasser und Seife abwaschen.",
+          "Jetzt den Giftnotruf anrufen. E-Zigaretten-Liquid und Nikotinbeutel sind für ein Kleinkind weit gefährlicher als ein Stück Zigarette.",
+          "Bei wiederholtem Erbrechen, Blässe, Schwitzen, Schläfrigkeit, Zittern oder Krampfanfall: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the child vomit."],
+        "de": ["Kein Erbrechen auslösen."]
+      },
+      "watch_for": {
+        "en": ["Vomiting within the first hours, paleness, sweating, fast heartbeat, shakiness, drowsiness"],
+        "de": ["Erbrechen in den ersten Stunden, Blässe, Schwitzen, schneller Herzschlag, Zittern, Schläfrigkeit"]
+      },
+      "sources": ["Poison centre guidance on nicotine ingestion in children"]
+    },
+    {
+      "id": "carbon_monoxide",
+      "urgency": "emergency",
+      "title": {"en": "Carbon monoxide: boiler, stove, barbecue or generator indoors, shisha", "de": "Kohlenmonoxid: Gastherme, Ofen, Grill oder Generator in Innenräumen, Shisha"},
+      "keywords": {
+        "en": ["carbon monoxide", "co alarm", "co detector", "co poisoning", "boiler", "gas heater", "barbecue indoors", "bbq inside", "charcoal grill", "generator", "exhaust fumes", "car exhaust", "shisha", "hookah", "wood pellets"],
+        "de": ["kohlenmonoxid", "kohlenmonoxyd", "co-melder", "co melder", "co-warner", "co-vergiftung", "*gastherme", "*therme", "*gasheizung", "*durchlauferhitzer", "*holzkohlegrill", "grill in der wohnung", "grill im", "*notstromaggregat", "*generator", "*abgase", "*auspuff", "shisha", "wasserpfeife", "*pelletlager", "*heizpilz"]
+      },
+      "do": {
+        "en": [
+          "Get everyone out into fresh air at once, including pets. Leave doors open as you go.",
+          "Call 112 from outside. Say \"carbon monoxide\" so that the fire service comes with measuring equipment.",
+          "Everyone who was inside needs a medical check, above all pregnant women, children and anyone with headache, dizziness, nausea or fainting.",
+          "Unconscious and breathing: recovery position in fresh air. Not breathing normally: chest compressions."
+        ],
+        "de": [
+          "Alle sofort an die frische Luft bringen, auch Haustiere. Türen beim Hinausgehen offen lassen.",
+          "Von draußen 112 anrufen. „Kohlenmonoxid“ sagen, damit die Feuerwehr mit Messgeräten kommt.",
+          "Alle, die im Raum waren, müssen ärztlich untersucht werden, vor allem Schwangere, Kinder und alle mit Kopfschmerzen, Schwindel, Übelkeit oder Ohnmacht.",
+          "Bewusstlos mit Atmung: stabile Seitenlage an der frischen Luft. Keine normale Atmung: Herzdruckmassage."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not go back inside until the fire service says it is safe.", "Do not trust your nose: the gas has no smell.", "Do not use the appliance again before it has been inspected."],
+        "de": ["Nicht wieder hineingehen, bevor die Feuerwehr den Raum freigibt.", "Nicht auf die Nase verlassen: Das Gas ist geruchlos.", "Das Gerät vor einer Überprüfung nicht wieder benutzen."]
+      },
+      "watch_for": {
+        "en": ["Headache, dizziness, nausea, tiredness, confusion, chest pain, fainting; several people or pets unwell at the same time"],
+        "de": ["Kopfschmerzen, Schwindel, Übelkeit, Müdigkeit, Verwirrtheit, Brustschmerzen, Ohnmacht; mehrere Personen oder Haustiere gleichzeitig betroffen"]
+      },
+      "sources": ["WHO guidelines for indoor air quality: carbon monoxide", "National fire service and poison centre advice on carbon monoxide"]
+    },
+    {
+      "id": "smoke",
+      "urgency": "emergency",
+      "title": {"en": "Smoke from a fire", "de": "Brandrauch"},
+      "keywords": {
+        "en": ["house fire", "smoke inhalation", "inhaled smoke", "breathed in smoke", "fire smoke", "burning plastic"],
+        "de": ["*brandrauch", "*rauchgas", "*rauchvergiftung", "rauch eingeatmet", "wohnungsbrand", "zimmerbrand", "brennendes plastik", "verschmort"]
+      },
+      "do": {
+        "en": [
+          "Get out and into fresh air. Call 112.",
+          "Sit upright and rest. Anyone with cough, hoarseness, soot around the nose or mouth, breathlessness, headache or dizziness needs a medical check.",
+          "Symptoms can worsen over hours."
+        ],
+        "de": [
+          "Raum verlassen und an die frische Luft gehen. 112 anrufen.",
+          "Aufrecht sitzen und ausruhen. Wer Husten, Heiserkeit, Ruß um Nase oder Mund, Atemnot, Kopfschmerzen oder Schwindel hat, muss ärztlich untersucht werden.",
+          "Beschwerden können sich über Stunden verschlimmern."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not go back into the building."],
+        "de": ["Nicht in das Gebäude zurückgehen."]
+      },
+      "watch_for": {
+        "en": ["Cough, hoarse voice, breathlessness, headache, confusion"],
+        "de": ["Husten, heisere Stimme, Atemnot, Kopfschmerzen, Verwirrtheit"]
+      },
+      "sources": ["European Resuscitation Council first aid guidelines"]
+    },
+    {
+      "id": "mushroom",
+      "urgency": "urgent",
+      "title": {"en": "Wild mushrooms", "de": "Wildpilze"},
+      "keywords": {
+        "en": ["mushroom", "toadstool", "fungus", "fungi", "death cap", "amanita", "fly agaric", "foraged"],
+        "de": ["*pilz", "*knollenblätterpilz", "*fliegenpilz", "*pantherpilz", "schwammerl", "pilzgericht", "pilze gesammelt", "selbst gesammelt"]
+      },
+      "do": {
+        "en": [
+          "Call the poison centre now; it can involve a mushroom expert.",
+          "Keep everything: leftover mushrooms, cleaning scraps, the cooked meal, and vomit if there is any. Take photos of the mushrooms (cap, underside, stem base).",
+          "Note when the mushrooms were eaten and when symptoms began. Vomiting or diarrhoea that starts 6 hours or more after the meal points to the most dangerous mushrooms and needs hospital, even if it then improves.",
+          "Everyone who ate from the meal must be assessed, also those without symptoms."
+        ],
+        "de": [
+          "Jetzt den Giftnotruf anrufen; dort kann ein Pilzsachverständiger hinzugezogen werden.",
+          "Alles aufbewahren: Pilzreste, Putzabfälle, das zubereitete Gericht und gegebenenfalls Erbrochenes. Pilze fotografieren (Hut, Unterseite, Stielbasis).",
+          "Notieren, wann die Pilze gegessen wurden und wann die Beschwerden begannen. Erbrechen oder Durchfall, die 6 Stunden oder später nach der Mahlzeit beginnen, sprechen für die gefährlichsten Pilze und gehören ins Krankenhaus, auch wenn es danach besser wird.",
+          "Alle, die mitgegessen haben, müssen beurteilt werden, auch ohne Beschwerden."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not rely on apps, cooking, or the taste to judge a mushroom safe.", "Do not treat diarrhoea yourself and wait."],
+        "de": ["Kein Erbrechen auslösen.", "Sich nicht auf Apps, das Kochen oder den Geschmack verlassen, um einen Pilz für ungiftig zu halten.", "Durchfall nicht selbst behandeln und abwarten."]
+      },
+      "watch_for": {
+        "en": ["Vomiting, watery diarrhoea, belly cramps, sweating, confusion; a deceptive improvement on day 2"],
+        "de": ["Erbrechen, wässriger Durchfall, Bauchkrämpfe, Schwitzen, Verwirrtheit; trügerische Besserung am 2. Tag"]
+      },
+      "sources": ["Poison centre mushroom poisoning guidance (amatoxin syndrome)"]
+    },
+    {
+      "id": "toxic_plant",
+      "urgency": "urgent",
+      "title": {"en": "Highly poisonous plant: yew, deadly nightshade, monkshood, autumn crocus, foxglove, oleander, laburnum, angel's trumpet, castor bean", "de": "Stark giftige Pflanze: Eibe, Tollkirsche, Eisenhut, Herbstzeitlose, Fingerhut, Oleander, Goldregen, Engelstrompete, Rizinus"},
+      "keywords": {
+        "en": ["yew", "deadly nightshade", "belladonna", "monkshood", "aconite", "wolfsbane", "autumn crocus", "meadow saffron", "foxglove", "digitalis", "oleander", "laburnum", "angel's trumpet", "angels trumpet", "datura", "thorn apple", "jimsonweed", "castor bean", "ricin", "hemlock", "lily of the valley", "wild garlic"],
+        "de": ["eibe", "eibenbeere", "eibennadel", "tollkirsche", "belladonna", "eisenhut", "aconitum", "herbstzeitlose", "fingerhut", "digitalis", "oleander", "goldregen", "engelstrompete", "stechapfel", "datura", "rizinus", "wunderbaum", "schierling", "maiglöckchen", "bärlauch", "seidelbast", "bilsenkraut", "pfaffenhütchen", "aronstab"]
+      },
+      "do": {
+        "en": [
+          "Take plant parts out of the mouth and rinse it. Give a few sips of water.",
+          "Call the poison centre now. Keep a piece of the plant with leaves and fruit, or photograph it.",
+          "Self-picked 'wild garlic' followed by vomiting and diarrhoea hours later may have been autumn crocus or lily of the valley: this needs hospital.",
+          "Dizziness, slow or irregular pulse, numb or tingling mouth, wide pupils, confusion or a seizure: call 112."
+        ],
+        "de": [
+          "Pflanzenteile aus dem Mund entfernen und Mund ausspülen. Einige Schlucke Wasser geben.",
+          "Jetzt den Giftnotruf anrufen. Ein Stück der Pflanze mit Blättern und Früchten aufbewahren oder fotografieren.",
+          "Selbst gesammelter „Bärlauch“ mit Erbrechen und Durchfall Stunden später kann Herbstzeitlose oder Maiglöckchen gewesen sein: Das gehört ins Krankenhaus.",
+          "Bei Schwindel, langsamem oder unregelmäßigem Puls, Taubheit oder Kribbeln im Mund, weiten Pupillen, Verwirrtheit oder Krampfanfall: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not wait for symptoms."],
+        "de": ["Kein Erbrechen auslösen.", "Nicht auf Beschwerden warten."]
+      },
+      "watch_for": {
+        "en": ["Vomiting, diarrhoea, dizziness, slow or irregular pulse, dry mouth, wide pupils, confusion, numbness"],
+        "de": ["Erbrechen, Durchfall, Schwindel, langsamer oder unregelmäßiger Puls, trockener Mund, weite Pupillen, Verwirrtheit, Taubheitsgefühl"]
+      },
+      "sources": ["Poison centre plant toxicity lists for Central Europe"]
+    },
+    {
+      "id": "plant_unknown",
+      "urgency": "advice",
+      "title": {"en": "Other or unknown plant, berries, houseplant", "de": "Andere oder unbekannte Pflanze, Beeren, Zimmerpflanze"},
+      "keywords": {
+        "en": ["plant", "berry", "berries", "leaf", "leaves", "flower", "houseplant", "seeds", "flower bulb"],
+        "de": ["*pflanze", "*beere", "blatt", "blätter", "blüte", "*zimmerpflanze", "samen", "blumenzwiebel", "*strauch", "hecke"]
+      },
+      "do": {
+        "en": [
+          "Take plant parts out of the mouth, rinse it and give something to drink (water).",
+          "Call the poison centre. Keep a piece of the plant with leaves and fruit, or photograph the whole plant and a close-up.",
+          "Note how many berries or leaves could have been eaten."
+        ],
+        "de": [
+          "Pflanzenteile aus dem Mund entfernen, Mund ausspülen und etwas zu trinken geben (Wasser).",
+          "Giftnotruf anrufen. Ein Stück der Pflanze mit Blättern und Früchten aufbewahren oder die ganze Pflanze und eine Nahaufnahme fotografieren.",
+          "Notieren, wie viele Beeren oder Blätter gegessen worden sein könnten."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not rely on a plant identification app alone."],
+        "de": ["Kein Erbrechen auslösen.", "Sich nicht allein auf eine Pflanzenbestimmungs-App verlassen."]
+      },
+      "watch_for": {
+        "en": ["Burning or swelling in the mouth, vomiting, diarrhoea, drowsiness, unusual behaviour"],
+        "de": ["Brennen oder Schwellung im Mund, Erbrechen, Durchfall, Schläfrigkeit, auffälliges Verhalten"]
+      },
+      "sources": ["Poison centre plant advice"]
+    },
+    {
+      "id": "snake_bite",
+      "urgency": "emergency",
+      "title": {"en": "Snake bite (adder, viper, exotic pet snake)", "de": "Schlangenbiss (Kreuzotter, Aspisviper, exotische Schlange)"},
+      "keywords": {
+        "en": ["snake", "snakebite", "adder", "viper", "bitten by a snake"],
+        "de": ["*schlange", "*schlangenbiss", "kreuzotter", "aspisviper", "viper", "otter gebissen"]
+      },
+      "do": {
+        "en": [
+          "Call 112: every venomous snake bite needs hospital observation.",
+          "Keep the person calm and still, lying or sitting. Keep the bitten limb still, like a broken limb, at about heart level.",
+          "Remove rings, watches and tight clothing before swelling starts.",
+          "Note the time of the bite. A photo of the snake from a safe distance helps; do not try to catch it."
+        ],
+        "de": [
+          "112 anrufen: Jeder Giftschlangenbiss muss im Krankenhaus überwacht werden.",
+          "Person beruhigen und ruhig hinlegen oder hinsetzen. Betroffene Gliedmaße wie bei einem Knochenbruch ruhigstellen, etwa auf Herzhöhe.",
+          "Ringe, Uhren und enge Kleidung entfernen, bevor die Schwellung beginnt.",
+          "Zeitpunkt des Bisses notieren. Ein Foto der Schlange aus sicherer Entfernung hilft; nicht versuchen, sie zu fangen."
+        ]
+      },
+      "do_not": {
+        "en": ["No tourniquet.", "Do not cut, suck or squeeze the wound.", "No ice, no alcohol.", "Do not let the person walk if it can be avoided."],
+        "de": ["Nicht abbinden.", "Wunde nicht einschneiden, aussaugen oder ausdrücken.", "Kein Eis, kein Alkohol.", "Die Person möglichst nicht laufen lassen."]
+      },
+      "watch_for": {
+        "en": ["Spreading swelling, vomiting, dizziness, fainting, swelling of face or lips, breathing trouble"],
+        "de": ["Zunehmende Schwellung, Erbrechen, Schwindel, Ohnmacht, Schwellung von Gesicht oder Lippen, Atembeschwerden"]
+      },
+      "sources": ["European Resuscitation Council first aid guidelines", "Poison centre guidance on European viper bites"]
+    },
+    {
+      "id": "sting",
+      "urgency": "advice",
+      "title": {"en": "Bee, wasp or hornet sting, spider or tick, jellyfish, caterpillar hairs", "de": "Bienen-, Wespen- oder Hornissenstich, Spinne, Qualle, Raupenhaare"},
+      "keywords": {
+        "en": ["bee sting", "wasp sting", "hornet", "stung", "sting", "spider bite", "jellyfish", "caterpillar", "processionary", "scorpion", "weever fish"],
+        "de": ["*bienenstich", "*wespenstich", "hornisse", "gestochen", "*stich", "*spinnenbiss", "qualle", "raupe", "*prozessionsspinner", "skorpion", "petermännchen"]
+      },
+      "do": {
+        "en": [
+          "Bee sting: scrape the stinger off quickly. Cool the area.",
+          "Sting in the mouth or throat: suck ice and call 112.",
+          "Hives all over, swelling of face or tongue, breathing trouble, dizziness or collapse after a sting is a severe allergic reaction: call 112 and use the person's adrenaline auto-injector if they have one.",
+          "Otherwise call the poison centre for advice, especially after many stings or a sting by an exotic animal."
+        ],
+        "de": [
+          "Bienenstich: Stachel rasch wegkratzen. Stelle kühlen.",
+          "Stich in Mund oder Rachen: Eis lutschen und 112 anrufen.",
+          "Quaddeln am ganzen Körper, Schwellung von Gesicht oder Zunge, Atemnot, Schwindel oder Kollaps nach einem Stich bedeuten eine schwere allergische Reaktion: 112 anrufen und, falls vorhanden, den Adrenalin-Autoinjektor der Person anwenden.",
+          "Sonst den Giftnotruf um Rat fragen, besonders nach vielen Stichen oder dem Stich eines exotischen Tieres."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not squeeze the stinger.", "Do not scratch."],
+        "de": ["Stachel nicht zusammendrücken.", "Nicht kratzen."]
+      },
+      "watch_for": {
+        "en": ["Rash away from the sting, swelling of lips or tongue, wheezing, dizziness, vomiting"],
+        "de": ["Ausschlag abseits der Stichstelle, Schwellung von Lippen oder Zunge, pfeifende Atmung, Schwindel, Erbrechen"]
+      },
+      "sources": ["European Resuscitation Council first aid guidelines (anaphylaxis)"]
+    },
+    {
+      "id": "pesticide",
+      "urgency": "urgent",
+      "title": {"en": "Pesticide, insecticide, weed killer, rat or slug poison", "de": "Pflanzenschutzmittel, Insektizid, Unkrautvernichter, Ratten- oder Schneckengift"},
+      "keywords": {
+        "en": ["pesticide", "insecticide", "insect spray", "bug spray", "ant bait", "ant poison", "weed killer", "weedkiller", "herbicide", "glyphosate", "rat poison", "mouse poison", "rodenticide", "slug pellets", "fungicide", "organophosphate", "paraquat", "moth balls", "mothballs"],
+        "de": ["*pflanzenschutzmittel", "*pestizid", "*insektizid", "*insektenspray", "*insektengift", "*ameisenköder", "*ameisengift", "*unkrautvernichter", "*unkrautvertilger", "*herbizid", "glyphosat", "roundup", "*rattengift", "*mäusegift", "*schneckenkorn", "*fungizid", "e 605", "e605", "parathion", "*mottenkugel", "*schädlingsbekämpfung"]
+      },
+      "do": {
+        "en": [
+          "Move away from the product into fresh air. Take off contaminated clothing and wash skin and hair with soap and plenty of water; helpers should wear gloves.",
+          "Swallowed: rinse the mouth; do not give more than a few sips of water.",
+          "Call the poison centre now and read out the product name and the active substance from the label.",
+          "Heavy sweating, drooling, watery eyes, small pupils, muscle twitching, breathing trouble or a seizure: call 112."
+        ],
+        "de": [
+          "Vom Produkt entfernen und an die frische Luft gehen. Verunreinigte Kleidung ausziehen, Haut und Haare mit Seife und reichlich Wasser waschen; Helfer sollten Handschuhe tragen.",
+          "Verschluckt: Mund ausspülen; höchstens einige Schlucke Wasser geben.",
+          "Jetzt den Giftnotruf anrufen und Produktnamen und Wirkstoff vom Etikett vorlesen.",
+          "Bei starkem Schwitzen, Speichelfluss, tränenden Augen, engen Pupillen, Muskelzuckungen, Atemnot oder Krampfanfall: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the person vomit.", "Do not give milk or oil.", "Helpers: do not give mouth-to-mouth without a barrier if the product is on the person's face."],
+        "de": ["Kein Erbrechen auslösen.", "Keine Milch und kein Öl geben.", "Helfer: keine Mund-zu-Mund-Beatmung ohne Schutz, wenn das Produkt im Gesicht der Person ist."]
+      },
+      "watch_for": {
+        "en": ["Nausea, sweating, drooling, blurred vision, twitching, weakness, breathing trouble; with rat poison, bleeding days later"],
+        "de": ["Übelkeit, Schwitzen, Speichelfluss, verschwommenes Sehen, Muskelzuckungen, Schwäche, Atemnot; bei Rattengift Blutungen noch Tage später"]
+      },
+      "sources": ["WHO/FAO guidance on pesticide poisoning first aid"]
+    },
+    {
+      "id": "essential_oil",
+      "urgency": "urgent",
+      "title": {"en": "Essential oil, camphor, menthol or eucalyptus rub", "de": "Ätherisches Öl, Kampfer, Menthol- oder Eukalyptus-Einreibung"},
+      "keywords": {
+        "en": ["essential oil", "tea tree oil", "eucalyptus oil", "camphor", "menthol", "peppermint oil", "wintergreen", "clove oil", "aroma oil", "diffuser oil", "vapour rub", "vapor rub"],
+        "de": ["ätherisches öl", "ätherische öle", "*teebaumöl", "*eukalyptusöl", "kampfer", "campher", "menthol", "*pfefferminzöl", "*minzöl", "*nelkenöl", "*duftöl", "*aromaöl", "*erkältungsbalsam", "*erkältungssalbe", "japanisches heilpflanzenöl", "wintergrünöl", "babix", "wick vaporub"]
+      },
+      "do": {
+        "en": [
+          "Wipe out the mouth and rinse it. Wash the oil off the skin with soap and water.",
+          "Call the poison centre now: a teaspoon of some essential oils can cause seizures in a small child within minutes to an hour.",
+          "Drowsiness, unsteadiness, cough, vomiting or a seizure: call 112."
+        ],
+        "de": [
+          "Mund auswischen und ausspülen. Öl mit Wasser und Seife von der Haut abwaschen.",
+          "Jetzt den Giftnotruf anrufen: Ein Teelöffel mancher ätherischer Öle kann bei einem Kleinkind innerhalb von Minuten bis zu einer Stunde Krampfanfälle auslösen.",
+          "Bei Schläfrigkeit, unsicherem Gang, Husten, Erbrechen oder Krampfanfall: 112 anrufen."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not make the child vomit.", "Do not give milk."],
+        "de": ["Kein Erbrechen auslösen.", "Keine Milch geben."]
+      },
+      "watch_for": {
+        "en": ["Drowsiness, unsteady walking, vomiting, cough, seizure"],
+        "de": ["Schläfrigkeit, unsicherer Gang, Erbrechen, Husten, Krampfanfall"]
+      },
+      "sources": ["Poison centre guidance on essential oil ingestion in children"]
+    },
+    {
+      "id": "recreational_drug",
+      "urgency": "urgent",
+      "title": {"en": "Recreational drug, cannabis edible, unknown pill or powder, spiked drink", "de": "Drogen, Cannabis-Esswaren, unbekannte Pille oder Pulver, K.-o.-Tropfen"},
+      "keywords": {
+        "en": ["cocaine", "amphetamine", "speed", "ecstasy", "mdma", "cannabis", "marijuana", "hashish", "cannabis edible", "edibles", "thc", "thc gummies", "cannabis gummies", "lsd", "ketamine", "ghb", "gbl", "spiked", "magic mushrooms", "crystal meth", "methamphetamine", "nitrous oxide", "laughing gas", "poppers", "legal high", "drugs"],
+        "de": ["kokain", "amphetamin", "speed", "ecstasy", "mdma", "cannabis", "marihuana", "haschisch", "*haschkeks", "edibles", "thc", "*gummibärchen mit", "lsd", "ketamin", "ghb", "gbl", "k.-o.-tropfen", "ko-tropfen", "ko tropfen", "liquid ecstasy", "zauberpilze", "crystal", "methamphetamin", "lachgas", "poppers", "legal high", "spice", "drogen", "*kräutermischung"]
+      },
+      "do": {
+        "en": [
+          "A child who has taken any recreational drug, including a cannabis sweet: call the poison centre now; drowsiness or unsteadiness means 112.",
+          "Adult: stay with the person in a calm, cool place. Give water in small sips if fully awake.",
+          "Very hot skin, chest pain, severe agitation, a seizure, or cannot be woken: call 112. Tell the crew honestly what was taken; they are bound by medical confidentiality.",
+          "Unresponsive but breathing: recovery position."
+        ],
+        "de": [
+          "Ein Kind, das irgendeine Droge aufgenommen hat, auch eine Cannabis-Süßigkeit: jetzt den Giftnotruf anrufen; bei Schläfrigkeit oder unsicherem Gang 112.",
+          "Erwachsene: an einem ruhigen, kühlen Ort bei der Person bleiben. Ist sie ganz wach, Wasser in kleinen Schlucken geben.",
+          "Bei sehr heißer Haut, Brustschmerzen, starker Unruhe, Krampfanfall oder wenn die Person nicht weckbar ist: 112 anrufen. Dem Rettungsdienst ehrlich sagen, was genommen wurde; er unterliegt der ärztlichen Schweigepflicht.",
+          "Reagiert nicht, atmet aber: stabile Seitenlage."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not leave the person alone.", "Do not give other drugs, alcohol or medicines to calm them down.", "Do not make the person vomit."],
+        "de": ["Die Person nicht allein lassen.", "Keine anderen Drogen, keinen Alkohol und keine Medikamente zur Beruhigung geben.", "Kein Erbrechen auslösen."]
+      },
+      "watch_for": {
+        "en": ["Overheating, racing heart, chest pain, panic, confusion, drowsiness, slow breathing"],
+        "de": ["Überhitzung, Herzrasen, Brustschmerzen, Panik, Verwirrtheit, Schläfrigkeit, langsame Atmung"]
+      },
+      "sources": ["European drug emergency first aid guidance (EUDA/Euro-DEN)"]
+    },
+    {
+      "id": "self_harm",
+      "urgency": "emergency",
+      "title": {"en": "Taken on purpose (self-harm)", "de": "Absichtlich eingenommen (Selbstschädigung)"},
+      "keywords": {"en": [], "de": []},
+      "do": {
+        "en": [
+          "Call 112 now. Every intentional overdose needs medical assessment, whatever the amount and however well the person feels.",
+          "Stay with the person. Speak calmly and without blame; say that help is coming.",
+          "Remove remaining medicines and other dangerous items from reach. Collect the empty packages for the ambulance crew.",
+          "If this is you: you did the right thing by looking for help. Please call 112 now, unlock the door, and if you can, ask someone to come and stay with you."
+        ],
+        "de": [
+          "Jetzt 112 anrufen. Jede absichtliche Überdosis muss ärztlich beurteilt werden, unabhängig von der Menge und davon, wie gut sich die Person fühlt.",
+          "Bei der Person bleiben. Ruhig und ohne Vorwürfe sprechen; sagen, dass Hilfe kommt.",
+          "Restliche Medikamente und andere gefährliche Gegenstände außer Reichweite bringen. Leere Packungen für den Rettungsdienst sammeln.",
+          "Wenn es um Sie selbst geht: Es ist richtig, dass Sie Hilfe suchen. Bitte rufen Sie jetzt 112 an, schließen Sie die Tür auf und bitten Sie, wenn möglich, jemanden, zu Ihnen zu kommen und bei Ihnen zu bleiben."
+        ]
+      },
+      "do_not": {
+        "en": ["Do not leave the person alone.", "Do not make the person vomit.", "Do not promise to keep it secret."],
+        "de": ["Die Person nicht allein lassen.", "Kein Erbrechen auslösen.", "Nicht versprechen, es geheim zu halten."]
+      },
+      "watch_for": {
+        "en": ["Drowsiness, vomiting, breathing changes; many overdoses cause no symptoms at first"],
+        "de": ["Schläfrigkeit, Erbrechen, veränderte Atmung; viele Überdosierungen verursachen anfangs keine Beschwerden"]
+      },
+      "sources": ["WHO mhGAP guidance on self-harm"]
+    }
+  ],
+  "fallback": {
+    "id": "unknown_substance",
+    "urgency": "urgent",
+    "title": {"en": "Unknown or unlisted substance", "de": "Unbekannte oder nicht aufgeführte Substanz"},
+    "do": {
+      "en": [
+        "Take any remains out of the mouth and rinse it; rinse skin or eyes with running water if they were exposed.",
+        "Call the poison centre now with the package or a photo of the product.",
+        "If no emergency sign is present, do nothing else until the poison centre has advised you."
+      ],
+      "de": [
+        "Reste aus dem Mund entfernen und Mund ausspülen; betroffene Haut oder Augen unter fließendem Wasser spülen.",
+        "Jetzt den Giftnotruf anrufen, mit der Verpackung oder einem Foto des Produkts.",
+        "Liegt kein Notfallzeichen vor, nichts weiter unternehmen, bis der Giftnotruf Sie beraten hat."
+      ]
+    },
+    "do_not": {
+      "en": ["Do not make the person vomit.", "Do not give anything to eat or more than a few sips of water."],
+      "de": ["Kein Erbrechen auslösen.", "Nichts zu essen und höchstens einige Schlucke Wasser geben."]
+    },
+    "watch_for": {
+      "en": ["Any change: drowsiness, vomiting, pain, cough, breathing trouble, unusual behaviour"],
+      "de": ["Jede Veränderung: Schläfrigkeit, Erbrechen, Schmerzen, Husten, Atembeschwerden, auffälliges Verhalten"]
+    },
+    "sources": ["Poison centre general first aid advice"]
+  },
+  "out_of_scope": {
+    "animal": {
+      "keywords": {
+        "en": ["my dog", "my cat", "our dog", "our cat", "puppy", "kitten", "rabbit", "horse", "pet ate"],
+        "de": ["mein hund", "meine katze", "unser hund", "unsere katze", "welpe", "kätzchen", "kaninchen", "pferd", "haustier"]
+      },
+      "message": {
+        "en": "This assistant covers poisoning in people. For an animal, call a veterinary practice or a veterinary emergency service now, and take the package with you.",
+        "de": "Dieser Assistent behandelt Vergiftungen bei Menschen. Bei einem Tier rufen Sie bitte jetzt eine Tierarztpraxis oder den tierärztlichen Notdienst an und nehmen Sie die Verpackung mit."
+      }
+    }
+  }
+}

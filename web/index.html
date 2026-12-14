@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b3261e">
+  <meta name="format-detection" content="telephone=no">
+  <title>Poison first aid</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="call_bar" class="call_bar" aria-label="Emergency calls"></header>
+  <div id="offline_banner" class="offline_banner" hidden></div>
+  <main>
+    <section id="heading" class="heading"></section>
+    <section id="settings" class="settings"></section>
+    <section id="red_flags" class="card"></section>
+    <section id="describe" class="card"></section>
+    <section id="result" class="result" aria-live="polite" tabindex="-1"></section>
+    <section id="assistant" class="card" hidden></section>
+    <section id="centres" class="card"></section>
+  </main>
+  <footer id="footer"></footer>
+  <noscript>
+    <p class="noscript">Emergency: call 112. Germany: Giftnotruf of your federal state. Austria: 01 406 43 43. Switzerland: 145.</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

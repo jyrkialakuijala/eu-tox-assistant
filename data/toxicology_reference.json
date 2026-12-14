@@ -1,0 +1,209 @@
+{
+  "version": "0.1.0",
+  "units": "All numeric values are in coherent SI units: mass kg, time s, volume m^3, amount mol, mass concentration kg/m^3, dose per body mass kg/kg (dimensionless), specific volume of distribution m^3/kg, molar mass kg/mol. The as_published string gives the value in the unit of the source.",
+  "verification": "Each constant carries the citation it is taken from and a verified flag. verified=false means: written from the standard literature, not yet re-read against the cited source.",
+  "substances": {
+    "paracetamol": {
+      "names": {"en": "paracetamol (acetaminophen)", "de": "Paracetamol"},
+      "atc": "N02BE01",
+      "cas": "103-90-2",
+      "molar_mass": {"value": 0.15116, "as_published": "151.16 g/mol", "source": "PubChem CID 1983", "verified": false},
+      "mechanism": "Saturation of glucuronidation and sulfation shifts metabolism to CYP2E1/CYP3A4 oxidation to N-acetyl-p-benzoquinone imine (NAPQI); hepatic glutathione depletion below about 30 % of normal allows covalent binding to hepatocyte proteins and centrilobular necrosis.",
+      "antidote": "acetylcysteine (glutathione precursor)",
+      "kinetics": {
+        "model": "one_compartment_first_order",
+        "bioavailability": {"value": 0.8, "as_published": "0.70 to 0.90, dose dependent", "source": "Forrest JA, Clements JA, Prescott LF. Clin Pharmacokinet 1982;7:93-107", "verified": false},
+        "specific_volume_of_distribution": {"value": 0.0009, "as_published": "0.9 L/kg", "source": "Forrest JA, Clements JA, Prescott LF. Clin Pharmacokinet 1982;7:93-107", "verified": false},
+        "elimination_half_life": {"value": 9000, "as_published": "1.9 to 2.5 h at therapeutic doses; prolonged above 4 h with hepatotoxicity", "source": "Forrest JA, Clements JA, Prescott LF. Clin Pharmacokinet 1982;7:93-107", "verified": false},
+        "absorption_half_life": {"value": 900, "as_published": "absorption half-life of the order of 5 to 20 min for immediate-release tablets, fasted", "source": "Forrest JA, Clements JA, Prescott LF. Clin Pharmacokinet 1982;7:93-107", "verified": false}
+      },
+      "nomogram": {
+        "description": "Rumack-Matthew nomogram for a single acute ingestion: semi-logarithmic line through the plasma concentration at 4 h with a half-life of 4 h. A measured concentration at or above the line indicates acetylcysteine.",
+        "half_life": {"value": 14400, "as_published": "4 h (200 mg/L at 4 h to 25 mg/L at 16 h)", "source": "Rumack BH, Matthew H. Pediatrics 1975;55:871-876", "verified": false},
+        "valid_from": {"value": 14400, "as_published": "4 h after ingestion", "source": "Rumack BH, Matthew H. Pediatrics 1975;55:871-876", "verified": false},
+        "valid_until": {"value": 86400, "as_published": "24 h after ingestion", "source": "Rumack BH. J Toxicol Clin Toxicol 2002;40:3-20", "verified": false},
+        "lines": {
+          "original_200": {"value": 0.2, "as_published": "200 mg/L at 4 h (probable hepatotoxicity line)", "source": "Rumack BH, Matthew H. Pediatrics 1975;55:871-876", "verified": false},
+          "treatment_150": {"value": 0.15, "as_published": "150 mg/L at 4 h (treatment line, 25 % below the original line)", "source": "Rumack BH. J Toxicol Clin Toxicol 2002;40:3-20", "verified": false},
+          "treatment_100": {"value": 0.1, "as_published": "100 mg/L at 4 h (single treatment line, United Kingdom since 2012)", "source": "MHRA Drug Safety Update, September 2012: Intravenous acetylcysteine for paracetamol overdose", "verified": false}
+        }
+      },
+      "dose_bands": {
+        "basis": "single acute ingestion, dose per body mass",
+        "bands": [
+          {"id": "below_referral", "upper": {"value": 0.000075, "as_published": "75 mg/kg", "source": "UK National Poisons Information Service / TOXBASE guidance following the 2012 MHRA review", "verified": false}},
+          {"id": "possible_toxicity", "upper": {"value": 0.00015, "as_published": "150 mg/kg", "source": "Rumack BH. J Toxicol Clin Toxicol 2002;40:3-20", "verified": false}},
+          {"id": "probable_toxicity", "upper": null}
+        ],
+        "absolute_referral_mass": {"value": 0.01, "as_published": "10 g or 200 mg/kg, whichever is less (out-of-hospital referral)", "source": "Dart RC et al. Clin Toxicol 2006;44:1-18", "verified": false}
+      }
+    },
+    "ethanol": {
+      "names": {"en": "ethanol", "de": "Ethanol"},
+      "cas": "64-17-5",
+      "molar_mass": {"value": 0.04607, "as_published": "46.07 g/mol", "source": "PubChem CID 702", "verified": false},
+      "density": {"value": 789.3, "as_published": "0.7893 g/mL at 20 °C", "source": "CRC Handbook of Chemistry and Physics", "verified": false},
+      "mechanism": "GABA-A potentiation and NMDA antagonism (central nervous system depression); in children inhibition of gluconeogenesis through the raised NADH/NAD+ ratio causes hypoglycaemia.",
+      "kinetics": {
+        "model": "widmark_zero_order",
+        "widmark_factor_male": {"value": 0.68, "as_published": "r = 0.68 (men)", "source": "Widmark EMP. Die theoretischen Grundlagen und die praktische Verwendbarkeit der gerichtlich-medizinischen Alkoholbestimmung. Berlin: Urban & Schwarzenberg; 1932", "verified": false},
+        "widmark_factor_female": {"value": 0.55, "as_published": "r = 0.55 (women)", "source": "Widmark EMP 1932", "verified": false},
+        "elimination_rate": {"value": 4.1667e-8, "as_published": "beta = 0.15 g/kg blood per hour (range 0.10 to 0.20)", "source": "Widmark EMP 1932; Jones AW. Forensic Sci Int 2010;200:1-20", "verified": false},
+        "blood_density": {"value": 1055, "as_published": "1.055 g/mL", "source": "Jones AW. Forensic Sci Int 2010;200:1-20", "verified": false}
+      }
+    },
+    "iron": {
+      "names": {"en": "iron salts", "de": "Eisensalze"},
+      "mechanism": "Direct corrosive injury to the gastrointestinal mucosa; free iron beyond transferrin binding capacity catalyses hydroxyl radical formation (Fenton reaction), uncouples oxidative phosphorylation and causes vasodilation, metabolic acidosis and hepatic necrosis.",
+      "antidote": "deferoxamine",
+      "elemental_fraction": {
+        "ferrous_sulfate_heptahydrate": {"value": 0.2, "as_published": "20 % elemental iron", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false},
+        "ferrous_sulfate_dried": {"value": 0.3, "as_published": "about 30 % elemental iron", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false},
+        "ferrous_fumarate": {"value": 0.33, "as_published": "33 % elemental iron", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false},
+        "ferrous_gluconate": {"value": 0.12, "as_published": "12 % elemental iron", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false}
+      },
+      "dose_bands": {
+        "basis": "elemental iron per body mass, acute ingestion",
+        "bands": [
+          {"id": "minimal", "upper": {"value": 0.00002, "as_published": "20 mg/kg", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false}},
+          {"id": "gastrointestinal", "upper": {"value": 0.00004, "as_published": "40 mg/kg (out-of-hospital referral threshold)", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false}},
+          {"id": "referral", "upper": {"value": 0.00006, "as_published": "60 mg/kg", "source": "Manoguerra AS et al. Clin Toxicol 2005;43:553-570", "verified": false}},
+          {"id": "severe", "upper": null}
+        ]
+      }
+    },
+    "acetylsalicylic_acid": {
+      "names": {"en": "acetylsalicylic acid (aspirin)", "de": "Acetylsalicylsäure"},
+      "atc": "N02BA01",
+      "cas": "50-78-2",
+      "molar_mass": {"value": 0.18016, "as_published": "180.16 g/mol", "source": "PubChem CID 2244", "verified": false},
+      "mechanism": "Stimulation of the medullary respiratory centre (respiratory alkalosis) and uncoupling of oxidative phosphorylation (raised oxygen consumption, hyperthermia, anion gap metabolic acidosis); elimination becomes zero order at toxic concentrations.",
+      "dose_bands": {
+        "basis": "single acute ingestion, dose per body mass",
+        "bands": [
+          {"id": "minimal", "upper": {"value": 0.00015, "as_published": "150 mg/kg", "source": "Temple AR. Arch Intern Med 1981;141:364-369", "verified": false}},
+          {"id": "mild_to_moderate", "upper": {"value": 0.0003, "as_published": "300 mg/kg", "source": "Temple AR. Arch Intern Med 1981;141:364-369", "verified": false}},
+          {"id": "serious", "upper": {"value": 0.0005, "as_published": "500 mg/kg", "source": "Temple AR. Arch Intern Med 1981;141:364-369", "verified": false}},
+          {"id": "potentially_lethal", "upper": null}
+        ],
+        "absolute_referral_mass": {"value": 0.0065, "as_published": "6.5 g or 150 mg/kg, whichever is less", "source": "Chyka PA et al. Clin Toxicol 2007;45:95-131", "verified": false}
+      }
+    },
+    "methanol": {
+      "names": {"en": "methanol", "de": "Methanol"},
+      "cas": "67-56-1",
+      "molar_mass": {"value": 0.03204, "as_published": "32.04 g/mol", "source": "PubChem CID 887", "verified": false},
+      "mechanism": "Alcohol dehydrogenase oxidises methanol to formaldehyde, aldehyde dehydrogenase to formic acid; formate inhibits cytochrome c oxidase (optic nerve and basal ganglia injury, anion gap metabolic acidosis).",
+      "antidote": "fomepizole or ethanol (alcohol dehydrogenase inhibition); folinic acid; haemodialysis",
+      "treatment_concentration": {"value": 0.2, "as_published": "20 mg/dL", "source": "Barceloux DG et al. J Toxicol Clin Toxicol 2002;40:415-446", "verified": false}
+    },
+    "ethylene_glycol": {
+      "names": {"en": "ethylene glycol", "de": "Ethylenglykol"},
+      "cas": "107-21-1",
+      "molar_mass": {"value": 0.06207, "as_published": "62.07 g/mol", "source": "PubChem CID 174", "verified": false},
+      "mechanism": "Alcohol dehydrogenase pathway to glycolaldehyde, glycolic acid (anion gap metabolic acidosis) and oxalic acid; calcium oxalate monohydrate deposition causes acute tubular injury and hypocalcaemia.",
+      "antidote": "fomepizole or ethanol (alcohol dehydrogenase inhibition); haemodialysis",
+      "treatment_concentration": {"value": 0.2, "as_published": "20 mg/dL", "source": "Barceloux DG et al. J Toxicol Clin Toxicol 1999;37:537-560", "verified": false}
+    },
+    "isopropanol": {
+      "names": {"en": "isopropanol (propan-2-ol)", "de": "Isopropanol (Propan-2-ol)"},
+      "cas": "67-63-0",
+      "molar_mass": {"value": 0.0601, "as_published": "60.10 g/mol", "source": "PubChem CID 3776", "verified": false},
+      "mechanism": "Central nervous system depression; oxidised by alcohol dehydrogenase to acetone (ketosis without acidosis, osmolal gap without anion gap)."
+    }
+  },
+  "body_mass_estimation": {
+    "description": "Age-based estimates of body mass for children when no weight is known.",
+    "source": "Advanced Paediatric Life Support, 5th edition (2011); Luscombe M, Owens B. Arch Dis Child 2007;92:412-415",
+    "verified": false,
+    "formulas": [
+      {"id": "infant", "age_from": 0, "age_until": 31557600, "as_published": "0 to 12 months: mass/kg = 0.5 x age in months + 4"},
+      {"id": "young_child", "age_from": 31557600, "age_until": 189345600, "as_published": "1 to 5 years: mass/kg = 2 x age in years + 8"},
+      {"id": "older_child", "age_from": 189345600, "age_until": 410248800, "as_published": "6 to 12 years: mass/kg = 3 x age in years + 7"}
+    ]
+  },
+  "laboratory": {
+    "calculated_osmolality": {"as_published": "2 x sodium + glucose + urea, all in mmol/L", "source": "Barceloux DG et al. J Toxicol Clin Toxicol 2002;40:415-446", "verified": false},
+    "osmolal_gap_upper_reference": {"value": 10, "as_published": "10 mOsm/kg", "source": "Hoffman RS et al. J Toxicol Clin Toxicol 1993;31:81-93", "verified": false},
+    "anion_gap_upper_reference": {"value": 12, "as_published": "sodium - chloride - bicarbonate; about 3 to 12 mmol/L with ion-selective electrodes (older reference range 8 to 16)", "source": "Kraut JA, Madias NE. Clin J Am Soc Nephrol 2007;2:162-174", "verified": false}
+  },
+  "poisoning_severity_score": {
+    "source": "Persson HE, Sjöberg GK, Haines JA, Pronczuk de Garbino J. Poisoning Severity Score: grading of acute poisoning. J Toxicol Clin Toxicol 1998;36:205-213",
+    "verified": false,
+    "grades": [
+      {"grade": 0, "id": "none", "definition": "No symptoms or signs related to poisoning"},
+      {"grade": 1, "id": "minor", "definition": "Mild, transient and spontaneously resolving symptoms"},
+      {"grade": 2, "id": "moderate", "definition": "Pronounced or prolonged symptoms"},
+      {"grade": 3, "id": "severe", "definition": "Severe or life-threatening symptoms"},
+      {"grade": 4, "id": "fatal", "definition": "Death"}
+    ],
+    "organ_systems": ["gastrointestinal", "respiratory", "nervous", "cardiovascular", "metabolic", "liver", "kidney", "blood", "muscular", "local_skin", "local_eye", "local_bite_or_sting"]
+  },
+  "toxidromes": {
+    "description": "Expert-elicited likelihood table P(finding | toxidrome) for a naive Bayes classifier. 'typical' names the finding characteristic of the toxidrome; strength is the probability assigned to it, the remainder is shared equally among the other values of the feature. A feature absent from a toxidrome is uninformative (uniform). These are priors to be refitted on case data, not measured frequencies.",
+    "source": "Mofenson HC, Greensher J. Pediatrics 1974;54:336-342; Holstege CP, Borek HA. Crit Care Clin 2012;28:479-498; Boyer EW, Shannon M. N Engl J Med 2005;352:1112-1120 (serotonin syndrome)",
+    "verified": false,
+    "strengths": {"strong": 0.8, "weak": 0.6},
+    "features": {
+      "pupils": ["miosis", "mydriasis", "normal"],
+      "skin": ["dry", "diaphoretic", "normal"],
+      "temperature": ["high", "low", "normal"],
+      "heart_rate": ["high", "low", "normal"],
+      "blood_pressure": ["high", "low", "normal"],
+      "respiratory_rate": ["high", "low", "normal"],
+      "mental_state": ["agitated", "depressed", "normal"],
+      "bowel_sounds": ["increased", "decreased", "normal"],
+      "secretions": ["increased", "decreased", "normal"],
+      "neuromuscular": ["clonus_or_hyperreflexia", "fasciculations_or_weakness", "normal"]
+    },
+    "classes": {
+      "anticholinergic": {
+        "examples": "atropine, Atropa belladonna, Datura, diphenhydramine, tricyclic antidepressants",
+        "typical": {
+          "pupils": ["mydriasis", "strong"], "skin": ["dry", "strong"], "temperature": ["high", "weak"],
+          "heart_rate": ["high", "strong"], "mental_state": ["agitated", "strong"],
+          "bowel_sounds": ["decreased", "strong"], "secretions": ["decreased", "strong"], "neuromuscular": ["normal", "weak"]
+        }
+      },
+      "cholinergic": {
+        "examples": "organophosphate and carbamate insecticides, nerve agents, muscarine-containing mushrooms",
+        "typical": {
+          "pupils": ["miosis", "strong"], "skin": ["diaphoretic", "strong"], "heart_rate": ["low", "weak"],
+          "bowel_sounds": ["increased", "strong"], "secretions": ["increased", "strong"],
+          "neuromuscular": ["fasciculations_or_weakness", "strong"]
+        }
+      },
+      "opioid": {
+        "examples": "morphine, heroin, fentanyl, methadone, tramadol",
+        "typical": {
+          "pupils": ["miosis", "strong"], "skin": ["normal", "weak"], "heart_rate": ["low", "weak"],
+          "blood_pressure": ["low", "weak"], "respiratory_rate": ["low", "strong"], "mental_state": ["depressed", "strong"],
+          "bowel_sounds": ["decreased", "strong"], "secretions": ["normal", "weak"], "neuromuscular": ["normal", "weak"]
+        }
+      },
+      "sympathomimetic": {
+        "examples": "cocaine, amphetamines, MDMA, cathinones, pseudoephedrine",
+        "typical": {
+          "pupils": ["mydriasis", "strong"], "skin": ["diaphoretic", "strong"], "temperature": ["high", "weak"],
+          "heart_rate": ["high", "strong"], "blood_pressure": ["high", "strong"], "respiratory_rate": ["high", "weak"],
+          "mental_state": ["agitated", "strong"], "secretions": ["normal", "weak"], "neuromuscular": ["normal", "weak"]
+        }
+      },
+      "sedative_hypnotic": {
+        "examples": "benzodiazepines, Z-drugs, barbiturates, ethanol, GHB",
+        "typical": {
+          "pupils": ["normal", "weak"], "skin": ["normal", "weak"], "respiratory_rate": ["low", "weak"],
+          "mental_state": ["depressed", "strong"], "secretions": ["normal", "weak"], "neuromuscular": ["normal", "weak"]
+        }
+      },
+      "serotonin_syndrome": {
+        "examples": "SSRI or SNRI with MAO inhibitor, tramadol, linezolid, MDMA",
+        "typical": {
+          "pupils": ["mydriasis", "weak"], "skin": ["diaphoretic", "strong"], "temperature": ["high", "strong"],
+          "heart_rate": ["high", "strong"], "blood_pressure": ["high", "weak"], "mental_state": ["agitated", "strong"],
+          "bowel_sounds": ["increased", "strong"], "neuromuscular": ["clonus_or_hyperreflexia", "strong"]
+        }
+      }
+    }
+  }
+}
