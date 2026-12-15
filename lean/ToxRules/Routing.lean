@@ -2001,6 +2001,18 @@ def ameMedicalEmergencyNumber : AmeJurisdiction → String
   | .mr         => "118"
   | .ga         => "1300"
   | .so         => "999"
+  | .gw         => "112"
+  | .gq         => "112"
+  | .cf         => "1220"
+  | .ss         => "999"
+  | .er         => "114"
+  | .dj         => "19"
+  | .bi         => "112"
+  | .ls         => "122"
+  | .sz         => "977"
+  | .sc         => "151"
+  | .km         => "17"
+  | .st         => "112"
   | .ameOther _ => "112"
 
 /-- South Africa (`ZA`): Poisons Information Helpline (`0861 555 777` / `+27 861 555 777`,
@@ -3234,8 +3246,141 @@ def directorySO : CountryDirectoryEntry :=
 theorem so_directory_valid : validCountryEntry directorySO := by
   simp [validCountryEntry, directorySO, poisonLines]
 
-/-- Complete canonical list of all 73 formalized Africa, Middle East & non-EU EMEA countries
-    (combined with 32 EU/EEA+CH+UK countries = **105 EMEA countries** total!). -/
+/-! ## EMEA Final Batch: Completing 100% of All 54 African States & All 117 UN/Observer EMEA Sovereign States (`GW`, `GQ`, `CF`, `SS`, `ER`, `DJ`, `BI`, `LS`, `SZ`, `SC`, `KM`, `ST`) -/
+
+/-- Guinea-Bissau (`GW`): Emergency `112` / `119`, hospital ED fallback. -/
+def directoryGW : CountryDirectoryEntry :=
+  { countryCode := "GW", emergencyNumbers := ["112", "119"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 or 119 and go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem gw_directory_valid : validCountryEntry directoryGW := by
+  simp [validCountryEntry, directoryGW, poisonLines]
+
+/-- Equatorial Guinea (`GQ`): Emergency `112` / `115`, hospital ED fallback. -/
+def directoryGQ : CountryDirectoryEntry :=
+  { countryCode := "GQ", emergencyNumbers := ["112", "115"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 or 115 and go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem gq_directory_valid : validCountryEntry directoryGQ := by
+  simp [validCountryEntry, directoryGQ, poisonLines]
+
+/-- Central African Republic (`CF`): Bangui Ambulance `1220` / `117`, direct hospital ED transport fallback. -/
+def directoryCF : CountryDirectoryEntry :=
+  { countryCode := "CF", emergencyNumbers := ["1220", "117"], medicalEmergencyNumber := "1220",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 1220 (Bangui Ambulance) or transport immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem cf_directory_valid : validCountryEntry directoryCF := by
+  simp [validCountryEntry, directoryCF, poisonLines]
+
+/-- South Sudan (`SS`): Emergency / Ambulance `999`, hospital ED fallback. -/
+def directorySS : CountryDirectoryEntry :=
+  { countryCode := "SS", emergencyNumbers := ["999"], medicalEmergencyNumber := "999",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 999 or transport immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem ss_directory_valid : validCountryEntry directorySS := by
+  simp [validCountryEntry, directorySS, poisonLines]
+
+/-- Eritrea (`ER`): Ambulance `114` (`113` Police, `116` Fire). -/
+def directoryER : CountryDirectoryEntry :=
+  { countryCode := "ER", emergencyNumbers := ["114"], medicalEmergencyNumber := "114",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 114 (Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem er_directory_valid : validCountryEntry directoryER := by
+  simp [validCountryEntry, directoryER, poisonLines]
+
+/-- Djibouti (`DJ`): Ambulance `19` / Fire `18`. -/
+def directoryDJ : CountryDirectoryEntry :=
+  { countryCode := "DJ", emergencyNumbers := ["19", "18"], medicalEmergencyNumber := "19",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 19 (Ambulance) or 18 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem dj_directory_valid : validCountryEntry directoryDJ := by
+  simp [validCountryEntry, directoryDJ, poisonLines]
+
+/-- Burundi (`BI`): Emergency `112` / Red Cross `109`. -/
+def directoryBI : CountryDirectoryEntry :=
+  { countryCode := "BI", emergencyNumbers := ["112", "109"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 or 109 (Red Cross) and go to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem bi_directory_valid : validCountryEntry directoryBI := by
+  simp [validCountryEntry, directoryBI, poisonLines]
+
+/-- Lesotho (`LS`): Ambulance `122` / Mobile `112` (`123` is Police!). -/
+def directoryLS : CountryDirectoryEntry :=
+  { countryCode := "LS", emergencyNumbers := ["122", "112"], medicalEmergencyNumber := "122",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 122 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem ls_directory_valid : validCountryEntry directoryLS := by
+  simp [validCountryEntry, directoryLS, poisonLines]
+
+/-- **Cross-Africa `122` vs. `123` Ambulance Swap Theorem (`LS` vs. `EG`)**:
+    In Lesotho `122` is Ambulance (while `123` is Police), whereas in Egypt `123` is
+    Ambulance (and in Iraq `122` is Ambulance)! -/
+theorem ls_122_vs_eg_123_ambulance_swap :
+    directoryLS.medicalEmergencyNumber = "122" ∧
+    "123" ∉ directoryLS.emergencyNumbers ∧
+    directoryEG.medicalEmergencyNumber = "123" ∧
+    directoryIQ.medicalEmergencyNumber = "122" := by
+  decide
+
+/-- Eswatini (`SZ`): EMS Ambulance `977` / General `999`. -/
+def directorySZ : CountryDirectoryEntry :=
+  { countryCode := "SZ", emergencyNumbers := ["977", "999"], medicalEmergencyNumber := "977",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 977 (EMS Ambulance) or 999 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem sz_directory_valid : validCountryEntry directorySZ := by
+  simp [validCountryEntry, directorySZ, poisonLines]
+
+/-- Seychelles (`SC`): Dedicated Ambulance `151` / General `999`. -/
+def directorySC : CountryDirectoryEntry :=
+  { countryCode := "SC", emergencyNumbers := ["151", "999"], medicalEmergencyNumber := "151",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 151 (Ambulance) or 999 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem sc_directory_valid : validCountryEntry directorySC := by
+  simp [validCountryEntry, directorySC, poisonLines]
+
+/-- Comoros (`KM`): Universal Dispatch `17` / Local Ambulance `772-03-73`. -/
+def directoryKM : CountryDirectoryEntry :=
+  { countryCode := "KM", emergencyNumbers := ["17", "7720373"], medicalEmergencyNumber := "17",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 17 or 772-03-73 (Ambulance) and go immediately to the nearest hospital.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem km_directory_valid : validCountryEntry directoryKM := by
+  simp [validCountryEntry, directoryKM, poisonLines]
+
+/-- São Tomé and Príncipe (`ST`): Universal Emergency `112`. -/
+def directoryST : CountryDirectoryEntry :=
+  { countryCode := "ST", emergencyNumbers := ["112"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem st_directory_valid : validCountryEntry directoryST := by
+  simp [validCountryEntry, directoryST, poisonLines]
+
+/-- Complete canonical list of all 85 formalized Africa, Middle East & non-EU EMEA countries
+    (combined with 32 EU/EEA+CH+UK countries = **117 EMEA countries** — **100% of ALL UN/observer
+    sovereign states in Europe [48], MENA [20], and Sub-Saharan Africa [49]**!). -/
 def allAmeAnchorDirectories : List CountryDirectoryEntry :=
   [ directoryZA, directoryEG, directoryMA, directoryIL, directorySA, directoryAE
   , directoryTR, directoryJO, directoryQA, directoryOM, directoryTN, directoryDZ
@@ -3251,10 +3396,12 @@ def allAmeAnchorDirectories : List CountryDirectoryEntry :=
   , directoryZM, directoryMZ, directoryAO, directoryMG, directoryMW, directoryML, directoryBJ, directoryCV
   , directoryRU, directoryVA
   , directoryCD, directoryCG, directoryBF, directoryNE, directoryTD, directoryTG
-  , directorySL, directoryLR, directoryGN, directoryGM, directoryMR, directoryGA, directorySO ]
+  , directorySL, directoryLR, directoryGN, directoryGM, directoryMR, directoryGA, directorySO
+  , directoryGW, directoryGQ, directoryCF, directorySS, directoryER, directoryDJ
+  , directoryBI, directoryLS, directorySZ, directorySC, directoryKM, directoryST ]
 
-theorem all_73_ame_countries_valid_and_actionable :
-    allAmeAnchorDirectories.length = 73 ∧
+theorem all_85_ame_countries_valid_and_actionable :
+    allAmeAnchorDirectories.length = 85 ∧
     (allAmeAnchorDirectories.map (·.countryCode)).Nodup ∧
     ∀ c ∈ allAmeAnchorDirectories,
       validCountryEntry c ∧
@@ -3269,7 +3416,8 @@ theorem all_73_ame_countries_valid_and_actionable :
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl
     · exact za_directory_valid
     · exact eg_directory_valid
     · exact ma_directory_valid
@@ -3343,18 +3491,30 @@ theorem all_73_ame_countries_valid_and_actionable :
     · exact mr_directory_valid
     · exact ga_directory_valid
     · exact so_directory_valid
+    · exact gw_directory_valid
+    · exact gq_directory_valid
+    · exact cf_directory_valid
+    · exact ss_directory_valid
+    · exact er_directory_valid
+    · exact dj_directory_valid
+    · exact bi_directory_valid
+    · exact ls_directory_valid
+    · exact sz_directory_valid
+    · exact sc_directory_valid
+    · exact km_directory_valid
+    · exact st_directory_valid
   exact ⟨hv, valid_country_always_actionable c hv, medical_emergency_always_allowed c⟩
 
-/-- **Complete 105-Country EMEA Directory Completeness & Actionability Theorem**:
-    All 32 EU/EEA+CH+UK + 73 Africa, Middle East & non-EU EMEA countries (`105` total —
-    including **100% of UN/observer Europe [48]** and **100% of MENA [20]**)
+/-- **Complete 117-Country EMEA Directory Completeness & Actionability Theorem**:
+    **100% of ALL UN/observer sovereign states across EMEA** — all 48 Europe, all 20 MENA,
+    and all 49 Sub-Saharan Africa (**54/54 African states**, **117 EMEA countries total**) —
     have pairwise-distinct ISO alpha-2 codes, valid directory structures, and guaranteed
     actionable guidance. -/
 def allEmeaDirectories : List CountryDirectoryEntry :=
   allEuropeanDirectories ++ allAmeAnchorDirectories
 
-theorem all_105_emea_countries_valid_and_unique :
-    allEmeaDirectories.length = 105 ∧
+theorem all_117_emea_countries_valid_and_unique :
+    allEmeaDirectories.length = 117 ∧
     (allEmeaDirectories.map (·.countryCode)).Nodup ∧
     ∀ c ∈ allEmeaDirectories, validCountryEntry c := by
   refine ⟨rfl, by decide, ?_⟩
@@ -3362,6 +3522,6 @@ theorem all_105_emea_countries_valid_and_unique :
   rw [allEmeaDirectories, List.mem_append] at hc
   rcases hc with hEu | hAme
   · exact all_32_european_countries_valid c hEu
-  · exact (all_73_ame_countries_valid_and_actionable.2.2 c hAme).1
+  · exact (all_85_ame_countries_valid_and_actionable.2.2 c hAme).1
 
 end ToxRules.Routing

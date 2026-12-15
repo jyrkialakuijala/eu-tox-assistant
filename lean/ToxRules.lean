@@ -105,12 +105,24 @@ import ToxRules.Gambia
 import ToxRules.Mauritania
 import ToxRules.Gabon
 import ToxRules.Somalia
+import ToxRules.GuineaBissau
+import ToxRules.EquatorialGuinea
+import ToxRules.CentralAfricanRepublic
+import ToxRules.SouthSudan
+import ToxRules.Eritrea
+import ToxRules.Djibouti
+import ToxRules.Burundi
+import ToxRules.Lesotho
+import ToxRules.Eswatini
+import ToxRules.Seychelles
+import ToxRules.Comoros
+import ToxRules.SaoTome
 
 /-!
 # ToxRules — Formal Verification of EMEA Clinical Emergency Toxicology Rules
 
 Root library module for the Lean 4 formalization of `european-toxicology-assistant`,
-covering **105 EMEA countries** (**all 48 UN/observer European countries**, **all 20 MENA
-countries**, plus **37 Sub-Saharan African countries**) and **52 languages** of
-`"still" ≠ "not"` negation safety across **107 Lean 4 modules**.
+covering **117 EMEA countries (100% of all UN/observer sovereign states across Europe [48],
+MENA [20], and Sub-Saharan Africa [49] — 54/54 Africa!)** and **56 languages** of
+`"still" ≠ "not"` negation safety across **119 Lean 4 modules**.
 -/

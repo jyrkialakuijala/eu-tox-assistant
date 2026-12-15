@@ -634,17 +634,20 @@ def verify_africa_middle_east() -> int:
         ("RU", "103"), ("VA", "118"),
         ("CD", "112"), ("CG", "118"), ("BF", "18"), ("NE", "15"), ("TD", "22514242"), ("TG", "8200"),
         ("SL", "117"), ("LR", "911"), ("GN", "442020"), ("GM", "116"), ("MR", "118"), ("GA", "1300"), ("SO", "999"),
+        ("GW", "112"), ("GQ", "112"), ("CF", "1220"), ("SS", "999"), ("ER", "114"), ("DJ", "19"),
+        ("BI", "112"), ("LS", "122"), ("SZ", "977"), ("SC", "151"), ("KM", "17"), ("ST", "112"),
     ]:
         check(f"def directory{code} " in routing_src, f"Missing Lean directory{code}")
         check(f'medicalEmergencyNumber := "{med}"' in routing_src, f"Lean {code} medicalEmergencyNumber {med}")
         checked += 2
     check('"800424" ∉ allowedNumberDigits (some directoryAE)' in routing_src, "Lean AE excludes clinicians-only PDIS 800424")
-    check("all_105_emea_countries_valid_and_unique" in routing_src, "Lean 105-country EMEA master theorem")
+    check("all_117_emea_countries_valid_and_unique" in routing_src, "Lean 117-country 100% EMEA master theorem")
     check("tr_114_is_poison_centre_while_mu_114_is_ambulance" in routing_src, "Lean TR vs MU 114 semantics theorem")
     check("mc_uses_18_not_french_15" in routing_src, "Lean MC 18 vs FR 15 theorem")
     check("sy_110_ambulance_and_112_excluded_as_police" in routing_src, "Lean SY 110 vs 112 police theorem")
     check("sl_117_nems_ambulance_contrast" in routing_src, "Lean SL 117 vs CG/CH contrast theorem")
-    checked += 6
+    check("ls_122_vs_eg_123_ambulance_swap" in routing_src, "Lean LS 122 vs EG 123 ambulance swap theorem")
+    checked += 7
     ame_theorems = [
         ("AfricaMiddleEastCore.lean", "op_atropinization_dry_lungs_dominates_mydriasis"),
         ("AfricaMiddleEastCore.lean", "alp_strict_no_water_invariants"),
@@ -723,6 +726,18 @@ def verify_africa_middle_east() -> int:
         ("Mauritania.lean", "mr_routing_118_and_scorpion_invariants"),
         ("Gabon.lean", "ga_routing_1300_and_clinical_invariants"),
         ("Somalia.lean", "somali_weli_never_negates"),
+        ("GuineaBissau.lean", "gw_routing_112_and_echis_invariants"),
+        ("EquatorialGuinea.lean", "gq_routing_112_and_clinical_invariants"),
+        ("CentralAfricanRepublic.lean", "cf_routing_1220_and_echis_invariants"),
+        ("SouthSudan.lean", "ss_routing_999_and_clinical_invariants"),
+        ("Eritrea.lean", "tigrinya_gena_never_negates"),
+        ("Djibouti.lean", "dj_routing_19_and_scorpion_invariants"),
+        ("Burundi.lean", "kirundi_aracari_never_negates"),
+        ("Lesotho.lean", "sesotho_ntse_never_negates"),
+        ("Eswatini.lean", "siswati_solo_never_negates"),
+        ("Seychelles.lean", "sc_routing_151_and_paraquat_invariants"),
+        ("Comoros.lean", "km_routing_17_and_paraffin_invariants"),
+        ("SaoTome.lean", "st_routing_112_and_clinical_invariants"),
     ]
     for fname, thm in ame_theorems:
         check(f"theorem {thm}" in read_lean(fname), f"{fname} missing theorem {thm}")
@@ -749,7 +764,7 @@ def main() -> None:
     eu17 = verify_remaining_europe()
     ame = verify_africa_middle_east()
     total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl + ie + eu17 + ame
-    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across 105 EMEA countries [32 EU/EEA + 73 Africa/ME/non-EU]: "
+    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across 117 EMEA countries [100% of EMEA: 48 Europe + 20 MENA + 49 SSA]: "
           f"KiGGS: {bm}, dose/PSS: {da}, routing: {rt}, triage: {tr}, "
           f"EU country modules: {fi+se+no+dk+uk+fr+it+es+pt+pl+ie+eu17}, EMEA expansion: {ame}).")
 

@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of **105 EMEA countries** (all 48 UN/observer Europe + all 20 MENA + 37 Sub-Saharan Africa; 631 theorems across 107 modules, 52 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of **all 117 UN/observer EMEA countries (100% of EMEA**: all 48 Europe + all 20 MENA + all 49 Sub-Saharan Africa [54/54 Africa]; 664 theorems across 119 modules, 56 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
 | [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
@@ -411,18 +411,27 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   **Chad** (`2251-4242`), **Togo** (`8200`), **Sierra Leone** (NEMS `117` —
   contrasted with `117` Police in CG/CH), **Liberia** (`911` / MOH `5888`),
   **Guinea** (`442 020`), **The Gambia** (`116` / `117`), **Mauritania**
-  (`118`), **Gabon** (SAMU `1300` / `1488`), and **Somalia** (`999` / `446`) —
-  unified under `all_105_emea_countries_valid_and_unique`, plus **Afrikaans**
-  (`"nog"`), **Arabic** (`"lissa"`/`"mazal"`), **Hebrew** (`"adayin"`),
-  **Turkish** (`"hâlâ"`), **Swahili** (`"bado"`), **Hausa** (`"har yanzu"`),
-  **Amharic** (`"ahunim"`), **Persian/Farsi** (`"hanuz"`), **Wolof** (`"ba
-  tey"`), **Shona** (`"achiri"`), **Ukrainian** (`"shche"`), **Albanian**
-  (`"ende"`), **Georgian** (`"kidev"`), **Macedonian** (`"ushte"`),
-  **Armenian** (`"der"`), **Azerbaijani** (`"hele"`), **Luganda** (`"akyali"`),
-  **Kinyarwanda** (`"aracyari"`), **Setswana** (`"santse"`), **Catalan**
-  (`"encara"`), **Belarusian** (`"yashche"`), **Malagasy** (`"mbola"`),
-  **Chichewa** (`"akali"`), **Russian** (`"eshche"`), and **Somali** (`"weli"`)
-  negation safety (**52 languages** total).
+  (`118`), **Gabon** (SAMU `1300` / `1488`), **Somalia** (`999` / `446`),
+  **Guinea-Bissau** (`112` / `119`), **Equatorial Guinea** (`112` / `115`),
+  **Central African Republic** (`1220`), **South Sudan** (`999`), **Eritrea**
+  (`114`), **Djibouti** (`19`), **Burundi** (`112` / `109`), **Lesotho** (`122`
+  — contrasted with `123` Police vs. Egypt's `123` Ambulance via
+  `ls_122_vs_eg_123_ambulance_swap`), **Eswatini** (`977`), **Seychelles**
+  (`151`), **Comoros** (`17` / `772-03-73`), and **São Tomé and Príncipe**
+  (`112`) — completing **100% of all 117 UN/observer EMEA sovereign states**
+  (48/48 Europe, 20/20 MENA, 49/49 Sub-Saharan Africa = 54/54 Africa) unified
+  under `all_117_emea_countries_valid_and_unique`, plus **Afrikaans** (`"nog"`),
+  **Arabic** (`"lissa"`/`"mazal"`), **Hebrew** (`"adayin"`), **Turkish**
+  (`"hâlâ"`), **Swahili** (`"bado"`), **Hausa** (`"har yanzu"`), **Amharic**
+  (`"ahunim"`), **Persian/Farsi** (`"hanuz"`), **Wolof** (`"ba tey"`),
+  **Shona** (`"achiri"`), **Ukrainian** (`"shche"`), **Albanian** (`"ende"`),
+  **Georgian** (`"kidev"`), **Macedonian** (`"ushte"`), **Armenian** (`"der"`),
+  **Azerbaijani** (`"hele"`), **Luganda** (`"akyali"`), **Kinyarwanda**
+  (`"aracyari"`), **Setswana** (`"santse"`), **Catalan** (`"encara"`),
+  **Belarusian** (`"yashche"`), **Malagasy** (`"mbola"`), **Chichewa**
+  (`"akali"`), **Russian** (`"eshche"`), **Somali** (`"weli"`), **Tigrinya**
+  (`"gena"`), **Kirundi** (`"aracari"`), **Sesotho** (`"ntse"`), and
+  **siSwati** (`"solo"`) negation safety (**56 languages** total).
 
 ```sh
 # Build and kernel-check all Lean proofs

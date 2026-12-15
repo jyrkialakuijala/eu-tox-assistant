@@ -468,7 +468,8 @@ inductive EuropeanJurisdiction where
   deriving DecidableEq, Repr, BEq
 
 /-- Africa, Middle East & non-EU EMEA jurisdictions formalized as first-class clinical
-    rule sets alongside the 32 EU/EEA+CH+UK jurisdictions (73 countries, 105 EMEA total). -/
+    rule sets alongside the 32 EU/EEA+CH+UK jurisdictions (85 countries, **117 EMEA total** —
+    100% of all UN/observer sovereign states in Europe [48], MENA [20], and Sub-Saharan Africa [49]!). -/
 inductive AmeJurisdiction where
   | za   -- South Africa (Poisons Information Helpline / AfriTox)
   | eg   -- Egypt (Ain Shams PCCAS / Cairo University PCC)
@@ -543,6 +544,18 @@ inductive AmeJurisdiction where
   | mr   -- Mauritania (Ambulance 118)
   | ga   -- Gabon (SAMU 1300 / Samu Social 1488)
   | so   -- Somalia (Aamin Ambulance 999 / Somali Red Crescent 446)
+  | gw   -- Guinea-Bissau (Emergency 112 / 119)
+  | gq   -- Equatorial Guinea (Emergency 112 / 115)
+  | cf   -- Central African Republic (Bangui Ambulance 1220 / Hospital ED fallback)
+  | ss   -- South Sudan (Emergency 999)
+  | er   -- Eritrea (Ambulance 114)
+  | dj   -- Djibouti (Ambulance 19 / Fire 18)
+  | bi   -- Burundi (Emergency 112 / Red Cross 109)
+  | ls   -- Lesotho (Ambulance 122 / 112; 123 is Police!)
+  | sz   -- Eswatini (EMS Ambulance 977 / 999)
+  | sc   -- Seychelles (Ambulance 151 / 999)
+  | km   -- Comoros (Dispatch 17 / Ambulance 772-03-73)
+  | st   -- São Tomé and Príncipe (Universal Emergency 112)
   | ameOther (isoAlpha2 : String)
   deriving DecidableEq, Repr, BEq
 
