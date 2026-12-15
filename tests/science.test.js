@@ -113,7 +113,7 @@ test("dose bands ascend and end unbounded", () => {
 test("SI values agree with the published units", () => {
   close(substances.paracetamol.nomogram.lines.treatment_150.value, 150 * MILLIGRAM_PER_LITRE);
   close(substances.paracetamol.nomogram.half_life.value, 4 * HOUR);
-  close(substances.paracetamol.dose_bands.bands[1].upper.value, 150 * MILLIGRAM_PER_KILOGRAM);
+  close(substances.paracetamol.dose_bands.bands[1].upper.value, 140 * MILLIGRAM_PER_KILOGRAM);
   close(substances.methanol.treatment_concentration.value, 20 * MILLIGRAM_PER_DECILITRE);
   close(substances.ethanol.kinetics.elimination_rate.value, 0.15 * GRAM_PER_LITRE / HOUR);
   close(substances.iron.dose_bands.bands[2].upper.value, 60 * MILLIGRAM_PER_KILOGRAM);
@@ -257,24 +257,57 @@ test("interval division gives the worst and best case", () => {
 test("band boundaries: the upper bound belongs to the next band", () => {
   const { bands } = substances.paracetamol.dose_bands;
   assert.equal(bandOfDose(bands, 74.9 * MILLIGRAM_PER_KILOGRAM), "below_75_mg_per_kg");
-  assert.equal(bandOfDose(bands, bands[0].upper.value), "from_75_below_150_mg_per_kg");
-  assert.equal(bandOfDose(bands, bands[1].upper.value), "from_150_mg_per_kg");
+  assert.equal(bandOfDose(bands, bands[0].upper.value), "from_75_below_140_mg_per_kg");
+  assert.equal(bandOfDose(bands, bands[1].upper.value), "from_140_mg_per_kg");
 });
 
 test("paracetamol: 2 to 5 g missing, child of 10 to 14 kg", () => {
   const result = assessIngestion({ substance: substances.paracetamol, amount: interval(2 * GRAM, 5 * GRAM), bodyMass: interval(10, 14) });
   close(result.dosePerBodyMass.low, 142.857 * MILLIGRAM_PER_KILOGRAM, 1e-5);
   close(result.dosePerBodyMass.high, 500 * MILLIGRAM_PER_KILOGRAM);
-  assert.equal(result.bestCaseBand, "from_75_below_150_mg_per_kg");
-  assert.equal(result.worstCaseBand, "from_150_mg_per_kg");
-  assert.equal(result.reachesAbsoluteReferralMass, false, "unknown age: the 10 g rule is evaluated, and 5 g does not reach it");
+  assert.equal(result.bestCaseBand, "from_140_mg_per_kg", "142.9 mg/kg is above the 140 mg/kg boundary");
+  assert.equal(result.worstCaseBand, "from_140_mg_per_kg");
+  assert.equal(result.reachesAbsoluteReferralMass, false, "unknown age: the absolute rules are evaluated, and 5 g does not reach 7.5 g");
+});
+
+test("paracetamol: 7.5 g from 14 years (Germany, Switzerland), 10 g from 6 years", () => {
+  const assess = (grams, age) => assessIngestion({ substance: substances.paracetamol, amount: interval(grams * GRAM), bodyMass: interval(90), ...(age === undefined ? {} : { age }) });
+  close(assess(8, 40 * JULIAN_YEAR).absoluteReferralMass, 7.5 * GRAM);
+  assert.equal(assess(8, 40 * JULIAN_YEAR).reachesAbsoluteReferralMass, true);
+  assert.equal(assess(7, 40 * JULIAN_YEAR).reachesAbsoluteReferralMass, false);
+  close(assess(8, 10 * JULIAN_YEAR).absoluteReferralMass, 10 * GRAM);
+  assert.equal(assess(8, 10 * JULIAN_YEAR).reachesAbsoluteReferralMass, false, "a 10-year-old: only the 10 g rule applies");
+  assert.equal(assess(8, 3 * JULIAN_YEAR).absoluteReferralMass, null);
+  assert.equal(assess(8).reachesAbsoluteReferralMass, true, "unknown age: the lowest rule applies");
+});
+
+test("the dose bands are not laxer than the sources of Germany, Austria and Switzerland", () => {
+  const guidance = reference.regional_guidance;
+  for (const finding of guidance.findings) {
+    assert.match(finding.url, /^https:\/\//);
+    assert.ok(["DE", "AT", "CH"].includes(finding.country) && finding.quote && finding.citation, finding.url);
+  }
+  const boundaries = (substance) => substance.dose_bands.bands.filter((band) => band.upper).map((band) => band.upper.value);
+  const paracetamol = guidance.dose_thresholds_per_body_mass.paracetamol;
+  for (const entry of paracetamol) {
+    assert.ok(guidance.findings[entry.finding].substance === "paracetamol" && guidance.findings[entry.finding].country === entry.country);
+    close(entry.value, Number.parseFloat(entry.as_published) * MILLIGRAM_PER_KILOGRAM);
+  }
+  // The top band (referral) starts at or below every threshold meant for patients without risk factors,
+  // and the first boundary lies below every recorded threshold.
+  const [first, top] = boundaries(substances.paracetamol);
+  assert.ok(top <= Math.min(...paracetamol.filter((entry) => !/risk/.test(entry.as_published)).map((entry) => entry.value)) + 1e-12);
+  assert.ok(first < Math.min(...paracetamol.map((entry) => entry.value)));
+  const iron = guidance.dose_thresholds_per_body_mass.iron.map((entry) => entry.value);
+  assert.ok(boundaries(substances.iron)[0] <= iron[0] + 1e-12 && Math.max(...boundaries(substances.iron)) <= iron[1] + 1e-12);
 });
 
 test("paracetamol: the 10 g rule applies from 6 years of age", () => {
   const adult = { substance: substances.paracetamol, amount: interval(12 * GRAM), bodyMass: interval(90) };
   assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).reachesAbsoluteReferralMass, true);
-  assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).worstCaseBand, "from_75_below_150_mg_per_kg");
+  assert.equal(assessIngestion({ ...adult, age: 40 * JULIAN_YEAR }).worstCaseBand, "from_75_below_140_mg_per_kg");
   assert.equal(assessIngestion({ ...adult, age: 3 * JULIAN_YEAR }).reachesAbsoluteReferralMass, null);
+  assert.equal(assessIngestion({ ...adult, age: 8 * JULIAN_YEAR }).reachesAbsoluteReferralMass, true);
   assert.equal(assessIngestion(adult).reachesAbsoluteReferralMass, true, "unknown age is the worst case: the rule applies");
 });
 

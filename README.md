@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `tests/` | 192 tests, among them 110 German and English triage scenarios. |
+| `tests/` | 194 tests, among them 110 German and English triage scenarios. |
 
 ## Run
 
@@ -133,7 +133,7 @@ carry no conversion factors; `science/units.js` converts at the boundary.
   to examine. Its likelihoods are expert-elicited priors, not measured
   frequencies, and every result says so.
 
-40 of the 46 flagged entries in `data/toxicology_reference.json` were
+41 of the 47 flagged entries in `data/toxicology_reference.json` were
 confirmed against a fetched page, about half of them through a secondary
 source or a derivation; each entry records which. Unconfirmed: the Widmark
 factors, the density of blood, the paracetamol absorption half-life, the
@@ -156,8 +156,12 @@ and the model is told when such a line is closed.
 
 - The first aid texts are unreviewed, and their sources are named without
   URLs or dates.
-- The thresholds rest on United States and United Kingdom guidance; no
-  German-speaking clinical source is cited yet.
+- Most thresholds rest on United States and United Kingdom guidance. Sources
+  from Germany, Austria and Switzerland are recorded next to them
+  (`regional_guidance`), and a test checks that the paracetamol and iron
+  bands are not laxer than those. No Austrian nomogram line, no German
+  poison centre threshold document and no graded aspirin thresholds were
+  found.
 - Crisis lines were read from live pages for 30 of the 32 countries (none
   confirmed for Bulgaria and Liechtenstein); four of them come from a
   directory, not the service's own site.

@@ -1,5 +1,5 @@
 {
- "version": "0.4.0",
+ "version": "0.5.0",
  "units": "All numeric values are in coherent SI units: mass kg, time s, volume m^3, amount mol, mass concentration kg/m^3, dose per body mass kg/kg (dimensionless), specific volume of distribution m^3/kg, molar mass kg/mol. The as_published string gives the value in the unit of the source.",
  "verification": "Each constant carries the citation it is taken from and a verified flag. verified=true means the value was read on the page verified_source on 2026-12-15; verified_kind says whether that page is the cited primary source, a secondary source quoting the value, or a derivation from a verified value. verified=false means: written from the standard literature, no page stating it has been read yet.",
  "substances": {
@@ -130,31 +130,44 @@
       }
      },
      {
-      "id": "from_75_below_150_mg_per_kg",
+      "id": "from_75_below_140_mg_per_kg",
       "upper": {
-       "value": 0.00015,
-       "as_published": "150 mg/kg or more (approximately 7.5 to 10 g in adults)",
-       "source": "MSD Manual Professional Edition: Acetaminophen Poisoning",
+       "value": 0.00014,
+       "as_published": "140 mg/kg as a single dose in children ('mit 140 mg/kg Körpergewicht als Einzeldosis bei Kindern'): liver cell necrosis, immediate hospital admission",
+       "source": "Fachinformation Paracetamol Kabi 10 mg/ml Infusionslösung (Fresenius Kabi), Stand der Information September 2025, section 4.9",
        "verified": true,
-       "verified_source": "https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/acetaminophen-poisoning",
-       "verified_kind": "secondary"
+       "verified_source": "https://www.fachinfo.de/fi/pdf/012768",
+       "verified_kind": "primary",
+       "note": "The lowest threshold for patients without risk factors found in a source of Germany, Austria or Switzerland; applied to every age. It replaces 150 mg/kg (MSD Manual Professional Edition: Acetaminophen Poisoning, https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/acetaminophen-poisoning)."
       }
      },
      {
-      "id": "from_150_mg_per_kg",
+      "id": "from_140_mg_per_kg",
       "upper": null
      }
     ],
-    "absolute_referral_mass": {
-     "value": 0.01,
-     "as_published": "age 6 years or older: 10 g or 200 mg/kg, whichever is lower; under 6 years: 200 mg/kg alone",
-     "source": "Dart RC et al. Clin Toxicol 2006;44:1-18",
-     "verified": true,
-     "verified_source": "https://www.clintox.org/wp-content/uploads/2016/05/Acetaminophen-Poisoning.pdf",
-     "verified_kind": "primary",
-     "applies_from_age": 189345600
-    },
-    "band_ids": "Band ids name the thresholds only. What a band means clinically is stated by the source cited on its bounds, not by the id."
+    "band_ids": "Band ids name the thresholds only. What a band means clinically is stated by the source cited on its bounds, not by the id.",
+    "absolute_referral_masses": [
+     {
+      "value": 0.01,
+      "as_published": "age 6 years or older: 10 g or 200 mg/kg, whichever is lower; under 6 years: 200 mg/kg alone",
+      "source": "Dart RC et al. Clin Toxicol 2006;44:1-18",
+      "verified": true,
+      "verified_source": "https://www.clintox.org/wp-content/uploads/2016/05/Acetaminophen-Poisoning.pdf",
+      "verified_kind": "primary",
+      "applies_from_age": 189345600
+     },
+     {
+      "value": 0.0075,
+      "as_published": "7.5 g or more as a single dose in adults ('ca. 7,5 g oder mehr Paracetamol als Einzeldosis bei Erwachsenen'): immediate hospital admission",
+      "source": "Fachinformation Paracetamol Kabi 10 mg/ml Infusionslösung (Fresenius Kabi), Stand der Information September 2025, section 4.9; the same 7.5 g limit for adults (14 years and older) is reported for Switzerland in ARS MEDICI 20/2008",
+      "verified": true,
+      "verified_source": "https://www.fachinfo.de/fi/pdf/012768",
+      "verified_kind": "primary",
+      "applies_from_age": 441806400,
+      "region": "Germany and Switzerland; lower than the 10 g of the United States guideline, and adopted because these countries come first"
+     }
+    ]
    }
   },
   "ethanol": {
@@ -344,14 +357,16 @@
       "upper": null
      }
     ],
-    "absolute_referral_mass": {
-     "value": 0.0065,
-     "as_published": "more than 150 mg/kg or 6.5 g of aspirin equivalent, whichever is less",
-     "source": "Chyka PA et al. Clin Toxicol 2007;45:95-131",
-     "verified": true,
-     "verified_source": "https://www.clintox.org/wp-content/uploads/2016/05/Salicylate-Poisoning.pdf",
-     "verified_kind": "primary"
-    }
+    "absolute_referral_masses": [
+     {
+      "value": 0.0065,
+      "as_published": "more than 150 mg/kg or 6.5 g of aspirin equivalent, whichever is less",
+      "source": "Chyka PA et al. Clin Toxicol 2007;45:95-131",
+      "verified": true,
+      "verified_source": "https://www.clintox.org/wp-content/uploads/2016/05/Salicylate-Poisoning.pdf",
+      "verified_kind": "primary"
+     }
+    ]
    }
   },
   "methanol": {
@@ -1065,5 +1080,356 @@
    }
   },
   "verification_notes": "Checked on 2026-12-15 against the CDC toxidromes chart, the MSD Manual table of common toxic syndromes and the Boyer and Shannon 2005 table. Cholinergic heart rate is uninformative (muscarinic bradycardia, nicotinic tachycardia); sympathomimetic neuromuscular findings are uninformative (hyperreflexia occurs). Holstege and Borek 2012 was not read in full text, so the table as a whole stays verified=false. Cholinergic mental state is 'depressed' (weak): the CDC chart lists confusion and coma. Cholinergic respiratory rate stays uninformative: bronchospasm and bronchorrhoea raise it, respiratory muscle weakness and central depression lower it."
+ },
+ "regional_guidance": {
+  "description": "What clinical sources of Germany, Austria and Switzerland state about the thresholds used here, each read on a fetched page or PDF. Records only: the dose bands above are not derived from these entries, except where an entry of the bands cites one. A test checks that no threshold of the paracetamol dose bands lies above a threshold recorded here.",
+  "checked_on": "2026-12-15",
+  "comparison": {
+   "paracetamol": "Sources of the three countries refer or treat from 200 mg/kg (CH, DE), 150 mg/kg (AT label, for charcoal), 140 mg/kg in children (DE label) and 100 mg/kg in patients at risk (DE). The bands here start at 75 and 140 mg/kg: the top band begins at the lowest of the thresholds for patients without risk factors, and the first boundary lies below the one for patients at risk. Adults: 7.5 g (DE, CH), adopted as an absolute referral mass. Nomogram line: Tox Info Suisse and the Munich poison centre authors use 150 mg/L at 4 h; the German acetylcysteine label still gives the original line of 200 mg/L at 4 h; no source of the three countries uses the United Kingdom's 100 mg/L line for all patients.",
+   "iron": "Switzerland: mild symptoms from 20 mg/kg, severe from 60 mg/kg of ferrous iron: the same boundaries as the bands here.",
+   "acetylsalicylic_acid": "Only a potentially fatal single dose in children (100 mg/kg, German label) was found; no graded thresholds.",
+   "toxic_alcohols": "Switzerland: antidote for ethylene glycol above 200 mg/L or on suspicion; the German fomepizole label: start on any suspicion, stop below 0.2 g/L."
+  },
+  "dose_thresholds_per_body_mass": {
+   "paracetamol": [
+    {
+     "value": 0.0002,
+     "as_published": "200 mg/kg",
+     "country": "CH",
+     "finding": 3
+    },
+    {
+     "value": 0.0002,
+     "as_published": "200 mg/kg",
+     "country": "DE",
+     "finding": 8
+    },
+    {
+     "value": 0.0001,
+     "as_published": "100 mg/kg in risk patients",
+     "country": "DE",
+     "finding": 8
+    },
+    {
+     "value": 0.00014,
+     "as_published": "140 mg/kg in children",
+     "country": "DE",
+     "finding": 10
+    },
+    {
+     "value": 0.00015,
+     "as_published": "150 mg/kg",
+     "country": "AT",
+     "finding": 11
+    }
+   ],
+   "iron": [
+    {
+     "value": 2e-05,
+     "as_published": "20 mg/kg",
+     "country": "CH",
+     "finding": 13
+    },
+    {
+     "value": 6e-05,
+     "as_published": "60 mg/kg",
+     "country": "CH",
+     "finding": 13
+    }
+   ]
+  },
+  "findings": [
+   {
+    "substance": "paracetamol",
+    "quantity": "nomogram treatment line, single acute ingestion",
+    "value_as_published": "Rumack-Matthew nomogram with a 'Treatment' line starting at 150 mg/L (µg/ml) at 4 h and a 'Toxicity' line starting at 200 mg/L at 4 h; NAC decision is made against the treatment line. Values read from the printed graph (the text names no number).",
+    "applies_to": "adults and children, known ingestion time; leaflet states a single NAC scheme 'für Kinder und Erwachsene'",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Akute Paracetamolvergiftung' (Faber K, Reichert C, Rauber-Lüthy C, Degrandi C), Stand Februar 2024, file MB-Paracetamol_2025_d.pdf, pp. 3 and 6",
+    "url": "https://www.toxinfo.ch/customer/files/930/MB-Paracetamol_2025_d.pdf",
+    "quote": "Bestimmung des Paracetamol-Plasmaspiegels frühestens 4 Stunden nach Einnahme. Liegt der Spiegel unter der treatment line und der Einnahmezeitpunkt ist genau bekannt, ist die Therapie nicht nötig. Falls ein Spiegel nicht rasch (d.h. <8h nach Einnahme) verfügbar ist, muss mit NAC (2-bag Schema, 20h) begonnen werden.",
+    "source_kind": "poison centre",
+    "note": "Line position is a graphical reading of the nomogram figure on p. 6 (legend: 'Toxicity' thick line from 200 at 4 h; 'Treatment' thin line from 150 at 4 h). The leaflet gives NO mg/kg ingested-dose threshold."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "acetylcysteine regimen (context)",
+    "value_as_published": "2-bag scheme: 200 mg/kg over 4 h, then 100 mg/kg over 16 h (total 300 mg/kg, 20 h); in use from 1 Feb 2024",
+    "applies_to": "adults and children",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Akute Paracetamolvergiftung', Stand Februar 2024, section D",
+    "url": "https://www.toxinfo.ch/customer/files/930/MB-Paracetamol_2025_d.pdf",
+    "quote": "NAC intravenös,2-bag Schema: Gesamtdosis 300 mg/kg; Gesamtdauer 20h. • 200mg/kg KG NAC in Glukose 5% oder NaCl 0.9% über 4h (= 50mg/kg/h). gefolgt von • 100mg/kg KG NAC in Glukose 5% oder NaCl 0.9% über 16h (= 6.25 mg/kg/h).",
+    "source_kind": "poison centre"
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "stop criterion for NAC, ingestion 24-36 h ago",
+    "value_as_published": "paracetamol < 10 mg/l (= 66 µmol/l) and transaminases < 2x upper limit of normal and no clinical signs of hepatotoxicity",
+    "applies_to": "adults and children",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Akute Paracetamolvergiftung', Stand Februar 2024, section C.2 c",
+    "url": "https://www.toxinfo.ch/customer/files/930/MB-Paracetamol_2025_d.pdf",
+    "quote": "In jedem Fall Beginn mit NAC (2-bag Schema, 20h). Falls Paracetamolspiegel <10 mg/l (= 66 µmol/l) und Transaminasen <2-fachem oberen Normwert und keine klinischen Zeichen der Hepatotoxizität vorhanden sind, kann NAC gestoppt werden.",
+    "source_kind": "poison centre"
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "referral threshold, single acute ingestion",
+    "value_as_published": "≤ 200 mg/kg: home observation; above that (or repeated overdose): hospitalisation for N-acetylcysteine",
+    "applies_to": "small children up to pre-school age, asymptomatic, no pre-existing liver disease",
+    "country": "CH",
+    "citation": "Rauber-Lüthy C, Kupferschmidt H (Schweizerisches Toxikologisches Informationszentrum). Vergiftungsnotfall beim Kleinkind. Pädiatrie 03/2012 (Rosenfluh), 9 July 2012; HTML transcript of the article",
+    "url": "https://www.rosenfluh.ch/paediatrie-2012-03/vergiftungsnotfall-beim-kleinkind",
+    "quote": "Bis zu einer Einnahme von ≤ 200 mg/kg Körpergewicht können Kleinkinder zu Hause beobachtet werden, vorausgesetzt, das Kind ist asymptomatisch und hat keine Lebervorerkrankungen. Liegt die eingenommene Dosis aber höher, oder wurde wiederholt überdosiert, ist ein hepatotoxischer Effekt möglich und eine Hospitalisation zur Verabreichung des Antidots N-Acetylcystein (SH-Donor) nötig.",
+    "source_kind": "review article",
+    "note": "2012 article by poison-centre authors; not a current leaflet."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "referral threshold, single acute ingestion",
+    "value_as_published": "7.5 g total dose (absolute, not per kg): hospital stay and antidote therapy recommended from this dose",
+    "applies_to": "otherwise healthy adults without risk factors (adult = 14 years and older per the same article)",
+    "country": "CH",
+    "citation": "Eberius K. Paracetamol-Überdosierungen: Ab wie vielen Tabletten wirds gefährlich? ARS MEDICI 20/2008, 14 Oct 2008 (journalistic report quoting Dr. C. Rauber-Lüthy, Schweizerisches Toxikologisches Informationszentrum); HTML transcript",
+    "url": "https://www.rosenfluh.ch/arsmedici-2008-20/paracetamol-ueberdosierungen",
+    "quote": "Bei sonst gesunden Erwachsenen ohne Risikofaktoren werden in der Schweiz als Grenze zum Beispiel 7,5 g angesehen, ab der ein Spitalaufenthalt und eine Antidottherapie mit ACC empfohlen wird, wie Dr. med. Christine Rauber-Lüthy vom Schweizerischen Toxikologischen Informationszentrum erläutert.",
+    "source_kind": "review article",
+    "note": "2008 journalistic report; secondary source for the poison centre's position at that time."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "referral threshold, single acute ingestion",
+    "value_as_published": "200 mg/kg; age boundary child/adult 14 years",
+    "applies_to": "children (< 14 years), single ingestion",
+    "country": "CH",
+    "citation": "Eberius K. Paracetamol-Überdosierungen: Ab wie vielen Tabletten wirds gefährlich? ARS MEDICI 20/2008, 14 Oct 2008 (journalistic report quoting Dr. C. Rauber-Lüthy, Schweizerisches Toxikologisches Informationszentrum); HTML transcript",
+    "url": "https://www.rosenfluh.ch/arsmedici-2008-20/paracetamol-ueberdosierungen",
+    "quote": "In solchen Fällen werden laut RauberLüthy 200 mg/kg Körpergewicht als Schwelle angesetzt, wenn es sich um eine einmalige Einnahme handelt, wobei die Altersgrenze zwischen Kindern und Erwachsenen 14 Jahre beträgt.",
+    "source_kind": "review article",
+    "note": "'RauberLüthy' is spelled thus in the transcript (lost hyphen)."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "dose regarded as potentially dangerous (as reported by a Swiss journal)",
+    "value_as_published": "from 150 mg/kg",
+    "applies_to": "healthy adults without risk factors; statement about Germany (and Great Britain)",
+    "country": "DE",
+    "citation": "Eberius K. Paracetamol-Überdosierungen: Ab wie vielen Tabletten wirds gefährlich? ARS MEDICI 20/2008, 14 Oct 2008 (journalistic report quoting Dr. C. Rauber-Lüthy, Schweizerisches Toxikologisches Informationszentrum); HTML transcript",
+    "url": "https://www.rosenfluh.ch/arsmedici-2008-20/paracetamol-ueberdosierungen",
+    "quote": "Während zum Beispiel in Grossbritannien und Deutschland Dosierungen ab 150 mg pro Kilogramm Körpergewicht bei gesunden Erwachsenen ohne Risikofaktoren als potenziell gefährlich angesehen werden, empfiehlt in den USA die American Association of Poison Control Centers eine Einweisung in die Notfallambulanz erst ab 200 mg pro kg Körpergewicht bzw. einer Gesamtdosis von 10 g, je nachdem, welcher Wert früher erreicht ist.",
+    "source_kind": "review article",
+    "note": "Swiss secondary source describing German practice in 2008."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "toxic dose",
+    "value_as_published": "from 150 to 200 mg/kg (liver-healthy); from 100 mg/kg with pre-existing impaired liver function (liver disease, fasting, enzyme inducers)",
+    "applies_to": "patients in general (adult-oriented article)",
+    "country": "DE",
+    "citation": "Schmoll S, Eyer F (Abteilung für Klinische Toxikologie / Giftnotruf München, Klinikum rechts der Isar). Drei Highlights aus der Toxikologie. Bayerisches Ärzteblatt 3/2018, pp. 96-100",
+    "url": "https://www.bayerisches-aerzteblatt.de/fileadmin/aerzteblatt/ausgaben/2018/03/einzelpdf/BAB_3_96_100.pdf",
+    "quote": "Eine toxische Wirkung ist beim Lebergesunden ab 150 bis 200 mg/kg KG, bei Patienten mit vorbekannter eingeschränkter Leberfunktion (zum Beispiel Lebererkrankungen, Fasten, Komedikation mit Enzyminduktoren) bereits ab 100 mg/kg KG möglich.",
+    "source_kind": "review article",
+    "note": "Sentence is split across a column/figure break in the PDF text layer; the two halves were joined by the researcher."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "acetylcysteine start: ingested dose and 4 h plasma concentration",
+    "value_as_published": "ingested ≥ 200 mg/kg, or ≥ 100 mg/kg in risk patients; plasma paracetamol > 150 mg/l, or > 100 mg/l in risk patients, 4 h after ingestion; interpretation by Rumack-Matthew nomogram",
+    "applies_to": "patients in general; risk patient = pre-existing impaired liver function",
+    "country": "DE",
+    "citation": "Schmoll S, Eyer F (Abteilung für Klinische Toxikologie / Giftnotruf München, Klinikum rechts der Isar). Drei Highlights aus der Toxikologie. Bayerisches Ärzteblatt 3/2018, pp. 96-100",
+    "url": "https://www.bayerisches-aerzteblatt.de/fileadmin/aerzteblatt/ausgaben/2018/03/einzelpdf/BAB_3_96_100.pdf",
+    "quote": "Bei begründetem Verdacht auf eine Intoxikation mit Paracetamol ≥ 200 mg/kg KG oder ≥ 100 mg/kg KG beim Risikopatienten (bzw. Paracetamolspiegel im Plasma > 150 mg/l bzw. > 100 mg/l vier Stunden nach Ingestion), sollte eine Therapie mit Acetylcystein eingeleitet werden.",
+    "source_kind": "review article",
+    "note": "Authors are from the Munich poison centre (Giftnotruf München); this is the only German poison-centre-authored statement of the line found: 150 mg/l at 4 h, 100 mg/l for risk patients."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "acetylcysteine start: plasma concentration (product label)",
+    "value_as_published": "> 200 µg/ml at 4 h, or > 30 µg/ml at 15 h after ingestion (i.e. the original 200 line); start NAC as a precaution until levels are available",
+    "applies_to": "adults and children (label gives same doses for children)",
+    "country": "DE",
+    "citation": "Fachinformation Fluimucil Antidot 20 % (Zambon), Stand der Information September 2021, section 4.2 'Hinweise zur Behandlung einer Paracetamolvergiftung'",
+    "url": "https://fachinfo.de/pdf/023554",
+    "quote": "Eine Antidot-Therapie mit Fluimucil Antidot 20 % soll durchgeführt werden, wenn die Paracetamol-Serumspiegel 4 Stunden nach Einnahme die Werte von 200 μg/ml bzw. 15 Stunden nach Einnahme von 30 μg/ml überschreiten. Solange der Grad der Vergiftung noch nicht bekannt ist, wird empfohlen, bis zum Vorliegen der Serumspiegel vorsichtshalber eine Antidot-Behandlung einzuleiten.",
+    "source_kind": "product information",
+    "note": "German label and German poison-centre article disagree: label 200 µg/ml at 4 h, Munich article 150 mg/l at 4 h."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "single dose causing hepatocellular necrosis (product label)",
+    "value_as_published": "about 7.5 g or more as a single dose in adults; 140 mg/kg as a single dose in children; management: immediate hospital admission",
+    "applies_to": "adults; children",
+    "country": "DE",
+    "citation": "Fachinformation Paracetamol Kabi 10 mg/ml Infusionslösung (Fresenius Kabi), Stand der Information September 2025, section 4.9",
+    "url": "https://www.fachinfo.de/fi/pdf/012768",
+    "quote": "Eine Überdosierung mit ca. 7,5 g oder mehr Paracetamol als Einzeldosis bei Erwachsenen oder mit 140 mg/kg Körpergewicht als Einzeldosis bei Kindern führt zu Leberzellnekrosen, die zu einer vollständigen und irreversiblen Nekrose und in der Folge zu hepatozellulärer Insuffizienz, metabolischer Azidose und Enzephalopathie führen können.",
+    "source_kind": "product information",
+    "note": "Label of an intravenous paracetamol product; wording is the EU core text for paracetamol."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "activated charcoal consideration; hospital transfer (product label)",
+    "value_as_published": "> 150 mg/kg ingested less than 1 h ago: consider activated charcoal; every overdose: transfer to hospital; plasma level at 4 h or later; NAC 'according to national treatment guidelines' (no line stated)",
+    "applies_to": "adults and children",
+    "country": "AT",
+    "citation": "Zusammenfassung der Merkmale des Arzneimittels, Mexalen rapid 500 mg Filmtabletten, Stand der Information 12.2025, section 4.9 (BASG Arzneispezialitätenregister)",
+    "url": "https://medikamente.basg.gv.at/documents/140998__DOTC_FACH_INFO.pdf",
+    "quote": "Die sofortige Behandlung einer Paracetamol-Überdosierung ist unerlässlich. Die Patienten müssen zur unverzüglichen medizinischen Behandlung in ein Krankenhaus überführt werden. Wenn die Einnahme von > 150 mg/kg Paracetamol weniger als 1 Stunde zurückliegt, ist eine Behandlung mit Aktivkohle in Erwägung zu ziehen. Liegt eine einzige akute Überdosierung vor, soll die Paracetamol-Plasmakonzentration 4 Stunden oder später nach der Einnahme gemessen werden.",
+    "source_kind": "product information",
+    "note": "Only Austrian numeric value found; it is a charcoal threshold, not a referral or NAC threshold."
+   },
+   {
+    "substance": "paracetamol",
+    "quantity": "time window for medical assessment (public advice, no dose)",
+    "value_as_published": "medical examination and treatment within the first ten hours; no numeric dose threshold on the page",
+    "applies_to": "general public",
+    "country": "AT",
+    "citation": "gesundheit.gv.at, 'Vergiftung: Medikamente', erstellt durch Vergiftungsinformationszentrale (VIZ), letzte Aktualisierung 23. Februar 2026",
+    "url": "https://www.gesundheit.gv.at/krankheiten/vergiftungsinformation/vergiftung-medikamente.html",
+    "quote": "innerhalb der ersten zehn Stunden eine ärztliche Untersuchung und Behandlung erfolgen",
+    "source_kind": "poison centre",
+    "note": "Read through the WebFetch summariser only (fragment quote as returned by it), not from raw page text."
+   },
+   {
+    "substance": "iron",
+    "quantity": "symptom thresholds, acute ingestion",
+    "value_as_published": "ferrous iron (Fe++): mild symptoms from 20 mg/kg, severe symptoms from 60 mg/kg; ferric iron (Fe+++) overdoses unproblematic even at high doses. No explicit mg/kg home-versus-hospital cut-off is stated; decontamination and deferoxamine are inpatient measures.",
+    "applies_to": "small children",
+    "country": "CH",
+    "citation": "Rauber-Lüthy C, Kupferschmidt H (Schweizerisches Toxikologisches Informationszentrum). Vergiftungsnotfall beim Kleinkind. Pädiatrie 03/2012 (Rosenfluh), 9 July 2012; HTML transcript of the article",
+    "url": "https://www.rosenfluh.ch/paediatrie-2012-03/vergiftungsnotfall-beim-kleinkind",
+    "quote": "Während Überdosierungen mit dreiwertigem Eisen (Fe+++) auch in hohen Dosen unproblematisch verlaufen, kann zweiwertiges Eisen (Fe++) ab 20 mg/kg Körpergewicht zu leichten, ab 60 mg/kg Körpergewicht zu schweren Symptomen führen. [...] Beide Massnahmen sowie die Verabreichung des Antidots Deferoxamin müssen unter stationären Bedingungen durchgeführt werden.",
+    "source_kind": "review article",
+    "note": "The article does not say 'elemental iron' explicitly; it states mg/kg of Fe++."
+   },
+   {
+    "substance": "acetylsalicylic acid",
+    "quantity": "potentially fatal single dose in children (product label)",
+    "value_as_published": "100 mg/kg as a single dose can be a fatal overdose in children; emergency management: immediate transfer to a specialist hospital",
+    "applies_to": "children",
+    "country": "DE",
+    "citation": "Fachinformation Aspirin 500 mg überzogene Tabletten (Bayer Vital), Stand der Information März 2026, section 4.9",
+    "url": "https://fachinfo.de/pdf/000174",
+    "quote": "Bei Kindern kann schon eine Einzeldosis von 100 mg/kg eine tödliche Überdosierung darstellen.",
+    "source_kind": "product information"
+   },
+   {
+    "substance": "acetylsalicylic acid",
+    "quantity": "haemodialysis criteria by salicylate concentration (no mg/kg dose threshold given)",
+    "value_as_published": "recommended: > 7.2 mmol/l (100 mg/dl), or > 6.5 mmol/l (90 mg/dl) with impaired renal function; suggested after failure of standard therapy: > 6.5 mmol/l (90 mg/dl), or > 5.8 mmol/l (80 mg/dl) with impaired renal function, or pH < 7.20. Leaflet contains no mg/kg ingestion thresholds and says therapy follows clinical signs and arterial blood gases, not levels.",
+    "applies_to": "all ages",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Akute Vergiftung mit Salicylaten' (Reichert C, Schenk K, Rauber-Lüthy C, Kupferschmidt H), Stand März 2019, section G (EXTRIP criteria)",
+    "url": "https://www.toxinfo.ch/customer/files/930/MB_Salicylate_2019_19_30_d.pdf",
+    "quote": "Falls ein Salicylatspiegel vorhanden ist: - Salicylatspiegel >7.2mmol/l (100mg/dl) - Salicylatspiegel >6.5mmol/l (90mg/dl) bei eingeschränkter Nierenfunktion",
+    "source_kind": "poison centre"
+   },
+   {
+    "substance": "methyl salicylate",
+    "quantity": "conversion to acetylsalicylic acid",
+    "value_as_published": "methyl salicylate x 1.4 ≈ amount of acetylsalicylic acid (leaflet); 1 ml ≈ 1400 mg ASA (paediatric article, table 2)",
+    "applies_to": "all ages",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Akute Vergiftung mit Salicylaten', Stand März 2019, section C",
+    "url": "https://www.toxinfo.ch/customer/files/930/MB_Salicylate_2019_19_30_d.pdf",
+    "quote": "(Umrechnungsfaktor: Methylsalicylat x 1.4 entspricht ca. der Menge Acetylsalicylsäure.)",
+    "source_kind": "poison centre"
+   },
+   {
+    "substance": "ethylene glycol",
+    "quantity": "indication for antidote (ethanol or fomepizole)",
+    "value_as_published": "ingestion > 0.3 mL/kg of pure ethylene glycol, OR blood level > 200 mg/l (> 3.2 mmol/l), OR suspected intoxication (history, raised osmolar gap, metabolic acidosis with raised anion gap, pH < 7.3, HCO3 < 20 mEq/l, oxalate crystals in urine)",
+    "applies_to": "all ages",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Vergiftungen mit Ethylenglykol (Frostschutzmittel)' (Degrandi C, Reichert C, Egli G, Rauber-Lüthy C, Kupferschmidt H), Stand März 2019, section 2.2",
+    "url": "https://www.toxinfo.ch/customer/files/930/Merkblatt-Ethylenglykol-2024_d.pdf",
+    "quote": "Indikation zur Gabe des Antidots (Ethanol oder Fomepizol): am besten mit einem Toxikologen besprechen. Einnahme >0.3 mL/kg KG reines EG oder EG- Blutspiegel >200 mg/l oder >3.2 mmol/l oder Verdacht auf EG-Intoxikation (anamnestisch, erhöhte osmotische Lücke, metabolische Azidose mit erhöhter Anionenlücke, pH <7.3, HCO3 <20 mEq/l, Oxalatkristalle im Urin)",
+    "source_kind": "poison centre"
+   },
+   {
+    "substance": "ethylene glycol",
+    "quantity": "haemodialysis indication; antidote end point; ethanol target",
+    "value_as_published": "haemodialysis: level > 500 mg/l, or refractory metabolic acidosis pH < 7.25 or electrolyte derangement, or renal insufficiency; fomepizole until level < 200 mg/l; ethanol target blood level 100-150 mg/dl (1.0-1.5 ‰)",
+    "applies_to": "all ages",
+    "country": "CH",
+    "citation": "Tox Info Suisse, Merkblatt 'Vergiftungen mit Ethylenglykol (Frostschutzmittel)', Stand März 2019, sections 2.2.1, 2.2.2, 2.3",
+    "url": "https://www.toxinfo.ch/customer/files/930/Merkblatt-Ethylenglykol-2024_d.pdf",
+    "quote": "Indikation zur Hämodialyse: EG-Blutspiegel >500 mg/l; therapierefraktäre metabolische Azidose mit pH <7.25, oder Elektrolytentgleisung; Niereninsuffizienz",
+    "source_kind": "poison centre"
+   },
+   {
+    "substance": "ethylene glycol and methanol",
+    "quantity": "start criterion for fomepizole (product label)",
+    "value_as_published": "start as soon as possible on any suspicion, even without symptoms and without waiting for a plasma level (no concentration threshold for starting); severe cases: anion gap > 16 mmol/l",
+    "applies_to": "patients treated with fomepizole",
+    "country": "DE",
+    "citation": "Fachinformation FOMEPIZOLE SERB 5 mg/ml, Konzentrat zur Herstellung einer Infusionslösung; Stand der Information 06.2026; section 4.2",
+    "url": "https://www.fachinfo.de/fi/pdf/025797/fomepizole-serb-5-mg-ml-konzentrat-zur-herstellung-einer-infusionsloesung",
+    "quote": "Bei jedem Verdacht auf das Vorliegen einer Intoxikation durch Ethylenglykol oder Methanol ist nach der Einnahme des Giftstoffs und selbst in Abwesenheit von Vergiftungssymptomen so schnell wie möglich mit der Behandlung zu beginnen.",
+    "source_kind": "product information"
+   },
+   {
+    "substance": "ethylene glycol",
+    "quantity": "end point of fomepizole treatment (product label)",
+    "value_as_published": "continue until plasma ethylene glycol < 0.2 g/l (3.2 mmol/l)",
+    "applies_to": "normal or mildly to moderately impaired renal function, no haemodialysis",
+    "country": "DE",
+    "citation": "Fachinformation FOMEPIZOLE SERB 5 mg/ml, Konzentrat zur Herstellung einer Infusionslösung; Stand der Information 06.2026; section 4.2",
+    "url": "https://www.fachinfo.de/fi/pdf/025797/fomepizole-serb-5-mg-ml-konzentrat-zur-herstellung-einer-infusionsloesung",
+    "quote": "Die Infusion sollte mit einer Initialdosis von 15 mg/kg begonnen und anschließend alle 12 Stunden mit Erhaltungsdosen wiederholt werden bis die Plasmakonzentration von Ethylenglykol auf einen Wert von unter 0,2 g/l (3,2 mmol/l) abgesunken ist.",
+    "source_kind": "product information"
+   },
+   {
+    "substance": "methanol",
+    "quantity": "end point of fomepizole treatment; haemodialysis criterion (product label)",
+    "value_as_published": "continue until plasma methanol < 0.20 g/l (6.2 mmol/l), acidosis corrected and clinical improvement; haemodialysis criteria include serum methanol > 0.5 g/l",
+    "applies_to": "patients treated with fomepizole",
+    "country": "DE",
+    "citation": "Fachinformation FOMEPIZOLE SERB 5 mg/ml, Konzentrat zur Herstellung einer Infusionslösung; Stand der Information 06.2026; section 4.2",
+    "url": "https://www.fachinfo.de/fi/pdf/025797/fomepizole-serb-5-mg-ml-konzentrat-zur-herstellung-einer-infusionsloesung",
+    "quote": "Die Behandlung (Verabreichung von Fomepizolsulfat, gegebenenfalls in Kombination mit Hämodialyse) wird beendet, wenn die Methanolkonzentration unter 0,20 g/l (6,2 mmol/l) gesunken ist, die metabolische Azidose korrigiert wurde und sich die klinischen Symptome verbessert haben (keine neurologische Verschlechterung und keine Sehstörungen).",
+    "source_kind": "product information",
+    "note": "The haemodialysis list line reads 'Serum-Methanol größer 0,5 g/l'."
+   },
+   {
+    "substance": "ethylene glycol and methanol",
+    "quantity": "dose regarded as dangerous in a small child; first aid",
+    "value_as_published": "one swallow can cause severe poisoning (the article reckons one swallow of a small child at about 0.5 ml/kg, with wide scatter); primary care: ethanol, e.g. 20 ml of 40 % spirit for a 10 kg child, then hospital",
+    "applies_to": "small children",
+    "country": "CH",
+    "citation": "Rauber-Lüthy C, Kupferschmidt H (Schweizerisches Toxikologisches Informationszentrum). Vergiftungsnotfall beim Kleinkind. Pädiatrie 03/2012 (Rosenfluh), 9 July 2012; HTML transcript of the article",
+    "url": "https://www.rosenfluh.ch/paediatrie-2012-03/vergiftungsnotfall-beim-kleinkind",
+    "quote": "Ethylenglykol (als Frostschutzmittel) und Methanol (zum Beispiel im Treibstoff von Modellflugzeugen) können schon bei Ingestion eines Schluckes zu schweren Vergiftungen führen. [...] Hier besteht die Primärversorgung in der Verabreichung von Ethanol (bei einem 10 kg schweren Kleinkind zum Beispiel 20 ml 40%-igem Schnaps).",
+    "source_kind": "review article",
+    "note": "Swallow volume quote from the same article: 'Man muss in solchen Fällen mit zirka 0,5 ml/kg Körpergewicht rechnen, aber die Streubreite ist gross (2).'"
+   },
+   {
+    "substance": "ethanol (also isopropanol, propanol)",
+    "quantity": "referral threshold in small children",
+    "value_as_published": "1-2 swallows: no problem, 2 h observation by carers plus sugared drinks (hypoglycaemia risk); larger amounts: hospitalisation. No mg/kg, g/kg or blood-alcohol threshold is given.",
+    "applies_to": "small children; household ethanol (e.g. methylated spirit) and disinfectant alcohols",
+    "country": "CH",
+    "citation": "Rauber-Lüthy C, Kupferschmidt H (Schweizerisches Toxikologisches Informationszentrum). Vergiftungsnotfall beim Kleinkind. Pädiatrie 03/2012 (Rosenfluh), 9 July 2012; HTML transcript of the article",
+    "url": "https://www.rosenfluh.ch/paediatrie-2012-03/vergiftungsnotfall-beim-kleinkind",
+    "quote": "All diese Alkohole stellen beim Kleinkind, wenn in kleiner Menge eingenommen (1–2 Schlucke), kein Problem dar. Es genügt, das Kind durch die Betreuer 2 Stunden überwachen zu lassen und wegen der Gefahr der Hypoglykämie gezuckerte Getränke zu verabreichen. Bei grösseren eingenommenen Mengen ist eine Hospitalisation nötig.",
+    "source_kind": "review article"
+   }
+  ],
+  "not_found": [
+   "Paracetamol, CH: the current Tox Info Suisse leaflet states no mg/kg ingested-dose threshold for hospital assessment; the only Swiss per-kg figure found is 200 mg/kg for children (2008 and 2012 articles) and 7.5 g absolute for adults (2008).",
+   "Paracetamol, DE: no threshold document published by a German poison centre website (GIZ-Nord, Giftnotruf München/Berlin/Erfurt/Mainz/Bonn/Freiburg) was found; no AWMF guideline on paracetamol poisoning was found. German values come from one poison-centre-authored journal article (2018) and from product labels, which disagree on the line (150 mg/l vs 200 µg/ml at 4 h).",
+   "Paracetamol, AT: no Austrian statement of the nomogram treatment line or of a mg/kg referral threshold was found; the VIZ public page gives no numbers and the Austrian label defers to 'nationale Therapieleitlinien'.",
+   "Paracetamol: no DACH source using the 100 mg/L-at-4-h line for all patients was found (100 mg/l appears only for risk patients in the Munich article).",
+   "Paracetamol: Swiss Fachinformation Fluimucil 20% (compendium.ch) was read only through the fetch summariser and showed dosing but no start threshold; full Swiss label text (swissmedicinfo) not read. ch.oddb.org blocked automated access.",
+   "Iron: no DACH source giving an explicit mg/kg elemental-iron cut-off for home observation versus hospital was found; only the Swiss symptom thresholds (20 and 60 mg/kg Fe++). No German or Austrian clinical source for iron was read (Fachinformation of an oral iron product, fachinfo.de/pdf/012782, could not be downloaded; the PDF fetched under 010495 was Ferinject, an intravenous product with no ingestion thresholds).",
+   "Acetylsalicylic acid: no DACH poison-centre mg/kg tiers (mild/moderate/severe, home versus hospital) found; the Tox Info Suisse salicylate leaflet contains none. Only the German Aspirin label figure (100 mg/kg potentially fatal in children). No Austrian source.",
+   "Methanol: no Tox Info Suisse methanol leaflet exists on the treatment-scheme page; no German or Austrian poison-centre document with a methanol concentration threshold for starting an antidote was found (the German fomepizole label says start on suspicion and gives 0.20 g/l only as the stop criterion).",
+   "Ethylene glycol, DE/AT: no poison-centre start threshold found other than the fomepizole label; no Austrian source.",
+   "Ethanol in children: no mg/kg, g/kg, ml/kg-of-beverage or blood-alcohol threshold for hospital referral found in any DACH source; only the Swiss '1-2 swallows' rule. German (gesund.bund.de, GIZ Bonn parents' guide) pages seen in search results or read gave no numbers.",
+   "Sources that could not be read: Deutsches Ärzteblatt Müller & Desel 2013 (German original not located; the English PMC version, read via the fetch summariser, contained no numeric thresholds for these substances); Klinische Pädiatrie 2018 review (Thieme, access blocked); PDF of the Pädiatrie 3/2012 article (404; the HTML transcript on the article page was read instead); GIZ-Nord / DSH brochure (not downloadable)."
+  ]
  }
 }

@@ -48,30 +48,27 @@ export function bandOfDose(bands, dosePerBodyMass) {
 // amount, bodyMass: intervals in kg. activeFraction: interval or number, the
 // mass fraction of the assessed moiety in the amount (elemental iron in a salt).
 // age (s, optional): an absolute referral mass that carries applies_from_age
-// is not evaluated for a person known to be younger (the field is then null).
-// With an unknown age it is evaluated: that is the worst case, since the rule
-// can only add a referral.
+// is not evaluated for a person known to be younger. With an unknown age every
+// rule is evaluated: that is the worst case, since a rule can only add a
+// referral. absoluteReferralMass is the smallest mass among the rules that
+// apply (null when none does), and reachesAbsoluteReferralMass compares the
+// largest possible amount with it.
 export function assessIngestion({ substance, amount, bodyMass, activeFraction = 1, age = null }) {
   if (!substance?.dose_bands) throw new Error("substance has no dose bands");
   const fraction = typeof activeFraction === "number" ? interval(activeFraction) : activeFraction;
   const activeAmount = scaleInterval(amount, fraction);
   const dosePerBodyMass = divideIntervals(activeAmount, bodyMass);
-  const { bands, absolute_referral_mass: absoluteReferralMass } = substance.dose_bands;
+  const { bands, absolute_referral_masses: rules = [] } = substance.dose_bands;
+  const applicable = rules.filter((rule) => rule.applies_from_age === undefined || age === null || age >= rule.applies_from_age);
+  const absoluteReferralMass = applicable.length > 0 ? Math.min(...applicable.map((rule) => rule.value)) : null;
   return {
     activeAmount,
     dosePerBodyMass,
     bestCaseBand: bandOfDose(bands, dosePerBodyMass.low),
     worstCaseBand: bandOfDose(bands, dosePerBodyMass.high),
-    reachesAbsoluteReferralMass: absoluteReferralMassApplies(absoluteReferralMass, age)
-      ? activeAmount.high >= absoluteReferralMass.value
-      : null,
+    absoluteReferralMass,
+    reachesAbsoluteReferralMass: absoluteReferralMass === null ? null : activeAmount.high >= absoluteReferralMass,
   };
-}
-
-function absoluteReferralMassApplies(absoluteReferralMass, age) {
-  if (!absoluteReferralMass) return false;
-  if (absoluteReferralMass.applies_from_age === undefined) return true;
-  return age === null || age >= absoluteReferralMass.applies_from_age;
 }
 
 // Rumack-Matthew nomogram. concentration in kg/m^3, timeSinceIngestion in s.
