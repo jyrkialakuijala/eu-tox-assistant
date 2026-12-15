@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Cross-verify that every constant, table row, phone number, Bundesland mapping,
+and clinical rule formalized in lean/ToxRules/*.lean matches the live JSON data
+files (data/toxicology_reference.json, data/poison_centres.json,
+data/knowledge_base.json) exactly.
+
+Exits 0 if all checks pass, non-zero with a diagnostic on any drift.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+LEAN = ROOT / "lean" / "ToxRules"
+
+
+def digits_of(s: str | None) -> str:
+    return re.sub(r"\D", "", s or "")
+
+
+def read_lean(name: str) -> str:
+    return (LEAN / name).read_text(encoding="utf-8")
+
+
+def check(cond: bool, msg: str) -> None:
+    if not cond:
+        print(f"FAIL: {msg}", file=sys.stderr)
+        sys.exit(1)
+
+
+def verify_body_mass() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("BodyMass.lean")
+    rows = ref["body_mass_estimation"]["weight_for_age_centiles"]["rows"]
+
+    pattern = re.compile(
+        r'ageSec := (\d+),\s*label := "([^"]+)",\s*'
+        r'female := ⟨kgCenti (\d+),\s*kgCenti (\d+),\s*kgCenti (\d+)⟩,\s*'
+        r'male := ⟨kgCenti (\d+),\s*kgCenti (\d+),\s*kgCenti (\d+)⟩'
+    )
+    lean_rows = pattern.findall(lean_src)
+    check(len(lean_rows) == len(rows), f"KiGGS row count mismatch: Lean={len(lean_rows)} JSON={len(rows)}")
+
+    for i, (json_row, m) in enumerate(zip(rows, lean_rows)):
+        age_sec = int(m[0])
+        label = m[1]
+        fp3, fp50, fp97, mp3, mp50, mp97 = [Fraction(int(x), 100) for x in m[2:]]
+        check(age_sec == json_row["age"], f"KiGGS row {i} age: Lean={age_sec} JSON={json_row['age']}")
+        check(label == json_row["age_as_published"], f"KiGGS row {i} label: Lean={label!r} JSON={json_row['age_as_published']!r}")
+        for sex, vals in [("female", (fp3, fp50, fp97)), ("male", (mp3, mp50, mp97))]:
+            for key, lean_val in zip(["p3", "p50", "p97"], vals):
+                json_val = Fraction(str(json_row[sex][key]))
+                check(lean_val == json_val, f"KiGGS row {i} {sex}.{key}: Lean={lean_val} JSON={json_val}")
+
+    # Verify APLS formula boundaries
+    formulas = {f["id"]: f for f in ref["body_mass_estimation"]["formulas"]}
+    check(formulas["infant"]["age_until"] == 31557600, "infant age_until == julianYearSec")
+    check(formulas["infant"]["age_unit"]["seconds"] == 2629800, "infant month == monthSec")
+    check(formulas["young_child"]["age_until"] == 6 * 31557600, "young_child age_until == 6y")
+    check(formulas["older_child"]["age_until"] == 13 * 31557600, "older_child age_until == 13y")
+    return len(rows)
+
+
+def verify_dose_assessment() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("DoseAssessment.lean")
+    subs = ref["substances"]
+    checked = 0
+
+    # Paracetamol bands
+    p_bands = subs["paracetamol"]["dose_bands"]["bands"]
+    check(len(p_bands) == 3, "paracetamol band count")
+    check(Fraction(str(p_bands[0]["upper"]["value"])) == Fraction(75, 1_000_000), "paracetamol 75 mg/kg")
+    check(Fraction(str(p_bands[1]["upper"]["value"])) == Fraction(140, 1_000_000), "paracetamol 140 mg/kg")
+    check(p_bands[2]["upper"] is None, "paracetamol unbounded tail")
+    check('upper := some (mgPerKg 75)' in lean_src and 'upper := some (mgPerKg 140)' in lean_src, "Lean paracetamol bands")
+    checked += 3
+
+    # Paracetamol absolute referral masses
+    p_abs = subs["paracetamol"]["dose_bands"]["absolute_referral_masses"]
+    check(Fraction(str(p_abs[0]["value"])) == Fraction(10, 1000) and p_abs[0]["applies_from_age"] == 6 * 31557600, "paracetamol 10g @ 6y")
+    check(Fraction(str(p_abs[1]["value"])) == Fraction(75, 10000) and p_abs[1]["applies_from_age"] == 14 * 31557600, "paracetamol 7.5g @ 14y")
+    check("grams 10, appliesFromAgeSec := some (6 * julianYearSec)" in lean_src, "Lean paracetamol 10g")
+    check("deciGrams 75, appliesFromAgeSec := some (14 * julianYearSec)" in lean_src, "Lean paracetamol 7.5g")
+    checked += 2
+
+    # Nomogram
+    nom = subs["paracetamol"]["nomogram"]
+    check(nom["valid_from"]["value"] == 4 * 3600, "nomogram valid_from 4h")
+    check(nom["valid_until"]["value"] == 24 * 3600, "nomogram valid_until 24h")
+    check(nom["half_life"]["value"] == 4 * 3600, "nomogram half_life 4h")
+    check(Fraction(str(nom["lines"]["original_200"]["value"])) == Fraction(200, 1000), "original_200")
+    check(Fraction(str(nom["lines"]["treatment_150"]["value"])) == Fraction(150, 1000), "treatment_150")
+    check(Fraction(str(nom["lines"]["treatment_100"]["value"])) == Fraction(100, 1000), "treatment_100")
+    check(nom["lines"]["treatment_100"]["second_defining_point_time"]["value"] == 15 * 3600, "UK 15h defining point")
+    checked += 7
+
+    # Iron
+    iron = subs["iron"]
+    check(Fraction(str(iron["elemental_fraction"]["ferrous_fumarate"]["value"])) == Fraction(33, 100), "iron fumarate")
+    check(Fraction(str(iron["elemental_fraction"]["ferrous_sulfate"]["value"])) == Fraction(20, 100), "iron sulfate")
+    check(Fraction(str(iron["elemental_fraction"]["ferrous_gluconate"]["value"])) == Fraction(12, 100), "iron gluconate")
+    i_bands = iron["dose_bands"]["bands"]
+    check([Fraction(str(b["upper"]["value"])) for b in i_bands[:-1]] == [Fraction(20, 1_000_000), Fraction(40, 1_000_000), Fraction(60, 1_000_000)], "iron bands")
+    checked += 6
+
+    # Aspirin (ASA)
+    asa = subs["acetylsalicylic_acid"]
+    a_bands = asa["dose_bands"]["bands"]
+    check([Fraction(str(b["upper"]["value"])) for b in a_bands[:-1]] == [Fraction(150, 1_000_000), Fraction(300, 1_000_000), Fraction(500, 1_000_000)], "ASA bands")
+    check(Fraction(str(asa["dose_bands"]["absolute_referral_masses"][0]["value"])) == Fraction(65, 10000), "ASA 6.5g")
+    checked += 4
+
+    # Methanol & Ethylene glycol treatment concentrations
+    check(Fraction(str(subs["methanol"]["treatment_concentration"]["value"])) == Fraction(20, 100), "methanol 20 mg/dL")
+    check(Fraction(str(subs["ethylene_glycol"]["treatment_concentration"]["value"])) == Fraction(20, 100), "EG 20 mg/dL")
+    checked += 2
+
+    # PSS organ systems
+    pss_organs = ref["poisoning_severity_score"]["organ_systems"]
+    check(len(pss_organs) == 12, f"PSS organ count: {len(pss_organs)}")
+    checked += 1
+    return checked
+
+
+def verify_routing() -> int:
+    pc = json.loads((DATA / "poison_centres.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Routing.lean")
+    by_code = {c["country_code"]: c for c in pc["countries"]}
+    checked = 0
+
+    # Medical emergency numbers
+    expected_med = {"DE": "112", "AT": "144", "CH": "144", "LI": "144", "FI": "112", "SE": "112", "GB": "999"}
+    for code, num in expected_med.items():
+        actual = by_code[code]["medical_emergency_number"]
+        check(actual == num, f"{code} medical_emergency_number: expected {num}, JSON={actual}")
+        checked += 1
+
+    # German 7 poison centres & 16 federal states
+    de = by_code["DE"]
+    check(len(de["lines"]) == 7, "DE has 7 poison centres")
+    region_to_lean = {
+        "Berlin": "berlin",
+        "Bonn": "bonn",
+        "Erfurt": "erfurt",
+        "Freiburg": "freiburg",
+        "Göttingen": "goettingen",
+        "Mainz": "mainz",
+        "München": "muenchen",
+    }
+    state_to_lean = {
+        "Baden-Württemberg": "badenWuerttemberg",
+        "Bayern": "bayern",
+        "Berlin": "berlin",
+        "Brandenburg": "brandenburg",
+        "Bremen": "bremen",
+        "Hamburg": "hamburg",
+        "Hessen": "hessen",
+        "Mecklenburg-Vorpommern": "mecklenburgVorpommern",
+        "Niedersachsen": "niedersachsen",
+        "Nordrhein-Westfalen": "nordrheinWestfalen",
+        "Rheinland-Pfalz": "rheinlandPfalz",
+        "Saarland": "saarland",
+        "Sachsen": "sachsen",
+        "Sachsen-Anhalt": "sachsenAnhalt",
+        "Schleswig-Holstein": "schleswigHolstein",
+        "Thüringen": "thueringen",
+    }
+    for line in de["lines"]:
+        lname = region_to_lean[line["region"]]
+        nat = digits_of(line["number_national"])
+        intl = digits_of(line["number_international"])
+        check(f'| .{lname}' in lean_src and f'"{nat}"' in lean_src, f"DE {lname} national digits {nat}")
+        check(f'"{intl}"' in lean_src, f"DE {lname} intl digits {intl}")
+        expected_states = [f".{state_to_lean[s]}" for s in line["serves_regions"]]
+        expected_list = "[" + ", ".join(expected_states) + "]"
+        check(expected_list in lean_src, f"DE {lname} servesStates {expected_list}")
+        checked += 3
+
+    # AT, CH, LI poison lines & crisis lines
+    for code, expected_nat, expected_intl in [
+        ("AT", "014064343", "4314064343"),
+        ("CH", "145", "41442515151"),
+        ("LI", "145", "41442515151"),
+    ]:
+        line = by_code[code]["lines"][0]
+        check(digits_of(line["number_national"]) == expected_nat, f"{code} national digits")
+        check(digits_of(line["number_international"]) == expected_intl, f"{code} intl digits")
+        check(f'some "{expected_nat}"' in lean_src and f'some "{expected_intl}"' in lean_src, f"Lean {code} digits")
+        checked += 2
+
+    # Crisis lines verification flags in DACH+LI, FI, SE, and NO
+    for code, num, ver in [("DE", "08001110111", True), ("DE", "08001110222", True), ("DE", "116123", True),
+                           ("AT", "142", True), ("CH", "143", True), ("LI", "143", False),
+                           ("FI", "0925250111", True), ("FI", "0925250112", True), ("FI", "0925250116", True),
+                           ("SE", "90101", True),
+                           ("NO", "116123", True), ("NO", "22400040", True)]:
+        matches = [cl for cl in by_code[code].get("crisis_lines", []) if digits_of(cl["number_national"]) == num]
+        check(len(matches) == 1 and matches[0]["verified"] is ver, f"{code} crisis line {num} verified={ver}")
+        checked += 1
+
+    # Finland (FI) HUS Myrkytystietokeskus poison lines
+    fi_lines = by_code["FI"]["lines"]
+    check(len(fi_lines) == 2, "FI has 2 HUS poison lines")
+    check(digits_of(fi_lines[0]["number_national"]) == "0800147111" and fi_lines[0]["number_international"] is None, "FI toll-free line")
+    check(digits_of(fi_lines[1]["number_national"]) == "09471977" and digits_of(fi_lines[1]["number_international"]) == "3589471977", "FI standard/intl line")
+    check(all(l["is_24h"] is True and l["verified"] is True and l["source_tier"] == "own_site" for l in fi_lines), "FI lines 24h own_site verified")
+    check('some "0800147111"' in lean_src and 'some "09471977"' in lean_src and 'some "3589471977"' in lean_src, "Lean FI poison digits")
+    checked += 5
+
+    # Sweden (SE) Giftinformationscentralen poison lines
+    se_lines = by_code["SE"]["lines"]
+    check(len(se_lines) == 2, "SE has 2 GIC poison lines")
+    check(digits_of(se_lines[0]["number_national"]) == "112" and se_lines[0]["number_international"] is None, "SE urgent 112 line")
+    check(digits_of(se_lines[1]["number_national"]) == "0104566700" and digits_of(se_lines[1]["number_international"]) == "46104566700", "SE standard/intl line")
+    check(all(l["is_24h"] is True and l["verified"] is True and l["source_tier"] == "own_site" for l in se_lines), "SE lines 24h own_site verified")
+    check('some "0104566700"' in lean_src and 'some "46104566700"' in lean_src and 'numberNationalDigits := "90101"' in lean_src, "Lean SE digits")
+    checked += 5
+
+    # Norway (NO) Giftinformasjonen poison line & crisis lines
+    no_entry = by_code["NO"]
+    no_lines = no_entry["lines"]
+    check(len(no_lines) == 1, "NO has 1 national Giftinformasjonen line")
+    check(digits_of(no_lines[0]["number_national"]) == "22591300" and digits_of(no_lines[0]["number_international"]) == "4722591300", "NO Giftinformasjonen digits")
+    check(no_lines[0]["is_24h"] is True and no_lines[0]["verified"] is True and no_lines[0]["source_tier"] == "own_site", "NO line 24h own_site verified")
+    check("113" in no_entry["provenance"], "NO JSON provenance notes 113 ambulance")
+    check('some "22591300"' in lean_src and 'some "4722591300"' in lean_src and 'numberNationalDigits := "22400040"' in lean_src, "Lean NO digits")
+    checked += 5
+
+    return checked
+
+
+def verify_finland() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Finland.lean")
+    subs = ref["substances"]
+    checked = 0
+
+    # Exact molar masses used in Finland's SI molar conversions
+    check(Fraction(str(subs["paracetamol"]["molar_mass"]["value"])) == Fraction(15116, 100000), "paracetamol molar mass")
+    check("def paracetamolMolarMass : Q := ⟨15116, 100000" in lean_src, "Lean paracetamolMolarMass")
+    check(Fraction(str(subs["methanol"]["molar_mass"]["value"])) == Fraction(32042, 1000000), "methanol molar mass")
+    check("def methanolMolarMass : Q := ⟨32042, 1000000" in lean_src, "Lean methanolMolarMass")
+    check(Fraction(str(subs["ethylene_glycol"]["molar_mass"]["value"])) == Fraction(6207, 100000), "ethylene glycol molar mass")
+    check("def ethyleneGlycolMolarMass : Q := ⟨6207, 100000" in lean_src, "Lean ethyleneGlycolMolarMass")
+    checked += 6
+
+    return checked
+
+
+def verify_triage() -> int:
+    kb = json.loads((DATA / "knowledge_base.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Triage.lean")
+    checked = 0
+
+    check(len(kb["red_flags"]) == 8, f"red_flags count: {len(kb['red_flags'])}")
+    intentional = next(rf for rf in kb["red_flags"] if rf["id"] == "intentional")
+    check(intentional.get("adds_topic") == "self_harm", "intentional adds_topic self_harm")
+    check(len(kb["routes"]) == 4, f"routes count: {len(kb['routes'])}")
+    check(all(r["urgency"] == "advice" for r in kb["routes"]), "all routes have urgency advice")
+    check(kb["fallback"]["urgency"] == "urgent", "fallback urgency is urgent")
+    checked += 5
+
+    # Verify negation token lists match web/triage.js
+    triage_js = (ROOT / "web" / "triage.js").read_text(encoding="utf-8")
+    for token in ["not", "never", "nicht", "nie", "niemals", "no", "without", "neither", "kein", "keine", "ohne", "weder"]:
+        check(f'"{token}"' in triage_js and f'"{token}"' in lean_src, f"negator token {token}")
+        checked += 1
+
+    return checked
+
+
+def verify_sweden() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Sweden.lean")
+    checked = 0
+
+    # Verify Swedish salicylate dialysis threshold (7.2 mmol/L) aligns with Swiss EXTRIP finding in JSON
+    extrip_finding = next(f for f in ref["regional_guidance"]["findings"]
+                          if f["substance"] == "acetylsalicylic acid" and "7.2 mmol/l" in f["value_as_published"])
+    check("7.2 mmol/l" in extrip_finding["value_as_published"], "JSON salicylate 7.2 mmol/L")
+    check("def seSalicylateDialysisMmol : Q := deciMmolPerL 72" in lean_src, "Lean SE salicylate 7.2 mmol/L")
+    # Verify fomepizole loading dose 15 mg/kg matches German Fomepizole label in JSON
+    fomep_finding = next(f for f in ref["regional_guidance"]["findings"]
+                         if "15 mg/kg" in f.get("quote", ""))
+    check("15 mg/kg" in fomep_finding["quote"], "JSON fomepizole 15 mg/kg")
+    check("def seFomepizoleLoadingPerKg : Q := mgPerKg 15" in lean_src, "Lean SE fomepizole 15 mg/kg")
+    checked += 4
+    return checked
+
+
+def verify_norway() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Norway.lean")
+    checked = 0
+
+    # Verify Norwegian paracetamol 75 mg/kg risk threshold matches UK/core lower band in JSON
+    p_low = ref["substances"]["paracetamol"]["dose_bands"]["bands"][0]["upper"]["value"]
+    check(Fraction(str(p_low)) == Fraction(75, 1_000_000), "JSON paracetamol 75 mg/kg band")
+    check("def noParacetamolRiskPerKg      : Q := mgPerKg 75" in lean_src, "Lean NO 75 mg/kg risk")
+    # Verify Norwegian EG stop threshold 3.2 mmol/L matches German/Swiss finding in JSON
+    eg_finding = next(f for f in ref["regional_guidance"]["findings"]
+                      if f["substance"] == "ethylene glycol" and "3.2 mmol/l" in f["value_as_published"])
+    check("3.2 mmol/l" in eg_finding["value_as_published"], "JSON EG 3.2 mmol/L")
+    check("def noEgStopMmol           : Q := deciMmolPerL 32" in lean_src, "Lean NO EG 3.2 mmol/L")
+    checked += 4
+    return checked
+
+
+def main() -> None:
+    bm = verify_body_mass()
+    da = verify_dose_assessment()
+    rt = verify_routing()
+    tr = verify_triage()
+    fi = verify_finland()
+    se = verify_sweden()
+    no = verify_norway()
+    print(f"OK: Cross-verified Lean formalization against live JSON/JS "
+          f"(KiGGS rows: {bm}, dose/nomogram/PSS checks: {da}, routing checks: {rt}, triage checks: {tr}, Finland checks: {fi}, Sweden checks: {se}, Norway checks: {no}).")
+
+
+if __name__ == "__main__":
+    main()

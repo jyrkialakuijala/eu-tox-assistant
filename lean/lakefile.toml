@@ -1,0 +1,6 @@
+name = "toxrules"
+version = "0.1.0"
+defaultTargets = ["ToxRules"]
+
+[[lean_lib]]
+name = "ToxRules"

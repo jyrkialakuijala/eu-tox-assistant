@@ -1,0 +1,445 @@
+/-!
+# Core Types, Exact Rational Arithmetic, Intervals, and Jurisdiction Hierarchy
+
+Foundation for formalizing European clinical emergency toxicology rules, starting from
+the German-speaking world (DACH + Liechtenstein: Germany, Austria, Switzerland,
+Liechtenstein) and extensible to the rest of Europe.
+
+All quantitative calculations use exact rational numbers `Q` (represented transparently
+as numerator/positive-denominator pairs) rather than IEEE 754 floats, eliminating
+floating-point rounding drift at clinical decision boundaries.
+-/
+
+namespace ToxRules
+
+/-! ## Exact rational numbers -/
+
+/-- Exact rational number `num / den` with `den > 0`.
+    Using an unreduced transparent representation keeps order and arithmetic
+    comparisons directly decidable and amenable to `omega` / `grind`. -/
+structure Q where
+  num : Int
+  den : Nat
+  den_pos : 0 < den := by omega
+  deriving Repr
+
+namespace Q
+
+def ofInt (n : Int) : Q := ⟨n, 1, by omega⟩
+def ofNat (n : Nat) : Q := ⟨n, 1, by omega⟩
+
+instance : OfNat Q n where ofNat := Q.ofNat n
+
+/-- Rational order by cross-multiplication (`num₁ · den₂ ≤ num₂ · den₁`). -/
+instance : LE Q where
+  le a b := a.num * (b.den : Int) ≤ b.num * (a.den : Int)
+
+/-- Strict rational order by cross-multiplication. -/
+instance : LT Q where
+  lt a b := a.num * (b.den : Int) < b.num * (a.den : Int)
+
+instance (a b : Q) : Decidable (a ≤ b) :=
+  inferInstanceAs (Decidable (a.num * (b.den : Int) ≤ b.num * (a.den : Int)))
+
+instance (a b : Q) : Decidable (a < b) :=
+  inferInstanceAs (Decidable (a.num * (b.den : Int) < b.num * (a.den : Int)))
+
+/-- Semantic rational equality (`a.num * b.den = b.num * a.den`). -/
+def equiv (a b : Q) : Prop := a.num * (b.den : Int) = b.num * (a.den : Int)
+
+instance (a b : Q) : Decidable (equiv a b) :=
+  inferInstanceAs (Decidable (a.num * (b.den : Int) = b.num * (a.den : Int)))
+
+def add (a b : Q) : Q :=
+  ⟨a.num * b.den + b.num * a.den, a.den * b.den, Nat.mul_pos a.den_pos b.den_pos⟩
+
+def sub (a b : Q) : Q :=
+  ⟨a.num * b.den - b.num * a.den, a.den * b.den, Nat.mul_pos a.den_pos b.den_pos⟩
+
+def mul (a b : Q) : Q :=
+  ⟨a.num * b.num, a.den * b.den, Nat.mul_pos a.den_pos b.den_pos⟩
+
+/-- Exact division by a strictly positive rational (`0 < b`). -/
+def divPos (a b : Q) (hb : (0 : Q) < b) : Q :=
+  ⟨a.num * b.den, a.den * b.num.toNat, by
+    have hb_num : 0 < b.num := by
+      have : (0 : Int) * b.den < b.num * 1 := hb
+      omega
+    exact Nat.mul_pos a.den_pos (by omega)⟩
+
+def minQ (a b : Q) : Q := if a ≤ b then a else b
+def maxQ (a b : Q) : Q := if a ≤ b then b else a
+
+instance : Add Q where add := Q.add
+instance : Sub Q where sub := Q.sub
+instance : Mul Q where mul := Q.mul
+
+/-- Exact integer power `a ^ n`. -/
+def pow (a : Q) : Nat → Q
+  | 0 => 1
+  | n + 1 => a * a.pow n
+
+theorem den_int_pos (a : Q) : (0 : Int) < (a.den : Int) := by
+  have := a.den_pos; omega
+
+theorem nonneg_iff (a : Q) : (0 : Q) ≤ a ↔ 0 ≤ a.num := by
+  change (0 : Int) * a.den ≤ a.num * 1 ↔ 0 ≤ a.num
+  omega
+
+theorem pos_iff (a : Q) : (0 : Q) < a ↔ 0 < a.num := by
+  change (0 : Int) * a.den < a.num * 1 ↔ 0 < a.num
+  omega
+
+theorem le_refl (a : Q) : a ≤ a := by
+  change a.num * a.den ≤ a.num * a.den
+  omega
+
+theorem le_trans {a b c : Q} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c := by
+  have h1' : a.num * b.den ≤ b.num * a.den := h1
+  have h2' : b.num * c.den ≤ c.num * b.den := h2
+  have ha : (0 : Int) < a.den := den_int_pos a
+  have hb : (0 : Int) < b.den := den_int_pos b
+  have hc : (0 : Int) < c.den := den_int_pos c
+  have m1 : a.num * b.den * c.den ≤ b.num * a.den * c.den :=
+    Int.mul_le_mul_of_nonneg_right h1' (by omega)
+  have m2 : b.num * c.den * a.den ≤ c.num * b.den * a.den :=
+    Int.mul_le_mul_of_nonneg_right h2' (by omega)
+  have h3 : a.num * c.den * b.den ≤ c.num * a.den * b.den := by grind
+  exact Int.le_of_mul_le_mul_right h3 hb
+
+theorem lt_of_le_of_lt {a b c : Q} (h1 : a ≤ b) (h2 : b < c) : a < c := by
+  have h1' : a.num * b.den ≤ b.num * a.den := h1
+  have h2' : b.num * c.den < c.num * b.den := h2
+  have ha : (0 : Int) < a.den := den_int_pos a
+  have hb : (0 : Int) < b.den := den_int_pos b
+  have hc : (0 : Int) < c.den := den_int_pos c
+  have m1 : a.num * b.den * c.den ≤ b.num * a.den * c.den :=
+    Int.mul_le_mul_of_nonneg_right h1' (by omega)
+  have m2 : b.num * c.den * a.den < c.num * b.den * a.den :=
+    Int.mul_lt_mul_of_pos_right h2' ha
+  have h3 : a.num * c.den * b.den < c.num * a.den * b.den := by grind
+  exact Int.lt_of_mul_lt_mul_right h3 (by omega)
+
+theorem lt_of_lt_of_le {a b c : Q} (h1 : a < b) (h2 : b ≤ c) : a < c := by
+  have h1' : a.num * b.den < b.num * a.den := h1
+  have h2' : b.num * c.den ≤ c.num * b.den := h2
+  have ha : (0 : Int) < a.den := den_int_pos a
+  have hb : (0 : Int) < b.den := den_int_pos b
+  have hc : (0 : Int) < c.den := den_int_pos c
+  have m1 : a.num * b.den * c.den < b.num * a.den * c.den :=
+    Int.mul_lt_mul_of_pos_right h1' hc
+  have m2 : b.num * c.den * a.den ≤ c.num * b.den * a.den :=
+    Int.mul_le_mul_of_nonneg_right h2' (by omega)
+  have h3 : a.num * c.den * b.den < c.num * a.den * b.den := by grind
+  exact Int.lt_of_mul_lt_mul_right h3 (by omega)
+
+theorem le_of_lt {a b : Q} (h : a < b) : a ≤ b := by
+  have : a.num * b.den < b.num * a.den := h
+  change a.num * b.den ≤ b.num * a.den
+  omega
+
+theorem not_le_of_lt {a b : Q} (h : a < b) : ¬ (b ≤ a) := by
+  intro hba
+  have : a.num * b.den < b.num * a.den := h
+  have : b.num * a.den ≤ a.num * b.den := hba
+  omega
+
+theorem le_total (a b : Q) : a ≤ b ∨ b ≤ a := by
+  change a.num * b.den ≤ b.num * a.den ∨ b.num * a.den ≤ a.num * b.den
+  omega
+
+theorem minQ_le_left (a b : Q) : minQ a b ≤ a := by
+  unfold minQ; split
+  · exact le_refl a
+  · next h =>
+    rcases le_total a b with hab | hba
+    · exact False.elim (h hab)
+    · exact hba
+
+theorem minQ_le_right (a b : Q) : minQ a b ≤ b := by
+  unfold minQ; split
+  · assumption
+  · exact le_refl b
+
+theorem left_le_maxQ (a b : Q) : a ≤ maxQ a b := by
+  unfold maxQ; split
+  · assumption
+  · exact le_refl a
+
+theorem right_le_maxQ (a b : Q) : b ≤ maxQ a b := by
+  unfold maxQ; split
+  · exact le_refl b
+  · next h =>
+    rcases le_total a b with hab | hba
+    · exact False.elim (h hab)
+    · exact hba
+
+theorem mul_le_mul_nonneg {a₁ a₂ b₁ b₂ : Q}
+    (ha₁ : (0 : Q) ≤ a₁) (hb₁ : (0 : Q) ≤ b₁) (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) :
+    a₁ * b₁ ≤ a₂ * b₂ := by
+  have ha₁' : 0 ≤ a₁.num := (nonneg_iff a₁).mp ha₁
+  have hb₁' : 0 ≤ b₁.num := (nonneg_iff b₁).mp hb₁
+  have ha' : a₁.num * a₂.den ≤ a₂.num * a₁.den := ha
+  have hb' : b₁.num * b₂.den ≤ b₂.num * b₁.den := hb
+  have ha₂' : 0 ≤ a₂.num := by
+    have hd1 : (0 : Int) < a₁.den := den_int_pos a₁
+    have hd2 : (0 : Int) < a₂.den := den_int_pos a₂
+    have h0 : 0 ≤ a₁.num * a₂.den := Int.mul_nonneg ha₁' (by omega)
+    have h1 : 0 ≤ a₂.num * a₁.den := by omega
+    by_cases hle : 0 ≤ a₂.num
+    · exact hle
+    · have hlt : a₂.num < 0 := by omega
+      have : a₂.num * a₁.den < 0 := Int.mul_neg_of_neg_of_pos hlt hd1
+      omega
+  have hb₂' : 0 ≤ b₂.num := by
+    have hd1 : (0 : Int) < b₁.den := den_int_pos b₁
+    have hd2 : (0 : Int) < b₂.den := den_int_pos b₂
+    have h0 : 0 ≤ b₁.num * b₂.den := Int.mul_nonneg hb₁' (by omega)
+    have h1 : 0 ≤ b₂.num * b₁.den := by omega
+    by_cases hle : 0 ≤ b₂.num
+    · exact hle
+    · have hlt : b₂.num < 0 := by omega
+      have : b₂.num * b₁.den < 0 := Int.mul_neg_of_neg_of_pos hlt hd1
+      omega
+  change (a₁.num * b₁.num) * ((a₂.den * b₂.den : Nat) : Int) ≤
+         (a₂.num * b₂.num) * ((a₁.den * b₁.den : Nat) : Int)
+  have hstep1 : (a₁.num * a₂.den) * (b₁.num * b₂.den) ≤ (a₂.num * a₁.den) * (b₁.num * b₂.den) :=
+    Int.mul_le_mul_of_nonneg_right ha' (Int.mul_nonneg hb₁' (by have := den_int_pos b₂; omega))
+  have hstep2 : (a₂.num * a₁.den) * (b₁.num * b₂.den) ≤ (a₂.num * a₁.den) * (b₂.num * b₁.den) :=
+    Int.mul_le_mul_of_nonneg_left hb' (Int.mul_nonneg ha₂' (by have := den_int_pos a₁; omega))
+  have hcomb : (a₁.num * a₂.den) * (b₁.num * b₂.den) ≤ (a₂.num * a₁.den) * (b₂.num * b₁.den) :=
+    Int.le_trans hstep1 hstep2
+  grind
+
+theorem divPos_le_divPos {a₁ a₂ b₁ b₂ : Q}
+    (ha₁ : (0 : Q) ≤ a₁) (hb₁ : (0 : Q) < b₁) (hb₂ : (0 : Q) < b₂)
+    (ha : a₁ ≤ a₂) (hb : b₂ ≤ b₁) :
+    divPos a₁ b₁ hb₁ ≤ divPos a₂ b₂ hb₂ := by
+  have ha₁' : 0 ≤ a₁.num := (nonneg_iff a₁).mp ha₁
+  have hb₁' : 0 < b₁.num := (pos_iff b₁).mp hb₁
+  have hb₂' : 0 < b₂.num := (pos_iff b₂).mp hb₂
+  have ha' : a₁.num * a₂.den ≤ a₂.num * a₁.den := ha
+  have hb' : b₂.num * b₁.den ≤ b₁.num * b₂.den := hb
+  have ha₂' : 0 ≤ a₂.num := by
+    have hd1 : (0 : Int) < a₁.den := den_int_pos a₁
+    have hd2 : (0 : Int) < a₂.den := den_int_pos a₂
+    have h0 : 0 ≤ a₁.num * a₂.den := Int.mul_nonneg ha₁' (by omega)
+    have h1 : 0 ≤ a₂.num * a₁.den := by omega
+    by_cases hle : 0 ≤ a₂.num
+    · exact hle
+    · have hlt : a₂.num < 0 := by omega
+      have : a₂.num * a₁.den < 0 := Int.mul_neg_of_neg_of_pos hlt hd1
+      omega
+  change (a₁.num * b₁.den) * ((a₂.den * b₂.num.toNat : Nat) : Int) ≤
+         (a₂.num * b₂.den) * ((a₁.den * b₁.num.toNat : Nat) : Int)
+  have htn1 : (b₁.num.toNat : Int) = b₁.num := by omega
+  have htn2 : (b₂.num.toNat : Int) = b₂.num := by omega
+  have hstep1 : (a₁.num * a₂.den) * (b₂.num * b₁.den) ≤ (a₂.num * a₁.den) * (b₂.num * b₁.den) :=
+    Int.mul_le_mul_of_nonneg_right ha' (Int.mul_nonneg (by omega) (by have := den_int_pos b₁; omega))
+  have hstep2 : (a₂.num * a₁.den) * (b₂.num * b₁.den) ≤ (a₂.num * a₁.den) * (b₁.num * b₂.den) :=
+    Int.mul_le_mul_of_nonneg_left hb' (Int.mul_nonneg ha₂' (by have := den_int_pos a₁; omega))
+  have hcomb : (a₁.num * a₂.den) * (b₂.num * b₁.den) ≤ (a₂.num * a₁.den) * (b₁.num * b₂.den) :=
+    Int.le_trans hstep1 hstep2
+  rw [Int.natCast_mul, Int.natCast_mul, htn1, htn2]
+  grind
+
+theorem pow_nonneg {a : Q} (ha : (0 : Q) ≤ a) : ∀ n : Nat, (0 : Q) ≤ a.pow n
+  | 0 => by change (0 : Q) ≤ 1; decide
+  | n + 1 =>
+    le_trans (by decide : (0 : Q) ≤ (0 : Q) * (0 : Q))
+      (mul_le_mul_nonneg (le_refl 0) (le_refl 0) ha (pow_nonneg ha n))
+
+theorem pow_pos {a : Q} (ha : (0 : Q) < a) : ∀ n : Nat, (0 : Q) < a.pow n
+  | 0 => by change (0 : Q) < 1; decide
+  | n + 1 => by
+    have ih := pow_pos ha n
+    have ha' : 0 < a.num := (pos_iff a).mp ha
+    have ih' : 0 < (a.pow n).num := (pos_iff (a.pow n)).mp ih
+    exact (pos_iff (a * a.pow n)).mpr (Int.mul_pos ha' ih')
+
+theorem pow_le_pow_nonneg {a b : Q} (ha : (0 : Q) ≤ a) (hab : a ≤ b) :
+    ∀ n : Nat, a.pow n ≤ b.pow n
+  | 0 => le_refl 1
+  | n + 1 =>
+    mul_le_mul_nonneg ha (pow_nonneg ha n) hab (pow_le_pow_nonneg ha hab n)
+
+theorem le_minQ {x a b : Q} (ha : x ≤ a) (hb : x ≤ b) : x ≤ minQ a b := by
+  unfold minQ; split <;> assumption
+
+theorem maxQ_le {x a b : Q} (ha : a ≤ x) (hb : b ≤ x) : maxQ a b ≤ x := by
+  unfold maxQ; split <;> assumption
+
+theorem lt_minQ {x a b : Q} (ha : x < a) (hb : x < b) : x < minQ a b := by
+  unfold minQ; split <;> assumption
+
+theorem minQ_le_maxQ (a b : Q) : minQ a b ≤ maxQ a b :=
+  le_trans (minQ_le_left a b) (left_le_maxQ a b)
+
+end Q
+
+/-! ## Closed Intervals for Worst-Case Dose Propagation -/
+
+/-- Closed rational interval `[low, high]` with proof `low ≤ high`.
+    Used to propagate uncertain ingested amounts and body masses to the worst case,
+    matching `science/units.js` (`interval`, `scaleInterval`, `divideIntervals`). -/
+structure ClosedInterval where
+  low : Q
+  high : Q
+  valid : low ≤ high
+  deriving Repr
+
+namespace ClosedInterval
+
+def point (x : Q) : ClosedInterval := ⟨x, x, Q.le_refl x⟩
+
+def mem (x : Q) (I : ClosedInterval) : Prop := I.low ≤ x ∧ x ≤ I.high
+
+def nonneg (I : ClosedInterval) : Prop := (0 : Q) ≤ I.low
+
+def pos (I : ClosedInterval) : Prop := (0 : Q) < I.low
+
+instance (I : ClosedInterval) : Decidable I.nonneg :=
+  inferInstanceAs (Decidable ((0 : Q) ≤ I.low))
+
+instance (I : ClosedInterval) : Decidable I.pos :=
+  inferInstanceAs (Decidable ((0 : Q) < I.low))
+
+/-- Scaling two non-negative intervals (`activeAmount = amount * activeFraction`). -/
+def scale (A F : ClosedInterval) (hA : A.nonneg) (hF : F.nonneg) : ClosedInterval :=
+  ⟨A.low * F.low, A.high * F.high, Q.mul_le_mul_nonneg hA hF A.valid F.valid⟩
+
+/-- Dividing a non-negative numerator interval by a strictly positive denominator interval
+    (`dosePerBodyMass = activeAmount / bodyMass`). -/
+def divPos (N D : ClosedInterval) (hN : N.nonneg) (hD : D.pos) : ClosedInterval :=
+  have hD_high : (0 : Q) < D.high := Q.lt_of_lt_of_le hD D.valid
+  ⟨Q.divPos N.low D.high hD_high, Q.divPos N.high D.low hD,
+    Q.divPos_le_divPos hN hD_high hD N.valid D.valid⟩
+
+/-- Soundness of interval scaling: every true product lies inside `scale A F`. -/
+theorem mem_scale {a f : Q} {A F : ClosedInterval}
+    (hA : A.nonneg) (hF : F.nonneg) (ha : A.mem a) (hf : F.mem f) :
+    (scale A F hA hF).mem (a * f) := by
+  refine ⟨?_, ?_⟩
+  · exact Q.mul_le_mul_nonneg hA hF ha.1 hf.1
+  · exact Q.mul_le_mul_nonneg (Q.le_trans hA ha.1) (Q.le_trans hF hf.1) ha.2 hf.2
+
+/-- Soundness of interval division: every true dose per body mass `a / m`
+    lies inside `divPos A M`, and in particular is bounded above by the worst-case bound. -/
+theorem mem_divPos {a m : Q} {A M : ClosedInterval}
+    (hA : A.nonneg) (hM : M.pos) (ha : A.mem a) (hm : M.mem m) :
+    (divPos A M hA hM).mem (Q.divPos a m (Q.lt_of_lt_of_le hM hm.1)) := by
+  have hm_pos : (0 : Q) < m := Q.lt_of_lt_of_le hM hm.1
+  have hM_high : (0 : Q) < M.high := Q.lt_of_lt_of_le hM M.valid
+  refine ⟨?_, ?_⟩
+  · exact Q.divPos_le_divPos hA hM_high hm_pos ha.1 hm.2
+  · exact Q.divPos_le_divPos (Q.le_trans hA ha.1) hm_pos hM ha.2 hm.1
+
+/-- Worst-case dominance: the true dose per body mass can never exceed `(divPos A M).high`. -/
+theorem divPos_worst_case_dominates {a m : Q} {A M : ClosedInterval}
+    (hA : A.nonneg) (hM : M.pos) (ha : A.mem a) (hm : M.mem m) :
+    Q.divPos a m (Q.lt_of_lt_of_le hM hm.1) ≤ (divPos A M hA hM).high :=
+  (mem_divPos hA hM ha hm).2
+
+end ClosedInterval
+
+/-! ## Clinical Urgency Lattice -/
+
+/-- The three clinical triage urgencies.
+    Design invariant: there is intentionally NO "no action needed" level below `advice`;
+    every lay poisoning inquiry ends with at least calling the poison centre. -/
+inductive Urgency where
+  | advice     -- First aid, then call the poison centre for advice
+  | urgent     -- Call the poison centre now, even without symptoms
+  | emergency  -- Call the medical emergency number (112 / 144) now
+  deriving DecidableEq, Repr, BEq
+
+namespace Urgency
+
+def rank : Urgency → Nat
+  | .advice => 0
+  | .urgent => 1
+  | .emergency => 2
+
+instance : LE Urgency where le a b := a.rank ≤ b.rank
+instance : LT Urgency where lt a b := a.rank < b.rank
+instance (a b : Urgency) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.rank ≤ b.rank))
+instance (a b : Urgency) : Decidable (a < b) := inferInstanceAs (Decidable (a.rank < b.rank))
+
+def max (a b : Urgency) : Urgency :=
+  if a.rank ≥ b.rank then a else b
+
+theorem le_refl (u : Urgency) : u ≤ u := Nat.le_refl _
+theorem le_trans {a b c : Urgency} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c := Nat.le_trans h1 h2
+theorem advice_le (u : Urgency) : Urgency.advice ≤ u := by cases u <;> decide
+theorem le_emergency (u : Urgency) : u ≤ Urgency.emergency := by cases u <;> decide
+
+theorem left_le_max (a b : Urgency) : a ≤ max a b := by cases a <;> cases b <;> decide
+theorem right_le_max (a b : Urgency) : b ≤ max a b := by cases a <;> cases b <;> decide
+theorem max_comm (a b : Urgency) : max a b = max b a := by cases a <;> cases b <;> decide
+theorem max_assoc (a b c : Urgency) : max (max a b) c = max a (max b c) := by
+  cases a <;> cases b <;> cases c <;> decide
+theorem max_emergency_right (u : Urgency) : max u .emergency = .emergency := by cases u <;> decide
+theorem max_emergency_left (u : Urgency) : max .emergency u = .emergency := by cases u <;> decide
+theorem max_idemp (u : Urgency) : max u u = u := by cases u <;> decide
+theorem max_mono {a₁ a₂ b₁ b₂ : Urgency} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) :
+    max a₁ b₁ ≤ max a₂ b₂ := by
+  cases a₁ <;> cases a₂ <;> cases b₁ <;> cases b₂ <;> first | decide | (exfalso; revert ha hb; decide)
+
+end Urgency
+
+/-! ## European Jurisdictions (Starting from the German-Speaking World: DACH + LI) -/
+
+/-- The 16 German federal states (Bundesländer), matching `GERMAN_FEDERAL_STATES`
+    in `web/poison_centres.js`. -/
+inductive GermanFederalState where
+  | badenWuerttemberg
+  | bayern
+  | berlin
+  | brandenburg
+  | bremen
+  | hamburg
+  | hessen
+  | mecklenburgVorpommern
+  | niedersachsen
+  | nordrheinWestfalen
+  | rheinlandPfalz
+  | saarland
+  | sachsen
+  | sachsenAnhalt
+  | schleswigHolstein
+  | thueringen
+  deriving DecidableEq, Repr, BEq
+
+def GermanFederalState.all : List GermanFederalState :=
+  [ .badenWuerttemberg, .bayern, .berlin, .brandenburg, .bremen, .hamburg,
+    .hessen, .mecklenburgVorpommern, .niedersachsen, .nordrheinWestfalen,
+    .rheinlandPfalz, .saarland, .sachsen, .sachsenAnhalt,
+    .schleswigHolstein, .thueringen ]
+
+theorem GermanFederalState.all_count : GermanFederalState.all.length = 16 := by decide
+
+theorem GermanFederalState.mem_all (s : GermanFederalState) : s ∈ GermanFederalState.all := by
+  cases s <;> simp [all]
+
+/-- The German-speaking clinical toxicology region (DACH + Liechtenstein). -/
+inductive DACHJurisdiction where
+  | DE (state : Option GermanFederalState)  -- Germany (optionally with Bundesland)
+  | AT                                       -- Austria
+  | CH                                       -- Switzerland
+  | LI                                       -- Principality of Liechtenstein
+  deriving DecidableEq, Repr, BEq
+
+/-- European jurisdiction hierarchy: DACH+LI, Finland (FI), Sweden (SE), and Norway (NO)
+    are formalized first-class clinical rule sets, with explicit extension points for
+    the UK (MHRA) and other EU/EEA countries. -/
+inductive EuropeanJurisdiction where
+  | dach (j : DACHJurisdiction)
+  | fi
+  | se
+  | no
+  | uk
+  | euOther (isoAlpha2 : String)
+  | unknown
+  deriving DecidableEq, Repr, BEq
+
+end ToxRules

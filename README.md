@@ -58,6 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, DACH+LI routing, KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
 ## Run
@@ -180,6 +181,80 @@ and the model is told when such a line is closed.
   software under the EU MDR and the Swiss MedDO. No intended-purpose statement
   or classification exists yet.
 - No licence has been chosen for the code or the data.
+
+## Formal verification (`lean/`)
+
+`lean/ToxRules/` contains a Lean 4 formalization (no `sorry`, no custom axioms)
+of the clinical and routing invariants over exact rational arithmetic `Q`:
+
+- **`ToxRules.Basic`**: exact rational arithmetic, closed-interval worst-case
+  propagation soundness, the `Urgency` lattice, and DACH+LI, Finland (`FI`),
+  Sweden (`SE`), Norway (`NO`), and European jurisdictions.
+- **`ToxRules.Routing`**: medical emergency numbers (112 DE/FI/SE, 113 NO, 144
+  AT/CH/LI, 999 UK), exact partition of all 16 German federal states across the
+  7 active poison centres (Saarland routed to Mainz, closed Homburg excluded
+  from the allowlist), Finland's HUS Myrkytystietokeskus (`0800 147 111` /
+  `09 471 977`) and MIELI lines, Sweden's Giftinformationscentralen (`112` /
+  `010-456 67 00`) and Mind (`90101`), Norway's Giftinformasjonen (`22 59 13 00`)
+  and Mental Helse (`116 123`) / Kirkens SOS (`22 40 00 40`), and verified-only /
+  provenance-isolated telephone allowlists.
+- **`ToxRules.Triage`**: red-flag dominance, unknown-substance `urgent`
+  fallback, clause-bounded negation (standalone German `"noch"` never suppresses
+  a red flag; negation never crosses clause boundaries), and the language-model
+  urgency floor and guardrail soundness.
+- **`ToxRules.BodyMass`**: APLS formulas and all 17 rows of the German RKI KiGGS
+  weight-for-age table, proving strictly positive weight bounds (`0 < low`) and
+  full bracket/estimate containment for every child age under 13 years.
+- **`ToxRules.DoseAssessment`**: worst-case interval dose banding soundness,
+  unknown-age worst-case referral dominance, paracetamol / iron / aspirin
+  thresholds (including DACH conservatism and the German aspirin 100 mg/kg
+  pediatric warning), Rumack–Matthew nomogram window / UK 15 h extrapolation /
+  line dominance, osmolal and anion gaps, and the 12-organ-system Poisoning
+  Severity Score.
+- **`ToxRules.Finland`**: Finnish clinical emergency toxicology rules (HUS
+  Myrkytystietokeskus, Duodecim, Lääkärilehti, Fimea, HUSLAB, Fimlab, NordLab):
+  activated charcoal (`lääkehiili`) contraindications and dosing, lay emesis
+  ban, paracetamol massive-overdose intensified NAC (`≥ 400 mg/kg` or `≥ 30 g` →
+  `450 mg/kg / 25 h`) and SI molar nomogram (`µmol/L`), viper bite
+  (`kyyn purema`) triage and *Kyypakkaus* invariance, button battery
+  (`nappiparisto`) and infant-safe honey rule, lethal wild mushroom latency
+  (*valkokärpässieni*, *suippumyrkkyseitikki*, *korvasieni*), toxic alcohol
+  molar rules (`mmol/L`), ibuprofen/iron thresholds, and Finnish `"vielä"`
+  ("still") negation safety.
+- **`ToxRules.Sweden`**: Swedish clinical emergency toxicology rules
+  (Giftinformationscentralen, Läkemedelsverket, 1177, ePed, VGR, Region
+  Kronoberg): activated charcoal (`medicinskt kol`) fixed pediatric (`10 g`,
+  1 m–10 y) and adult (`25–50 g`) dosing and contraindications, GIC paracetamol
+  thresholds and SI molar nomogram (`1000 / 700 / 500 / 350 µmol/L`,
+  `> 2000 µmol/L` massive alert, `depotpreparat` empirical NAC), viper bite
+  (`huggormsbett`) hospital and cortisone invariance (including trunk/*bål*
+  high-risk site), button battery (`knappcellsbatteri`) with machine-checked FI
+  vs. SE infant-honey policy comparison, 5 lethal Swedish wild mushrooms
+  (`giftsvampar`), GIC `1.25 × S-etanol` osmolal gap and toxic alcohol rules,
+  iron / ibuprofen / Nordic salicylate (`> 125 mg/kg`) cross-European ordering,
+  and Swedish `"fortfarande"` / `"ännu"` negation safety.
+- **`ToxRules.Norway`**: Norwegian clinical emergency toxicology rules
+  (Giftinformasjonen / FHI, Helsebiblioteket, Helsenorge, Legevakthåndboken,
+  Felleskatalogen): liquid charcoal suspension (`kullmikstur`) dosing and
+  cyanide / corrosive / petroleum exclusions, paracetamol (`75 mg/kg` high-risk,
+  `150 mg/kg` / `> 12 g` standard, `> 500 mg/kg` massive, 2-bag 20 h NAC), viper
+  bite (`huggormbitt`) triage with Norway's explicit **ACE-inhibitor** risk group
+  and cortisone invariance, button battery (`knappcellebatteri`) with explicit
+  charcoal ban and 3-country Nordic infant-honey comparison (`NO`/`FI` vs. `SE`),
+  5 lethal Norwegian wild mushrooms (`giftsopper`), fomepizole auto-induction
+  schedule (`15 / 10 / 15 mg/kg`, q4h in dialysis) and toxic alcohol thresholds,
+  iron deferoxamine at `> 50 mg/kg` (stricter than FI/SE/US `60 mg/kg`),
+  ibuprofen / salicylate 4-region comparison, and Norwegian `"fortsatt"` /
+  `"fremdeles"` negation safety.
+
+```sh
+# Build and kernel-check all Lean proofs
+(cd lean && lake build)
+
+# Verify that every formalized constant, KiGGS row, phone number and state
+# mapping matches the live JSON data files exactly
+python3 lean/verify_against_json.py
+```
 
 ## Review
 

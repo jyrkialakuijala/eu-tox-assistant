@@ -1,0 +1,592 @@
+import ToxRules.Basic
+
+/-!
+# DACH+LI and European Poison-Centre & Emergency-Number Routing
+
+Formalizes the routing and telephone-number safety invariants of
+`web/poison_centres.js` and `data/poison_centres.json`:
+
+1. Medical emergency numbers per jurisdiction (112 in DE, 144 in AT/CH/LI, 999 in UK,
+   112 fallback when unknown).
+2. Exact partition of all 16 German federal states (Bundesländer) across the 7 active
+   German poison centres (Berlin, Bonn, Erfurt, Freiburg, Göttingen/GIZ-Nord, Mainz,
+   München), including Saarland → Mainz after the 2021 Homburg closure.
+3. Strict exclusion of `professional_only` lines, unverified lines, and free-text
+   `provenance` numbers (e.g. closed Homburg `0684119240`, Spanish doctors-only
+   `914112676`, withheld Bulgarian `080011466`) from the callable lines and the
+   telephone-number allowlist.
+4. Opening-hours safety for limited-hour public lines (e.g. Ireland 08:00–22:00,
+   Malta 08:00–20:00) and crisis-line escalation invariant for intentional exposures.
+-/
+
+namespace ToxRules.Routing
+
+/-- Kind of helpline entry, matching `LINE_KINDS` in `web/poison_centres.js`. -/
+inductive LineKind where
+  | publicPoisonLine
+  | fallbackService
+  | professionalOnly
+  deriving DecidableEq, Repr, BEq
+
+/-- Source verification tier, matching `SOURCE_TIERS` in `web/poison_centres.js`. -/
+inductive SourceTier where
+  | ownSite
+  | directory
+  deriving DecidableEq, Repr, BEq
+
+/-- Local daily opening window in minutes since midnight `[fromMin, untilMin)`. -/
+structure OpenHours where
+  fromMin : Nat
+  untilMin : Nat
+  valid : fromMin < untilMin ∧ untilMin ≤ 1440
+  deriving Repr
+
+/-- Structured representation of a poison-centre or fallback line.
+    `provenance` is deliberately omitted from the model-visible routing record so
+    obsolete or professionals-only numbers quoted in provenance can never enter
+    the telephone allowlist. -/
+structure DirectoryLine where
+  name : String
+  kind : LineKind
+  numberNationalDigits : Option String
+  numberInternationalDigits : Option String
+  verified : Bool
+  sourceTier : SourceTier
+  is24h : Option Bool
+  openHours : Option OpenHours
+  deriving Repr
+
+/-- Structured emotional support / crisis line (shown only in addition to emergency call). -/
+structure CrisisLine where
+  name : String
+  numberNationalDigits : String
+  verified : Bool
+  deriving Repr
+
+/-- Country directory entry (structured fields only; provenance excluded). -/
+structure CountryDirectoryEntry where
+  countryCode : String
+  emergencyNumbers : List String
+  medicalEmergencyNumber : String
+  lines : List DirectoryLine
+  publicLineAvailable : Bool
+  ifNoPublicLine : Option String
+  outOfHoursInstruction : Option String
+  alsoShowEmergencyNumber : Bool
+  crisisLines : List CrisisLine
+  deriving Repr
+
+/-! ## Telephone-Number Allowlist & Callability Rules -/
+
+/-- Preferred dialable digit string: national form, or international form if national
+    is absent (e.g. Lithuania), matching `dialNumber` in `web/poison_centres.js`. -/
+def dialDigits (line : DirectoryLine) : Option String :=
+  match line.numberNationalDigits with
+  | some n => some n
+  | none => line.numberInternationalDigits
+
+/-- Whether a member of the public may be told to call this line,
+    matching `callableLines` in `web/poison_centres.js`. -/
+def isCallableLine (line : DirectoryLine) : Bool :=
+  line.verified && (line.kind != .professionalOnly) && (dialDigits line).isSome
+
+def isPublicPoisonLine (line : DirectoryLine) : Bool :=
+  isCallableLine line && (line.kind == .publicPoisonLine)
+
+def callableLines (c : CountryDirectoryEntry) : List DirectoryLine :=
+  c.lines.filter isCallableLine
+
+def poisonLines (c : CountryDirectoryEntry) : List DirectoryLine :=
+  c.lines.filter isPublicPoisonLine
+
+def verifiedCrisisLines (c : CountryDirectoryEntry) : List CrisisLine :=
+  c.crisisLines.filter (fun cl => cl.verified && !cl.numberNationalDigits.isEmpty)
+
+/-- All digit strings extracted from a single callable line. -/
+def lineDigits (line : DirectoryLine) : List String :=
+  if isCallableLine line then
+    (match line.numberNationalDigits with | some d => [d] | none => []) ++
+    (match line.numberInternationalDigits with | some d => [d] | none => [])
+  else []
+
+/-- Exact telephone-number allowlist for a country, matching `allowedNumberDigits`
+    in `web/poison_centres.js`. Always includes `"112"`. -/
+def allowedNumberDigits (entry : Option CountryDirectoryEntry) : List String :=
+  match entry with
+  | none => ["112"]
+  | some c =>
+    ["112", c.medicalEmergencyNumber] ++
+    c.emergencyNumbers ++
+    (c.lines.flatMap lineDigits) ++
+    ((verifiedCrisisLines c).map (·.numberNationalDigits))
+
+/-- Safety invariant: a `professionalOnly` line is NEVER callable. -/
+theorem professionalOnly_never_callable (line : DirectoryLine)
+    (h : line.kind = .professionalOnly) : isCallableLine line = false := by
+  have hne : (LineKind.professionalOnly != LineKind.professionalOnly) = false := by decide
+  simp [isCallableLine, h, hne]
+
+/-- Safety invariant: an unverified line is NEVER callable. -/
+theorem unverified_never_callable (line : DirectoryLine)
+    (h : line.verified = false) : isCallableLine line = false := by
+  simp [isCallableLine, h]
+
+/-- Safety invariant: a `professionalOnly` line contributes NO digits to the allowlist. -/
+theorem professionalOnly_no_digits (line : DirectoryLine)
+    (h : line.kind = .professionalOnly) : lineDigits line = [] := by
+  simp [lineDigits, professionalOnly_never_callable line h]
+
+/-- Safety invariant: an unverified line contributes NO digits to the allowlist. -/
+theorem unverified_no_digits (line : DirectoryLine)
+    (h : line.verified = false) : lineDigits line = [] := by
+  simp [lineDigits, unverified_never_callable line h]
+
+/-- Safety invariant: `"112"` is ALWAYS in the allowlist, even when country is unknown. -/
+theorem emergency_112_always_allowed (entry : Option CountryDirectoryEntry) :
+    "112" ∈ allowedNumberDigits entry := by
+  cases entry <;> simp [allowedNumberDigits]
+
+/-- Safety invariant: the country's `medicalEmergencyNumber` is ALWAYS in the allowlist. -/
+theorem medical_emergency_always_allowed (c : CountryDirectoryEntry) :
+    c.medicalEmergencyNumber ∈ allowedNumberDigits (some c) := by
+  simp [allowedNumberDigits]
+
+/-- Opening-hours check at a local minute-of-day (`0 ≤ minute < 1440`),
+    matching `isLineOpen` in `web/poison_centres.js`. -/
+def isLineOpen (line : DirectoryLine) (localMinute : Nat) : Option Bool :=
+  match line.is24h with
+  | some true => some true
+  | some false =>
+    match line.openHours with
+    | some oh => some (oh.fromMin ≤ localMinute && localMinute < oh.untilMin)
+    | none => none
+  | none => none
+
+theorem is24h_always_open (line : DirectoryLine) (m : Nat)
+    (h : line.is24h = some true) : isLineOpen line m = some true := by
+  simp [isLineOpen, h]
+
+/-- Directory validity predicate capturing the core invariants of `validateDirectory`. -/
+def validCountryEntry (c : CountryDirectoryEntry) : Prop :=
+  (∀ l ∈ c.lines, l.kind = .professionalOnly → dialDigits l = none) ∧
+  (∀ l ∈ c.lines, l.verified = true → (dialDigits l).isSome = true) ∧
+  (c.publicLineAvailable = !(poisonLines c).isEmpty) ∧
+  (c.publicLineAvailable = false → c.ifNoPublicLine.isSome = true) ∧
+  (∀ l ∈ c.lines, l.verified = true → l.kind = .publicPoisonLine → l.is24h = some false →
+    l.openHours.isSome = true ∧ c.outOfHoursInstruction.isSome = true)
+
+/-- Safety invariant: every valid country gives the caller either a verified public
+    poison line OR an explicit fallback instruction (`ifNoPublicLine`). -/
+theorem valid_country_always_actionable (c : CountryDirectoryEntry) (hv : validCountryEntry c) :
+    (poisonLines c).isEmpty = false ∨ c.ifNoPublicLine.isSome = true := by
+  rcases hv with ⟨_, _, hpub, hfallback, _⟩
+  cases h : c.publicLineAvailable
+  · right; exact hfallback h
+  · left
+    rw [h] at hpub
+    cases he : (poisonLines c).isEmpty
+    · rfl
+    · simp [he] at hpub
+
+/-! ## Medical Emergency Number per European Jurisdiction -/
+
+/-- Red-flag medical emergency number by jurisdiction, matching `data/poison_centres.json`
+    and `DEFAULT_EMERGENCY_NUMBER` in `web/triage.js`. -/
+def medicalEmergencyNumber : EuropeanJurisdiction → String
+  | .dach (.DE _) => "112"
+  | .dach .AT     => "144"
+  | .dach .CH     => "144"
+  | .dach .LI     => "144"
+  | .fi           => "112"
+  | .se           => "112"
+  | .no           => "113"
+  | .uk           => "999"
+  | .euOther _    => "112"
+  | .unknown      => "112"
+
+theorem fi_uses_112 : medicalEmergencyNumber .fi = "112" := rfl
+
+theorem se_uses_112 : medicalEmergencyNumber .se = "112" := rfl
+
+theorem no_uses_113 : medicalEmergencyNumber .no = "113" := rfl
+
+theorem ch_li_at_use_144 :
+    medicalEmergencyNumber (.dach .AT) = "144" ∧
+    medicalEmergencyNumber (.dach .CH) = "144" ∧
+    medicalEmergencyNumber (.dach .LI) = "144" := by
+  decide
+
+theorem de_uses_112 (s : Option GermanFederalState) :
+    medicalEmergencyNumber (.dach (.DE s)) = "112" := rfl
+
+/-! ## Germany: 7 Regional Poison Centres Covering All 16 Federal States -/
+
+/-- The 7 active German poison centres (BfR directory, Stand 22.07.2026;
+    Homburg closed 31.03.2021, Saarland served by Mainz). -/
+inductive GermanPoisonCentre where
+  | berlin     -- 030 19240
+  | bonn       -- 0228 19240
+  | erfurt     -- 0361 730 730
+  | freiburg   -- 0761 19240
+  | goettingen -- 0551 19240 (GIZ-Nord)
+  | mainz      -- 06131 19240
+  | muenchen   -- 089 19240
+  deriving DecidableEq, Repr, BEq
+
+def GermanPoisonCentre.all : List GermanPoisonCentre :=
+  [.berlin, .bonn, .erfurt, .freiburg, .goettingen, .mainz, .muenchen]
+
+def GermanPoisonCentre.nationalDigits : GermanPoisonCentre → String
+  | .berlin     => "03019240"
+  | .bonn       => "022819240"
+  | .erfurt     => "0361730730"
+  | .freiburg   => "076119240"
+  | .goettingen => "055119240"
+  | .mainz      => "0613119240"
+  | .muenchen   => "08919240"
+
+def GermanPoisonCentre.internationalDigits : GermanPoisonCentre → String
+  | .berlin     => "493019240"
+  | .bonn       => "4922819240"
+  | .erfurt     => "49361730730"
+  | .freiburg   => "4976119240"
+  | .goettingen => "4955119240"
+  | .mainz      => "49613119240"
+  | .muenchen   => "498919240"
+
+/-- States served by each German poison centre, matching `serves_regions`
+    in `data/poison_centres.json`. -/
+def GermanPoisonCentre.servesStates : GermanPoisonCentre → List GermanFederalState
+  | .berlin     => [.berlin, .brandenburg]
+  | .bonn       => [.nordrheinWestfalen]
+  | .erfurt     => [.mecklenburgVorpommern, .sachsen, .sachsenAnhalt, .thueringen]
+  | .freiburg   => [.badenWuerttemberg]
+  | .goettingen => [.bremen, .hamburg, .niedersachsen, .schleswigHolstein]
+  | .mainz      => [.rheinlandPfalz, .hessen, .saarland]
+  | .muenchen   => [.bayern]
+
+/-- Direct lookup function from German federal state to its responsible poison centre. -/
+def centreForGermanState : GermanFederalState → GermanPoisonCentre
+  | .berlin | .brandenburg => .berlin
+  | .nordrheinWestfalen => .bonn
+  | .mecklenburgVorpommern | .sachsen | .sachsenAnhalt | .thueringen => .erfurt
+  | .badenWuerttemberg => .freiburg
+  | .bremen | .hamburg | .niedersachsen | .schleswigHolstein => .goettingen
+  | .rheinlandPfalz | .hessen | .saarland => .mainz
+  | .bayern => .muenchen
+
+/-- Theorem: `centreForGermanState` matches `servesStates` for every Bundesland. -/
+theorem centreForGermanState_sound (s : GermanFederalState) :
+    s ∈ (centreForGermanState s).servesStates := by
+  cases s <;> simp [centreForGermanState, GermanPoisonCentre.servesStates]
+
+/-- Theorem: Exact uniqueness — no German federal state is assigned to two centres. -/
+theorem german_state_unique_centre (s : GermanFederalState) (c : GermanPoisonCentre) :
+    s ∈ c.servesStates ↔ c = centreForGermanState s := by
+  cases s <;> cases c <;> simp [centreForGermanState, GermanPoisonCentre.servesStates]
+
+/-- Theorem: The total count of served-state slots across the 7 centres is exactly 16. -/
+theorem german_centres_total_states_eq_16 :
+    (GermanPoisonCentre.all.flatMap GermanPoisonCentre.servesStates).length = 16 := by
+  decide
+
+/-- Theorem: Every one of the 7 German poison centres serves at least one federal state. -/
+theorem every_german_centre_serves_state (c : GermanPoisonCentre) :
+    (c.servesStates).isEmpty = false := by
+  cases c <;> decide
+
+/-- Theorem: Saarland is routed to Mainz (`06131 19240`), never to closed Homburg (`06841 19240`). -/
+theorem saarland_routed_to_mainz_not_homburg :
+    centreForGermanState .saarland = .mainz ∧
+    (centreForGermanState .saarland).nationalDigits = "0613119240" ∧
+    ∀ c : GermanPoisonCentre, c.nationalDigits ≠ "0684119240" := by
+  refine ⟨rfl, rfl, ?_⟩
+  intro c; cases c <;> decide
+
+/-! ## Canonical DACH+LI Directory Records & Verified Properties -/
+
+def deLine (c : GermanPoisonCentre) : DirectoryLine :=
+  { name := reprStr c
+    kind := .publicPoisonLine
+    numberNationalDigits := some c.nationalDigits
+    numberInternationalDigits := some c.internationalDigits
+    verified := true
+    sourceTier := .ownSite
+    is24h := some true
+    openHours := none }
+
+def directoryDE : CountryDirectoryEntry :=
+  { countryCode := "DE"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines := GermanPoisonCentre.all.map deLine
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "TelefonSeelsorge Deutschland", numberNationalDigits := "08001110111", verified := true }
+      , { name := "TelefonSeelsorge Deutschland", numberNationalDigits := "08001110222", verified := true }
+      , { name := "TelefonSeelsorge Deutschland", numberNationalDigits := "116123", verified := true } ] }
+
+def directoryAT : CountryDirectoryEntry :=
+  { countryCode := "AT"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "144"
+    lines :=
+      [ { name := "Vergiftungsinformationszentrale (VIZ)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "014064343"
+          numberInternationalDigits := some "4314064343"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Telefonseelsorge Österreich", numberNationalDigits := "142", verified := true } ] }
+
+def directoryCH : CountryDirectoryEntry :=
+  { countryCode := "CH"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "144"
+    lines :=
+      [ { name := "Tox Info Suisse"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "145"
+          numberInternationalDigits := some "41442515151"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Die Dargebotene Hand", numberNationalDigits := "143", verified := true } ] }
+
+def directoryLI : CountryDirectoryEntry :=
+  { countryCode := "LI"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "144"
+    lines :=
+      [ { name := "Tox Info Suisse"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "145"
+          numberInternationalDigits := some "41442515151"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Die Dargebotene Hand", numberNationalDigits := "143", verified := false } ] }
+
+def dachDirectory : DACHJurisdiction → CountryDirectoryEntry
+  | .DE _ => directoryDE
+  | .AT   => directoryAT
+  | .CH   => directoryCH
+  | .LI   => directoryLI
+
+/-- Every DACH+LI directory entry satisfies `validCountryEntry`. -/
+theorem dach_directories_valid (j : DACHJurisdiction) :
+    validCountryEntry (dachDirectory j) := by
+  cases j <;>
+  · simp [validCountryEntry, dachDirectory, directoryDE, directoryAT, directoryCH, directoryLI,
+      deLine, GermanPoisonCentre.all, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+    decide
+
+/-- Every DACH+LI public poison line is 24/7 verified from its own site. -/
+theorem dach_poison_lines_24h_own_site (j : DACHJurisdiction) :
+    ∀ l ∈ (dachDirectory j).lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  cases j <;>
+  · simp [dachDirectory, directoryDE, directoryAT, directoryCH, directoryLI,
+      deLine, GermanPoisonCentre.all]
+
+/-- Closed Homburg number `0684119240` is provably NOT in Germany's telephone allowlist. -/
+theorem homburg_closed_not_in_de_allowlist :
+    "0684119240" ∉ allowedNumberDigits (some directoryDE) := by
+  decide
+
+/-- Unverified crisis line (`143` in LI, `verified = false`) is provably excluded from
+    Liechtenstein's allowlist until confirmed against a live page. -/
+theorem unverified_li_crisis_not_in_allowlist :
+    "143" ∉ allowedNumberDigits (some directoryLI) := by
+  decide
+
+/-- Verified DACH crisis lines ARE in their respective allowlists (DE: 08001110111, AT: 142, CH: 143). -/
+theorem dach_verified_crisis_lines_allowed :
+    "08001110111" ∈ allowedNumberDigits (some directoryDE) ∧
+    "142" ∈ allowedNumberDigits (some directoryAT) ∧
+    "143" ∈ allowedNumberDigits (some directoryCH) := by
+  decide
+
+/-! ## Canonical Finland (FI) Directory Record & Verified Properties -/
+
+/-- Finland (`FI`) directory record matching `data/poison_centres.json`:
+    HUS Myrkytystietokeskus (toll-free `0800 147 111`, standard/international `09 471 977` /
+    `+358 9 471 977`, both 24/7 own-site verified) and MIELI crisis helplines (FI/SV/EN). -/
+def directoryFI : CountryDirectoryEntry :=
+  { countryCode := "FI"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Myrkytystietokeskus / Poison Information Center, HUS (toll-free)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0800147111"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Myrkytystietokeskus / Poison Information Center, HUS (standard/international)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "09471977"
+          numberInternationalDigits := some "3589471977"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "MIELI Kriisipuhelin", numberNationalDigits := "0925250111", verified := true }
+      , { name := "MIELI Kristelefonen", numberNationalDigits := "0925250112", verified := true }
+      , { name := "MIELI Crisis Helpline (English)", numberNationalDigits := "0925250116", verified := true } ] }
+
+/-- Finland's directory record satisfies `validCountryEntry`. -/
+theorem fi_directory_valid : validCountryEntry directoryFI := by
+  simp [validCountryEntry, directoryFI, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Both Finnish HUS Myrkytystietokeskus lines are 24/7 verified from HUS's own site. -/
+theorem fi_poison_lines_24h_own_site :
+    ∀ l ∈ directoryFI.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  simp [directoryFI]
+
+/-- All verified Finnish emergency, poison-centre, and MIELI crisis numbers are in the allowlist. -/
+theorem fi_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryFI) ∧
+    "0800147111" ∈ allowedNumberDigits (some directoryFI) ∧
+    "09471977" ∈ allowedNumberDigits (some directoryFI) ∧
+    "3589471977" ∈ allowedNumberDigits (some directoryFI) ∧
+    "0925250111" ∈ allowedNumberDigits (some directoryFI) ∧
+    "0925250112" ∈ allowedNumberDigits (some directoryFI) ∧
+    "0925250116" ∈ allowedNumberDigits (some directoryFI) := by
+  decide
+
+/-! ## Canonical Sweden (SE) Directory Record & Verified Properties -/
+
+/-- Sweden (`SE`) directory record matching `data/poison_centres.json`:
+    Giftinformationscentralen (urgent cases via `112` — "Ring genast 112 och begär
+    Giftinformationscentralen"; less urgent `010-456 67 00` / `+46 10 456 67 00`,
+    both 24/7 own-site verified via 1177.se) and Mind Självmordslinjen (`90101`). -/
+def directorySE : CountryDirectoryEntry :=
+  { countryCode := "SE"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Giftinformationscentralen via 112 (urgent cases)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "112"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Giftinformationscentralen (less urgent cases)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0104566700"
+          numberInternationalDigits := some "46104566700"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Mind Självmordslinjen", numberNationalDigits := "90101", verified := true } ] }
+
+/-- Sweden's directory record satisfies `validCountryEntry`. -/
+theorem se_directory_valid : validCountryEntry directorySE := by
+  simp [validCountryEntry, directorySE, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Both Swedish Giftinformationscentralen lines are 24/7 verified from an official site. -/
+theorem se_poison_lines_24h_own_site :
+    ∀ l ∈ directorySE.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  simp [directorySE]
+
+/-- All verified Swedish emergency, GIC poison-centre, and Mind crisis numbers are allowed. -/
+theorem se_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directorySE) ∧
+    "0104566700" ∈ allowedNumberDigits (some directorySE) ∧
+    "46104566700" ∈ allowedNumberDigits (some directorySE) ∧
+    "90101" ∈ allowedNumberDigits (some directorySE) := by
+  decide
+
+/-! ## Canonical Norway (NO) Directory Record & Verified Properties -/
+
+/-- Norway (`NO`) directory record matching `data/poison_centres.json` and `helsenorge.no`:
+    - Medical emergency / ambulance: `113` (verified on `helsenorge.no/giftinformasjon/`
+      and `helsenorge.no`; `112` is police in Norway and retained in `emergencyNumbers`).
+    - Giftinformasjonen (FHI): `22 59 13 00` / `+47 22 59 13 00` (24/7 own-site verified).
+    - Crisis lines: Mental Helse Hjelpetelefonen (`116 123`) and Kirkens SOS (`22 40 00 40`),
+      both 24/7 own-site verified. -/
+def directoryNO : CountryDirectoryEntry :=
+  { countryCode := "NO"
+    emergencyNumbers := ["113", "112"]
+    medicalEmergencyNumber := "113"
+    lines :=
+      [ { name := "Giftinformasjonen"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "22591300"
+          numberInternationalDigits := some "4722591300"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Mental Helse Hjelpetelefonen", numberNationalDigits := "116123", verified := true }
+      , { name := "Kirkens SOS", numberNationalDigits := "22400040", verified := true } ] }
+
+/-- Norway's directory record satisfies `validCountryEntry`. -/
+theorem no_directory_valid : validCountryEntry directoryNO := by
+  simp [validCountryEntry, directoryNO, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Norway's Giftinformasjonen line is 24/7 verified from Helsenorge's official page. -/
+theorem no_poison_lines_24h_own_site :
+    ∀ l ∈ directoryNO.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  simp [directoryNO]
+
+/-- All verified Norwegian emergency (`113`, `112`), Giftinformasjonen, and crisis numbers are allowed. -/
+theorem no_verified_numbers_allowed :
+    "113" ∈ allowedNumberDigits (some directoryNO) ∧
+    "112" ∈ allowedNumberDigits (some directoryNO) ∧
+    "22591300" ∈ allowedNumberDigits (some directoryNO) ∧
+    "4722591300" ∈ allowedNumberDigits (some directoryNO) ∧
+    "116123" ∈ allowedNumberDigits (some directoryNO) ∧
+    "22400040" ∈ allowedNumberDigits (some directoryNO) := by
+  decide
+
+end ToxRules.Routing
