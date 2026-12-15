@@ -58,7 +58,8 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, DACH+LI routing, KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, European routing (12 countries), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 10-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
 ## Run
@@ -183,21 +184,25 @@ and the model is told when such a line is closed.
 
 ## Formal verification (`lean/`)
 
+> **Slide deck:** [Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs](docs/lean4_toxicology_llm_presentation.html) (self-contained HTML presentation — open directly in a browser).
+
 `lean/ToxRules/` contains a Lean 4 formalization (no `sorry`, no custom axioms)
 of the clinical and routing invariants over exact rational arithmetic `Q`:
 
 - **`ToxRules.Basic`**: exact rational arithmetic, closed-interval worst-case
   propagation soundness, the `Urgency` lattice, and DACH+LI, Finland (`FI`),
   Sweden (`SE`), Norway (`NO`), Denmark (`DK`), United Kingdom (`GB`), France
-  (`FR`), and European jurisdictions.
-- **`ToxRules.Routing`**: medical emergency numbers (15 FR, 112 DE/FI/SE/DK,
+  (`FR`), Italy (`IT`), Spain (`ES`), and European jurisdictions.
+- **`ToxRules.Routing`**: medical emergency numbers (15 FR, 112 DE/FI/SE/DK/IT/ES,
   113 NO, 144 AT/CH/LI, 999 UK), exact partition of all 16 German federal
   states across the 7 active poison centres (Saarland routed to Mainz, closed
   Homburg excluded from the allowlist), Finland's HUS Myrkytystietokeskus,
   Sweden's Giftinformationscentralen, Norway's Giftinformasjonen, Denmark's
   Giftlinjen, the UK's fallback-service routing (`999` / `NHS 111`), France's
-  9 CAPTV/ORFILA lines and `3114`, and verified-only / provenance-isolated
-  telephone allowlists.
+  9 CAPTV/ORFILA lines and `3114`, Italy's 10 ISS Centri Antiveleni (5
+  confirmed 24 h + 5 unknown hours) and Telefono Amico Italia, Spain's national
+  SIT `91 562 04 20` and `024` (with doctors-only `91 411 26 76` excluded), and
+  verified-only / provenance-isolated telephone allowlists.
 - **`ToxRules.Triage`**: red-flag dominance, unknown-substance `urgent`
   fallback, clause-bounded negation (standalone German `"noch"` never suppresses
   a red flag; negation never crosses clause boundaries), and the language-model
@@ -276,6 +281,28 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   6-country European infant-honey comparison, activated charcoal 10:1 ratio,
   toxic alcohols (`1 mg/kg/h` continuous fomepizole during dialysis, SI molar
   conversions), and French `"encore"` / `"toujours"` negation safety.
+- **`ToxRules.Italy`**: Italian clinical emergency toxicology rules (ISS,
+  Ministero della Salute, CAV Milano Niguarda, CAV Pavia Maugeri, Ospedale
+  Pediatrico Bambino Gesù, SIMEU): viper bite (*morso di vipera*, Grades 0–3,
+  `8–12 h` Grade 0 observation stricter than France's `6 h`, strict ban on
+  pre-hospital/IM *siero antivipera* and *laccio emostatico*/incision/suction/alcohol),
+  button battery (*pila a bottone*, `112`, `10 mL × 6` honey rule `≥ 12 m`) and
+  7-country European infant-honey comparison, wild mushroom long-latency (`> 6 h`)
+  *sindrome falloidea* (thermostable α-amanitin) and *sindrome orellanica*
+  (`36 h – 17 d`) rules, activated charcoal (*carbone attivo*) safety
+  invariants, paracetamol (`150 mg/kg` / `10 g`) and 2-bag/3-bag `300 mg/kg`
+  i.v. NAC equivalence, and Italian `"ancora"` negation safety.
+- **`ToxRules.Spain`**: Spanish clinical emergency toxicology rules (SEUP,
+  AEP, SEMES, FETOC, Red de Antídotos, SIT/INTCF): viper bite (*mordedura de
+  víbora*, Grades 0–III, Viperfav® `4 mL` vial in `100 mL` saline over `1 h`,
+  max `3` vials with `≥ 5 h` interval, `≥ 24 h` post-antivenom obs, no
+  subcutaneous/local serum or tourniquets), button battery (*pila de botón*,
+  `10 mL × 6` honey `≥ 12 m` + hospital `1 g × 3` sucralfate bridge) and
+  8-country European infant-honey comparison, wild mushroom `> 6 h` latency
+  rule (*síndrome faloidiano*/*orellánico*/*giromítrico*), activated charcoal
+  with oral-NAC adsorption interaction (prioritizing i.v. NAC), Prescott 21 h
+  3-phase i.v. NAC (`150 + 50 + 100 = 300 mg/kg`, `INR > 1.3` trigger), and
+  Spanish `"todavía"` / `"aún"` negation safety.
 
 ```sh
 # Build and kernel-check all Lean proofs

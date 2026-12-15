@@ -430,8 +430,9 @@ inductive DACHJurisdiction where
   deriving DecidableEq, Repr, BEq
 
 /-- European jurisdiction hierarchy: DACH+LI, all four mainland Nordic countries
-    (FI, SE, NO, DK), the UK (GB), and France (FR) are formalized first-class
-    clinical rule sets, with extension points for other EU/EEA countries. -/
+    (FI, SE, NO, DK), and the five largest Western/Southern European countries
+    (UK/GB, FR, IT, ES) are formalized first-class clinical rule sets (12 countries),
+    with extension points for other EU/EEA countries. -/
 inductive EuropeanJurisdiction where
   | dach (j : DACHJurisdiction)
   | fi
@@ -440,6 +441,8 @@ inductive EuropeanJurisdiction where
   | dk
   | uk
   | fr
+  | it
+  | es
   | euOther (isoAlpha2 : String)
   | unknown
   deriving DecidableEq, Repr, BEq

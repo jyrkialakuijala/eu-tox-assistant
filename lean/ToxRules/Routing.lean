@@ -203,6 +203,8 @@ def medicalEmergencyNumber : EuropeanJurisdiction → String
   | .dk           => "112"
   | .uk           => "999"
   | .fr           => "15"
+  | .it           => "112"
+  | .es           => "112"
   | .euOther _    => "112"
   | .unknown      => "112"
 
@@ -217,6 +219,10 @@ theorem dk_uses_112 : medicalEmergencyNumber .dk = "112" := rfl
 theorem uk_uses_999 : medicalEmergencyNumber .uk = "999" := rfl
 
 theorem fr_uses_15 : medicalEmergencyNumber .fr = "15" := rfl
+
+theorem it_uses_112 : medicalEmergencyNumber .it = "112" := rfl
+
+theorem es_uses_112 : medicalEmergencyNumber .es = "112" := rfl
 
 theorem ch_li_at_use_144 :
     medicalEmergencyNumber (.dach .AT) = "144" ∧
@@ -782,6 +788,173 @@ theorem fr_verified_numbers_allowed :
     "0140054848" ∈ allowedNumberDigits (some directoryFR) ∧
     "0800595959" ∈ allowedNumberDigits (some directoryFR) ∧
     "3114" ∈ allowedNumberDigits (some directoryFR) := by
+  decide
+
+/-! ## Canonical Italy (IT) Directory Record — 10 ISS Centri Antiveleni (CAV) -/
+
+/-- The 10 official Italian Centri Antiveleni (CAV) listed by the Istituto Superiore di
+    Sanità (ISS CNSC directory, matching `data/poison_centres.json`).
+    Note: 5 lines have confirmed 24/7 hours (`is_24h = some true`), while 5 have
+    unconfirmed hours (`is_24h = none`), exercising the `none` branch of `isLineOpen`;
+    three `800` lines are domestic toll-free with `numberInternationalDigits = none`. -/
+inductive ItalianPoisonCentre where
+  | milano           -- CAV Ospedale Niguarda: 02 6610 1029 (24h confirmed)
+  | pavia            -- CAV IRCCS Maugeri: 0382 24444 (24h confirmed)
+  | bergamo          -- CAV Papa Giovanni XXIII: 800 883 300 (toll-free, 24h confirmed)
+  | verona           -- CAV Veneto: 800 011 858 (toll-free, hours unconfirmed)
+  | firenze          -- CAV Careggi: 055 794 7819 (24h confirmed)
+  | romaGemelli      -- CAV Policlinico A. Gemelli: 06 305 4343 (24h confirmed)
+  | romaUmbertoI     -- CAV Policlinico Umberto I: 06 4997 8000 (hours unconfirmed)
+  | romaBambinoGesu  -- CAV Ospedale Pediatrico Bambino Gesù: 06 6859 3726 (hours unconfirmed)
+  | napoli           -- CAV Cardarelli: 081 545 3333 (hours unconfirmed)
+  | foggia           -- CAV Università di Foggia: 800 183 459 (toll-free, hours unconfirmed)
+  deriving DecidableEq, Repr, BEq
+
+def ItalianPoisonCentre.all : List ItalianPoisonCentre :=
+  [ .milano, .pavia, .bergamo, .verona, .firenze,
+    .romaGemelli, .romaUmbertoI, .romaBambinoGesu, .napoli, .foggia ]
+
+def ItalianPoisonCentre.nationalDigits : ItalianPoisonCentre → String
+  | .milano          => "0266101029"
+  | .pavia           => "038224444"
+  | .bergamo         => "800883300"
+  | .verona          => "800011858"
+  | .firenze         => "0557947819"
+  | .romaGemelli     => "063054343"
+  | .romaUmbertoI    => "0649978000"
+  | .romaBambinoGesu => "0668593726"
+  | .napoli          => "0815453333"
+  | .foggia          => "800183459"
+
+def ItalianPoisonCentre.internationalDigits : ItalianPoisonCentre → Option String
+  | .milano          => some "390266101029"
+  | .pavia           => some "39038224444"
+  | .bergamo         => none
+  | .verona          => none
+  | .firenze         => some "390557947819"
+  | .romaGemelli     => some "39063054343"
+  | .romaUmbertoI    => some "390649978000"
+  | .romaBambinoGesu => some "390668593726"
+  | .napoli          => some "390815453333"
+  | .foggia          => none
+
+def ItalianPoisonCentre.is24hConfirmed : ItalianPoisonCentre → Option Bool
+  | .milano          => some true
+  | .pavia           => some true
+  | .bergamo         => some true
+  | .verona          => none
+  | .firenze         => some true
+  | .romaGemelli     => some true
+  | .romaUmbertoI    => none
+  | .romaBambinoGesu => none
+  | .napoli          => none
+  | .foggia          => none
+
+def itLine (c : ItalianPoisonCentre) : DirectoryLine :=
+  { name := reprStr c
+    kind := .publicPoisonLine
+    numberNationalDigits := some c.nationalDigits
+    numberInternationalDigits := c.internationalDigits
+    verified := true
+    sourceTier := .ownSite
+    is24h := c.is24hConfirmed
+    openHours := none }
+
+/-- Italy (`IT`) directory record matching `data/poison_centres.json` and `iss.it`:
+    - Medical emergency: `112` (Numero Unico di Emergenza NUE 112).
+    - 10 verified `own_site` ISS Centri Antiveleni (5 confirmed 24 h, 5 unconfirmed hours).
+    - Crisis line: Telefono Amico Italia (`02 2327 2327`, 24/7, own-site verified). -/
+def directoryIT : CountryDirectoryEntry :=
+  { countryCode := "IT"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines := ItalianPoisonCentre.all.map itLine
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Telefono Amico Italia", numberNationalDigits := "0223272327", verified := true } ] }
+
+/-- Italy satisfies `validCountryEntry` even with 5 lines having `is24h = none`
+    (unknown hours are distinct from confirmed limited hours `some false`). -/
+theorem it_directory_valid : validCountryEntry directoryIT := by
+  simp [validCountryEntry, directoryIT, itLine, ItalianPoisonCentre.all,
+    ItalianPoisonCentre.is24hConfirmed, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Italy's 10 ISS CAV lines split cleanly into 5 confirmed-24 h lines (`isLineOpen = some true`)
+    and 5 unconfirmed-hours lines (`isLineOpen = none`), all verified `own_site`. -/
+theorem it_cav_count_10_and_hours_split :
+    directoryIT.lines.length = 10 ∧
+    (directoryIT.lines.filter (fun l => l.is24h == some true)).length = 5 ∧
+    (directoryIT.lines.filter (fun l => l.is24h.isNone)).length = 5 ∧
+    isLineOpen (itLine .milano) 180 = some true ∧
+    isLineOpen (itLine .verona) 180 = none ∧
+    ∀ l ∈ directoryIT.lines, l.verified = true ∧ l.sourceTier = .ownSite := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, ?_⟩
+  simp [directoryIT, itLine, ItalianPoisonCentre.all]
+
+/-- All verified Italian emergency (`112`), CAV poison lines, and Telefono Amico Italia
+    (`02 2327 2327`) numbers are in the allowlist. -/
+theorem it_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryIT) ∧
+    "0266101029" ∈ allowedNumberDigits (some directoryIT) ∧
+    "038224444" ∈ allowedNumberDigits (some directoryIT) ∧
+    "800883300" ∈ allowedNumberDigits (some directoryIT) ∧
+    "0668593726" ∈ allowedNumberDigits (some directoryIT) ∧
+    "0223272327" ∈ allowedNumberDigits (some directoryIT) := by
+  decide
+
+/-! ## Canonical Spain (ES) Directory Record — SIT (INTCF) & Provenance Doctors-Line Exclusion -/
+
+/-- Spain (`ES`) directory record matching `data/poison_centres.json` and `mjusticia.gob.es`:
+    - Medical emergency: `112`.
+    - National 24/7 public line: Servicio de Información Toxicológica (SIT, INTCF Madrid)
+      `91 562 04 20` / `+34 91 562 04 20` (own-site verified).
+    - Doctors-only line `91 411 26 76` appears ONLY in free-text provenance and is
+      strictly excluded from `directoryES.lines` and the public allowlist.
+    - Crisis line: Línea `024` de atención a la conducta suicida (24/7, `sanidad.gob.es`). -/
+def directoryES : CountryDirectoryEntry :=
+  { countryCode := "ES"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Servicio de Información Toxicológica (SIT), INTCF"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "915620420"
+          numberInternationalDigits := some "34915620420"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Línea 024 de atención a la conducta suicida", numberNationalDigits := "024", verified := true } ] }
+
+/-- Spain's directory record satisfies `validCountryEntry`. -/
+theorem es_directory_valid : validCountryEntry directoryES := by
+  simp [validCountryEntry, directoryES, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Spain's SIT line is 24/7 verified from the Ministry of Justice official page. -/
+theorem es_sit_line_24h_own_site :
+    ∀ l ∈ directoryES.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  simp [directoryES]
+
+/-- All verified Spanish emergency (`112`), SIT public (`91 562 04 20`), and Línea `024`
+    numbers are in the allowlist, while the doctors-only SIT line (`91 411 26 76`) quoted
+    in provenance is PROVABLY EXCLUDED from the lay allowlist! -/
+theorem es_verified_numbers_allowed_and_doctors_line_excluded :
+    "112" ∈ allowedNumberDigits (some directoryES) ∧
+    "915620420" ∈ allowedNumberDigits (some directoryES) ∧
+    "34915620420" ∈ allowedNumberDigits (some directoryES) ∧
+    "024" ∈ allowedNumberDigits (some directoryES) ∧
+    "914112676" ∉ allowedNumberDigits (some directoryES) := by
   decide
 
 end ToxRules.Routing
