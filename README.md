@@ -1,0 +1,169 @@
+# European toxicology assistant
+
+First aid and triage for poisoning emergencies, for the general public in
+Europe, with Germany, Austria and Switzerland as the first priority and German
+as a first-class language next to English.
+
+> **Status: research prototype. Not for public use.**
+> The first aid texts are a draft that no clinical toxicologist has reviewed,
+> the web interface is unfinished, and the language-model layer has never been
+> run against a live model. The server refuses to start with draft content
+> unless told otherwise. In an emergency call 112, or your poison centre.
+
+## What it is
+
+Three layers, built so that the most reliable one always has the last word on
+urgency:
+
+1. **Deterministic triage** (`web/triage.js`). Free text in German or English
+   is matched against a bilingual first aid knowledge base. Any emergency sign
+   forces "call the emergency number now". An unknown substance falls back to
+   "call the poison centre now". The result is never "no action needed".
+2. **Language model** (`server/assistant.js`). A Claude model reads free text,
+   asks for the one missing fact that matters, and explains the knowledge
+   base's advice. It may raise the urgency of the deterministic result and can
+   never lower it. It may name only telephone numbers that come from the
+   structured directory.
+3. **Scientific core** (`science/`). Toxicokinetic models, dose assessment and
+   toxidrome classification on cited constants. It is not shown to the public
+   and not connected to the other two layers yet.
+
+## Design rules
+
+- **Escalate when unsure.** Matching errs towards the higher urgency. The only
+  mechanism that lowers it is a negation in front of an emergency sign ("not
+  unconscious"), limited to the same clause, and every match it suppresses is
+  reported in the result's trace.
+- **No doses for the public.** The public layers never state a toxic dose or
+  call an exposure harmless; that judgement belongs to the poison centre.
+- **A limit never withholds first aid.** When the model is unavailable, over
+  budget or rate limited, the response still carries the deterministic result.
+- **Every number has a source.** Telephone numbers and toxicological constants
+  carry the page they were read on and a `verified` flag. What could not be
+  confirmed is left empty or flagged, not guessed.
+- **Nothing typed is stored.** Request content is neither logged nor kept;
+  only counts of requests and tokens are.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `data/knowledge_base.json` | 26 first aid topics and a general fallback, 8 emergency signs and 4 exposure routes, in German and English, with matching keywords. Draft. |
+| `data/poison_centres.json` | Public poison lines of the 27 EU members, Iceland, Liechtenstein, Norway, the United Kingdom and Switzerland, with its own `field_definitions`. |
+| `data/toxicology_reference.json` | Constants in coherent SI units, each with its published form, citation and verification record. |
+| `web/triage.js` | The triage engine: pure functions, shared by browser and server. |
+| `web/poison_centres.js` | Reading and validating the directory. |
+| `web/` (other files) | Page skeleton, styles and interface text. The application script, service worker and manifest are not written yet. |
+| `server/app.js` | Request handling with injected data, model function and clock. |
+| `server/assistant.js` | Prompt, model call and the checks on its answer. |
+| `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
+| `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
+| `tests/` | 186 tests, among them 110 German and English triage scenarios. |
+
+## Run
+
+Needs Node.js 22 or later.
+
+```sh
+# Install the one dependency (the Anthropic SDK).
+npm install
+
+# Run all tests. They make no model calls and need no credentials.
+npm test
+
+# Start the server for testing. Without ALLOW_DRAFT_CONTENT=1 it refuses to
+# start, because the knowledge base is an unreviewed draft.
+ALLOW_DRAFT_CONTENT=1 npm start
+
+# In a second terminal: ask the chat endpoint. Without model credentials the
+# answer is the deterministic triage alone, with assistant_available false.
+curl -s -X POST localhost:8080/api/chat -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"Kind hat Rohrreiniger getrunken"}],"language":"de","country":"DE"}'
+```
+
+The model layer uses the credentials the Anthropic SDK finds: an `ant auth
+login` profile, or `ANTHROPIC_API_KEY`.
+
+### Server settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT`, `HOST` | `8080`, `127.0.0.1` | Where to listen. Meant to sit behind a reverse proxy that terminates TLS. |
+| `TRUSTED_PROXY_HOPS` | `0` | Number of your own proxies in front. The client address is then taken from that entry of `X-Forwarded-For`; with `0` the header is ignored. |
+| `ASSISTANT_CALLS_PER_HOUR`, `ASSISTANT_CALLS_PER_DAY` | `600`, `5000` | Service-wide caps on model calls. Above them, answers are deterministic only. |
+| `ALLOW_DRAFT_CONTENT` | unset | Set to `1` to serve a draft knowledge base, for testing only. |
+| `MAX_DIRECTORY_AGE_DAYS` | `183` | Warn at startup when the telephone numbers are older. |
+
+Both data files are read once at startup and served to browsers from that
+same copy; a change to a data file takes effect at the next restart.
+
+## The triage engine
+
+Input is free text plus optional ticked emergency signs and routes. Output is
+an urgency (`emergency`, `urgent` or `advice`), the matched topics, signs and
+routes, and a trace of every keyword match.
+
+- Text is lower-cased and German is transliterated (ä to ae, ß to ss), so
+  "Spülmittel" and "Spuelmittel" match alike. Keywords of both languages are
+  always active.
+- A keyword matches at the start of a word. A leading `*` lets it match inside
+  a compound ("Giftpilz"). A match inside a longer match of another entry is
+  dropped: "dishwasher tablet" does not also count as "tablet".
+- A negation word suppresses an emergency sign only within its clause. German
+  "noch" means "still" unless it follows "weder".
+
+## The scientific core
+
+All quantities are in coherent SI units (kg, s, m³, mol), so the equations
+carry no conversion factors; `science/units.js` converts at the boundary.
+
+- **Toxicokinetics:** one-compartment model with first-order absorption and
+  elimination (Bateman function), the bolus bound, exponential nomogram lines,
+  and the Widmark zero-order model of ethanol.
+- **Dose assessment:** uncertain amounts and body masses are intervals and the
+  reported band is that of the worst case. Includes the Rumack–Matthew
+  paracetamol nomogram (refuses outside 4 to 24 h, flags extrapolation),
+  elemental iron, osmolal and anion gap, and the Poisoning Severity Score.
+- **Toxidromes:** a naive Bayes classifier over six toxidromes and a
+  background class, with expected information gain to choose the next finding
+  to examine. Its likelihoods are expert-elicited priors, not measured
+  frequencies, and every result says so.
+
+39 of the 46 flagged entries in `data/toxicology_reference.json` were
+confirmed against a fetched page, about half of them through a secondary
+source or a derivation; each entry records which. Unconfirmed: the Widmark
+factors, the density of blood, the paracetamol absorption half-life, the
+infant body mass formula, the body mass range factors and the toxidrome table
+as a whole.
+
+## The poison centre directory
+
+57 of 67 lines carry a number read from a live page on 2026-12-14; the others
+carry none. Germany's seven centres are mapped to the 16 federal states. Each line
+has a kind (public poison line, fallback health service, professionals only),
+the tier of its source and whether its hours were verified. Text on how an
+entry was established sits in `provenance`, which may quote numbers that must
+not be dialled and is never shown to users or to the model. A test fails when
+the last full check is more than 183 days old.
+
+## Known limits
+
+- The first aid texts are unreviewed, and their sources are named without
+  URLs or dates.
+- They say "call 112" throughout; for Switzerland and Austria only the
+  directory and the model context use 144 so far.
+- The thresholds rest on United States and United Kingdom guidance; no
+  German-speaking clinical source is cited yet.
+- Crisis lines are recorded for Germany, Austria and Switzerland only.
+- Keyword matching does not understand sentences. It is biased towards
+  escalation, so it will sometimes ask for an emergency call that a person
+  would not.
+- A tool that assigns urgency to a medical situation is likely medical-device
+  software under the EU MDR and the Swiss MedDO. No intended-purpose statement
+  or classification exists yet.
+- No licence has been chosen for the code or the data.
+
+## Review
+
+The project was reviewed with [lenses](https://github.com/jyrkialakuijala/lenses)
+by a panel of 20 generated expert viewpoints. Of the 41 confirmed findings, 30
+are fixed and the rest are listed under known limits above.
