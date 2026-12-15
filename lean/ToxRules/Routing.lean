@@ -207,6 +207,24 @@ def medicalEmergencyNumber : EuropeanJurisdiction → String
   | .es           => "112"
   | .pt           => "112"
   | .pl           => "112"
+  | .ie           => "112"
+  | .be           => "112"
+  | .nl           => "112"
+  | .lu           => "112"
+  | .is           => "112"
+  | .cz           => "112"
+  | .sk           => "112"
+  | .hu           => "112"
+  | .ee           => "112"
+  | .lv           => "112"
+  | .lt           => "112"
+  | .gr           => "112"
+  | .cy           => "112"
+  | .mt           => "112"
+  | .hr           => "112"
+  | .si           => "112"
+  | .ro           => "112"
+  | .bg           => "112"
   | .euOther _    => "112"
   | .unknown      => "112"
 
@@ -229,6 +247,15 @@ theorem es_uses_112 : medicalEmergencyNumber .es = "112" := rfl
 theorem pt_uses_112 : medicalEmergencyNumber .pt = "112" := rfl
 
 theorem pl_uses_112 : medicalEmergencyNumber .pl = "112" := rfl
+
+theorem ie_uses_112 : medicalEmergencyNumber .ie = "112" := rfl
+
+theorem benelux_and_is_use_112 :
+    medicalEmergencyNumber .be = "112" ∧
+    medicalEmergencyNumber .nl = "112" ∧
+    medicalEmergencyNumber .lu = "112" ∧
+    medicalEmergencyNumber .is = "112" := by
+  decide
 
 theorem ch_li_at_use_144 :
     medicalEmergencyNumber (.dach .AT) = "144" ∧
@@ -1107,5 +1134,792 @@ theorem pl_verified_numbers_allowed :
     "323682116" ∈ allowedNumberDigits (some directoryPL) ∧
     "116123" ∈ allowedNumberDigits (some directoryPL) := by
   decide
+
+/-! ## Canonical Ireland (IE) Directory Record — Limited-Hours (08:00–22:00) & Dual Doctors-Line Exclusion -/
+
+/-- Ireland's NPIC public poisons line (Beaumont Hospital Dublin):
+    `01 809 2166` / `+353 1 809 2166`, open **08:00–22:00** daily (`480..1320` minutes).
+    First formalized country exercising the `is24h = some false` + `openHours` branch of
+    `isLineOpen` and `validCountryEntry`! -/
+def iePublicLine : DirectoryLine :=
+  { name := "Public Poisons Information Line, NPIC (Beaumont Hospital)"
+    kind := .publicPoisonLine
+    numberNationalDigits := some "018092166"
+    numberInternationalDigits := some "35318092166"
+    verified := true
+    sourceTier := .ownSite
+    is24h := some false
+    openHours := some ⟨480, 1320, by omega⟩ }
+
+/-- Ireland (`IE`) directory record matching `data/poison_centres.json` and `poisons.ie`:
+    - Medical emergency: `112` (emergency numbers `112`, `999`).
+    - Public line `01 809 2166` (08:00–22:00 daily) with verified `outOfHoursInstruction`.
+    - Healthcare-professionals-only 24 h numbers (`01 809 2566`, `01 837 9964`) appear
+      ONLY in provenance and are strictly excluded from the public allowlist.
+    - Crisis lines: Samaritans Ireland (`116 123`) and Pieta (`1800 247 247`), both 24/7. -/
+def directoryIE : CountryDirectoryEntry :=
+  { countryCode := "IE"
+    emergencyNumbers := ["112", "999"]
+    medicalEmergencyNumber := "112"
+    lines := [iePublicLine]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := some "Outside these hours contact your GP service or a hospital emergency department."
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Samaritans Ireland", numberNationalDigits := "116123", verified := true }
+      , { name := "Pieta", numberNationalDigits := "1800247247", verified := true } ] }
+
+/-- Ireland satisfies `validCountryEntry` via the limited-hours (`is24h = some false`) branch,
+    requiring BOTH `openHours.isSome` AND `outOfHoursInstruction.isSome`. -/
+theorem ie_directory_valid : validCountryEntry directoryIE := by
+  simp [validCountryEntry, directoryIE, iePublicLine, dialDigits, poisonLines,
+    isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- **Exact Limited-Hours Opening Window Theorem (08:00–22:00 Europe/Dublin)**:
+    `iePublicLine` is open IF AND ONLY IF `480 ≤ localMinute < 1320`, verified at the
+    exact boundary minutes `07:59` (`479` → closed), `08:00` (`480` → open), `21:59`
+    (`1319` → open), and `22:00` (`1320` → closed). -/
+theorem ie_open_hours_0800_to_2200_exact :
+    (∀ m : Nat, isLineOpen iePublicLine m = some true ↔ (480 ≤ m ∧ m < 1320)) ∧
+    isLineOpen iePublicLine 479 = some false ∧
+    isLineOpen iePublicLine 480 = some true ∧
+    isLineOpen iePublicLine 1319 = some true ∧
+    isLineOpen iePublicLine 1320 = some false := by
+  refine ⟨?_, rfl, rfl, rfl, rfl⟩
+  intro m
+  simp [isLineOpen, iePublicLine]
+
+/-- All verified Irish public numbers (`112`, `999`, NPIC `01 809 2166`, Samaritans `116 123`,
+    Pieta `1800 247 247`) are allowed, while BOTH 24 h clinicians-only NPIC lines
+    (`01 809 2566` and `01 837 9964`) are PROVABLY EXCLUDED from the lay allowlist! -/
+theorem ie_verified_numbers_allowed_and_doctors_lines_excluded :
+    "112" ∈ allowedNumberDigits (some directoryIE) ∧
+    "999" ∈ allowedNumberDigits (some directoryIE) ∧
+    "018092166" ∈ allowedNumberDigits (some directoryIE) ∧
+    "35318092166" ∈ allowedNumberDigits (some directoryIE) ∧
+    "116123" ∈ allowedNumberDigits (some directoryIE) ∧
+    "1800247247" ∈ allowedNumberDigits (some directoryIE) ∧
+    "018092566" ∉ allowedNumberDigits (some directoryIE) ∧
+    "018379964" ∉ allowedNumberDigits (some directoryIE) := by
+  decide
+
+/-! ## Canonical Belgium (BE), Netherlands (NL), Luxembourg (LU), and Iceland (IS) Directories -/
+
+/-- Belgium (`BE`): 24/7 Centre Antipoisons / Antigifcentrum (`070 245 245`) +
+    all 5 trilingual (NL/FR/DE) verified crisis lines (`106`, `107`, `108`, `1813`, `0800 32 123`). -/
+def directoryBE : CountryDirectoryEntry :=
+  { countryCode := "BE"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Centre Antipoisons / Antigifcentrum"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "070245245"
+          numberInternationalDigits := some "3270245245"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Tele-Onthaal", numberNationalDigits := "106", verified := true }
+      , { name := "Télé-Accueil", numberNationalDigits := "107", verified := true }
+      , { name := "Telefonhilfe", numberNationalDigits := "108", verified := true }
+      , { name := "Zelfmoordlijn 1813", numberNationalDigits := "1813", verified := true }
+      , { name := "Centre de Prévention du Suicide", numberNationalDigits := "080032123", verified := true } ] }
+
+theorem be_directory_valid : validCountryEntry directoryBE := by
+  simp [validCountryEntry, directoryBE, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem be_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryBE) ∧
+    "070245245" ∈ allowedNumberDigits (some directoryBE) ∧
+    "3270245245" ∈ allowedNumberDigits (some directoryBE) ∧
+    "106" ∈ allowedNumberDigits (some directoryBE) ∧
+    "107" ∈ allowedNumberDigits (some directoryBE) ∧
+    "108" ∈ allowedNumberDigits (some directoryBE) ∧
+    "1813" ∈ allowedNumberDigits (some directoryBE) ∧
+    "080032123" ∈ allowedNumberDigits (some directoryBE) := by
+  decide
+
+/-- Netherlands (`NL`): NVIC (UMC Utrecht) is professionals-only (`088 755 8000` and old
+    WHO `+31 30 274 88 88` excluded); public callers route to own GP (`huisarts`) or
+    `huisartsenpost` (`publicLineAvailable = false`, zero callable phone lines, explicit
+    `ifNoPublicLine`); `113 Zelfmoordpreventie` is the 24/7 crisis line (NOT ambulance!). -/
+def directoryNL : CountryDirectoryEntry :=
+  { countryCode := "NL"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Huisarts (GP); outside office hours the huisartsenpost"
+          kind := .fallbackService
+          numberNationalDigits := none
+          numberInternationalDigits := none
+          verified := false
+          sourceTier := .ownSite
+          is24h := some false
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call your own GP (huisarts), or outside office hours the huisartsenpost; in a life-threatening situation call 112. The NVIC advises only doctors and other professionals."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "113 Zelfmoordpreventie", numberNationalDigits := "113", verified := true } ] }
+
+theorem nl_directory_valid : validCountryEntry directoryNL := by
+  simp [validCountryEntry, directoryNL, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+
+/-- **Cross-European `113` Semantics & NVIC Exclusion Theorem (`NL` vs. `NO`)**:
+    In the Netherlands, `112` is medical emergency while `113` is suicide prevention
+    (whereas in Norway, `113` is the medical ambulance!), and BOTH NVIC's clinicians-only
+    `088 755 8000` and obsolete WHO `+31 30 274 88 88` are provably excluded. -/
+theorem nl_113_is_crisis_while_no_113_is_ambulance_and_nvic_excluded :
+    directoryNL.medicalEmergencyNumber = "112" ∧
+    directoryNO.medicalEmergencyNumber = "113" ∧
+    "113" ∈ allowedNumberDigits (some directoryNL) ∧
+    (callableLines directoryNL).isEmpty = true ∧
+    "0887558000" ∉ allowedNumberDigits (some directoryNL) ∧
+    "31302748888" ∉ allowedNumberDigits (some directoryNL) := by
+  decide
+
+/-- Luxembourg (`LU`): served 24/7 cross-border by Belgium's Centre Antipoisons via
+    domestic toll-free `8002 5500` (`numberInternationalDigits = none`), plus SOS Détresse `45 45 45`. -/
+def directoryLU : CountryDirectoryEntry :=
+  { countryCode := "LU"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Centre Antipoisons (Belgian Poison Centre, serving Luxembourg)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "80025500"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "SOS Détresse", numberNationalDigits := "454545", verified := true }
+      , { name := "SOS Détresse (English line)", numberNationalDigits := "454545", verified := true } ] }
+
+theorem lu_directory_valid : validCountryEntry directoryLU := by
+  simp [validCountryEntry, directoryLU, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem lu_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryLU) ∧
+    "80025500" ∈ allowedNumberDigits (some directoryLU) ∧
+    "454545" ∈ allowedNumberDigits (some directoryLU) := by
+  decide
+
+/-- Iceland (`IS`): 24/7 Landspítali Eitrunarmiðstöð (`543 2222` / `+354 543 2222`) +
+    Red Cross Hjálparsími `1717`, completing all 5 Nordic countries! -/
+def directoryIS : CountryDirectoryEntry :=
+  { countryCode := "IS"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Eitrunarmiðstöð / Poison Information Center, Landspítali"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "5432222"
+          numberInternationalDigits := some "3545432222"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Hjálparsími Rauða krossins 1717", numberNationalDigits := "1717", verified := true } ] }
+
+theorem is_directory_valid : validCountryEntry directoryIS := by
+  simp [validCountryEntry, directoryIS, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem is_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryIS) ∧
+    "5432222" ∈ allowedNumberDigits (some directoryIS) ∧
+    "3545432222" ∈ allowedNumberDigits (some directoryIS) ∧
+    "1717" ∈ allowedNumberDigits (some directoryIS) := by
+  decide
+
+/-- **All-5-Nordics Directory Completeness Theorem (`FI`, `SE`, `NO`, `DK`, `IS`)**:
+    Every one of the 5 Nordic countries has a valid directory with 24/7 verified public
+    poison-centre lines. -/
+theorem all_five_nordic_countries_valid :
+    validCountryEntry directoryFI ∧
+    validCountryEntry directorySE ∧
+    validCountryEntry directoryNO ∧
+    validCountryEntry directoryDK ∧
+    validCountryEntry directoryIS :=
+  ⟨fi_directory_valid, se_directory_valid, no_directory_valid, dk_directory_valid, is_directory_valid⟩
+
+/-! ## Canonical Czechia (CZ), Slovakia (SK), and Hungary (HU) Directories -/
+
+/-- Czechia (`CZ`): TIS Praha — two verified 24/7 lines (`224 91 92 93`, `224 91 54 02`)
+    + Linka první psychické pomoci (`116 123`). -/
+def directoryCZ : CountryDirectoryEntry :=
+  { countryCode := "CZ"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Toxikologické informační středisko (TIS) - Line 1"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "224919293"
+          numberInternationalDigits := some "420224919293"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Toxikologické informační středisko (TIS) - Line 2"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "224915402"
+          numberInternationalDigits := some "420224915402"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Linka první psychické pomoci", numberNationalDigits := "116123", verified := true } ] }
+
+theorem cz_directory_valid : validCountryEntry directoryCZ := by
+  simp [validCountryEntry, directoryCZ, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem cz_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryCZ) ∧
+    "224919293" ∈ allowedNumberDigits (some directoryCZ) ∧
+    "224915402" ∈ allowedNumberDigits (some directoryCZ) ∧
+    "116123" ∈ allowedNumberDigits (some directoryCZ) := by
+  decide
+
+/-- Slovakia (`SK`): NTIC Bratislava — two verified 24/7 lines (`02 5477 4166`, `0911 166 066`)
+    + Linka dôvery Nezábudka (`0800 800 566`). -/
+def directorySK : CountryDirectoryEntry :=
+  { countryCode := "SK"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Národné toxikologické informačné centrum (NTIC) - Landline"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0254774166"
+          numberInternationalDigits := some "421254774166"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Národné toxikologické informačné centrum (NTIC) - Mobile"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0911166066"
+          numberInternationalDigits := some "421911166066"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Linka dôvery Nezábudka", numberNationalDigits := "0800800566", verified := true } ] }
+
+theorem sk_directory_valid : validCountryEntry directorySK := by
+  simp [validCountryEntry, directorySK, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem sk_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directorySK) ∧
+    "0254774166" ∈ allowedNumberDigits (some directorySK) ∧
+    "0911166066" ∈ allowedNumberDigits (some directorySK) ∧
+    "0800800566" ∈ allowedNumberDigits (some directorySK) := by
+  decide
+
+/-- Hungary (`HU`): ETTSZ 'Mérgezés SOS' (`06 80 20 11 99` / `+36 80 20 11 99`, 24/7,
+    directory-verified) + LESZ (`116 123`). -/
+def directoryHU : CountryDirectoryEntry :=
+  { countryCode := "HU"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Egészségügyi Toxikológiai Tájékoztató Szolgálat (ETTSZ)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0680201199"
+          numberInternationalDigits := some "3680201199"
+          verified := true
+          sourceTier := .directory
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Magyar Lelki Elsősegély Telefonszolgálatok Szövetsége (LESZ)", numberNationalDigits := "116123", verified := true } ] }
+
+theorem hu_directory_valid : validCountryEntry directoryHU := by
+  simp [validCountryEntry, directoryHU, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem hu_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryHU) ∧
+    "0680201199" ∈ allowedNumberDigits (some directoryHU) ∧
+    "3680201199" ∈ allowedNumberDigits (some directoryHU) ∧
+    "116123" ∈ allowedNumberDigits (some directoryHU) := by
+  decide
+
+/-! ## Canonical Baltic Directories: Estonia (EE), Latvia (LV), Lithuania (LT) -/
+
+/-- Estonia (`EE`): Terviseamet Mürgistusteabekeskus (`16662` / `+372 794 3794`, 24/7) +
+    Eluliin Estonian (`655 8088`) and Russian (`655 5688`). -/
+def directoryEE : CountryDirectoryEntry :=
+  { countryCode := "EE"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Mürgistusteabekeskus (Terviseamet)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "16662"
+          numberInternationalDigits := some "3727943794"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Eluliin (Estonian)", numberNationalDigits := "6558088", verified := true }
+      , { name := "Eluliin (Russian)", numberNationalDigits := "6555688", verified := true } ] }
+
+theorem ee_directory_valid : validCountryEntry directoryEE := by
+  simp [validCountryEntry, directoryEE, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem ee_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryEE) ∧
+    "16662" ∈ allowedNumberDigits (some directoryEE) ∧
+    "3727943794" ∈ allowedNumberDigits (some directoryEE) ∧
+    "6558088" ∈ allowedNumberDigits (some directoryEE) ∧
+    "6555688" ∈ allowedNumberDigits (some directoryEE) := by
+  decide
+
+/-- Latvia (`LV`): unverified Rīga line withheld (`verified = false`, `publicLineAvailable = false`,
+    `ifNoPublicLine = some "Call 112."`) + Skalbes `116 123`. -/
+def directoryLV : CountryDirectoryEntry :=
+  { countryCode := "LV"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Saindēšanās un zāļu informācijas centrs"
+          kind := .publicPoisonLine
+          numberNationalDigits := none
+          numberInternationalDigits := none
+          verified := false
+          sourceTier := .ownSite
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call 112."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Skalbes - krīzes tālrunis", numberNationalDigits := "116123", verified := true } ] }
+
+theorem lv_directory_valid : validCountryEntry directoryLV := by
+  simp [validCountryEntry, directoryLV, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+
+theorem lv_fallback_112_and_crisis_allowed :
+    (callableLines directoryLV).isEmpty = true ∧
+    directoryLV.ifNoPublicLine.isSome = true ∧
+    "112" ∈ allowedNumberDigits (some directoryLV) ∧
+    "116123" ∈ allowedNumberDigits (some directoryLV) := by
+  decide
+
+/-- Lithuania (`LT`): FIRST formalized country exercising the international-only fallback
+    branch of `dialDigits` (`numberNationalDigits = none`, `numberInternationalDigits =
+    some "37052362052"`), excluding the malformed EAPCCT string `370852362052`. -/
+def ltPublicLine : DirectoryLine :=
+  { name := "Apsinuodijimų informacijos biuras"
+    kind := .publicPoisonLine
+    numberNationalDigits := none
+    numberInternationalDigits := some "37052362052"
+    verified := true
+    sourceTier := .directory
+    is24h := some true
+    openHours := none }
+
+def directoryLT : CountryDirectoryEntry :=
+  { countryCode := "LT"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines := [ltPublicLine]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Vilties linija", numberNationalDigits := "116123", verified := true } ] }
+
+theorem lt_directory_valid : validCountryEntry directoryLT := by
+  simp [validCountryEntry, directoryLT, ltPublicLine, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem lt_international_fallback_and_malformed_excluded :
+    dialDigits ltPublicLine = some "37052362052" ∧
+    "112" ∈ allowedNumberDigits (some directoryLT) ∧
+    "37052362052" ∈ allowedNumberDigits (some directoryLT) ∧
+    "116123" ∈ allowedNumberDigits (some directoryLT) ∧
+    "370852362052" ∉ allowedNumberDigits (some directoryLT) := by
+  decide
+
+/-! ## Canonical Mediterranean Directories: Greece (GR), Cyprus (CY), Malta (MT) -/
+
+/-- Greece (`GR`): Κέντρο Δηλητηριάσεων Athens (`210 779 3777` / `+30 210 779 3777`,
+    24/7, directory-verified) + Klimaka `1018`. -/
+def directoryGR : CountryDirectoryEntry :=
+  { countryCode := "GR"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Κέντρο Δηλητηριάσεων (Athens)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "2107793777"
+          numberInternationalDigits := some "302107793777"
+          verified := true
+          sourceTier := .directory
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "1018 - Suicide intervention line (Klimaka)", numberNationalDigits := "1018", verified := true } ] }
+
+theorem gr_directory_valid : validCountryEntry directoryGR := by
+  simp [validCountryEntry, directoryGR, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem gr_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryGR) ∧
+    "2107793777" ∈ allowedNumberDigits (some directoryGR) ∧
+    "302107793777" ∈ allowedNumberDigits (some directoryGR) ∧
+    "1018" ∈ allowedNumberDigits (some directoryGR) := by
+  decide
+
+/-- Cyprus (`CY`): unverified Cyprus Poison Centre (`publicLineAvailable = false`,
+    `ifNoPublicLine = some "Call 112."`) + Cyprus Samaritans (`8000 7773`). -/
+def directoryCY : CountryDirectoryEntry :=
+  { countryCode := "CY"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Cyprus Poison Centre"
+          kind := .publicPoisonLine
+          numberNationalDigits := none
+          numberInternationalDigits := none
+          verified := false
+          sourceTier := .ownSite
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call 112."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Cyprus Samaritans", numberNationalDigits := "80007773", verified := true } ] }
+
+theorem cy_directory_valid : validCountryEntry directoryCY := by
+  simp [validCountryEntry, directoryCY, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+
+theorem cy_fallback_112_and_samaritans_allowed :
+    (callableLines directoryCY).isEmpty = true ∧
+    directoryCY.ifNoPublicLine.isSome = true ∧
+    "112" ∈ allowedNumberDigits (some directoryCY) ∧
+    "80007773" ∈ allowedNumberDigits (some directoryCY) := by
+  decide
+
+/-- Malta (`MT`): SECOND formalized limited-hours country!
+    MNPC National Poisons Helpline `1774` / `+356 2559 4600`, open **08:00–20:00** daily
+    (`480..1200` min), with `outOfHoursInstruction`, plus Supportline `179` & Mental Health `1579`. -/
+def mtPublicLine : DirectoryLine :=
+  { name := "Malta National Poisons Centre – National Poisons Helpline"
+    kind := .publicPoisonLine
+    numberNationalDigits := some "1774"
+    numberInternationalDigits := some "35625594600"
+    verified := true
+    sourceTier := .directory
+    is24h := some false
+    openHours := some ⟨480, 1200, by omega⟩ }
+
+def directoryMT : CountryDirectoryEntry :=
+  { countryCode := "MT"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines := [mtPublicLine]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := some "Outside these hours go to a health centre or a hospital emergency department."
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Supportline 179", numberNationalDigits := "179", verified := true }
+      , { name := "Mental Health Helpline 1579", numberNationalDigits := "1579", verified := true } ] }
+
+theorem mt_directory_valid : validCountryEntry directoryMT := by
+  simp [validCountryEntry, directoryMT, mtPublicLine, dialDigits, poisonLines,
+    isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- **Malta Limited-Hours Theorem (08:00–20:00) & Strict Subset of Ireland's 08:00–22:00 Window**:
+    `mtPublicLine` is open iff `480 ≤ m < 1200`; whenever Malta is open, Ireland's window is
+    also open, while at `20:30` (`m = 1230`) Malta is closed and Ireland is open! -/
+theorem mt_open_hours_0800_to_2000_exact :
+    (∀ m : Nat, isLineOpen mtPublicLine m = some true ↔ (480 ≤ m ∧ m < 1200)) ∧
+    isLineOpen mtPublicLine 479 = some false ∧
+    isLineOpen mtPublicLine 480 = some true ∧
+    isLineOpen mtPublicLine 1199 = some true ∧
+    isLineOpen mtPublicLine 1200 = some false ∧
+    isLineOpen mtPublicLine 1230 = some false ∧
+    isLineOpen iePublicLine 1230 = some true := by
+  refine ⟨?_, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  intro m
+  simp [isLineOpen, mtPublicLine]
+
+theorem mt_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryMT) ∧
+    "1774" ∈ allowedNumberDigits (some directoryMT) ∧
+    "35625594600" ∈ allowedNumberDigits (some directoryMT) ∧
+    "179" ∈ allowedNumberDigits (some directoryMT) ∧
+    "1579" ∈ allowedNumberDigits (some directoryMT) := by
+  decide
+
+/-! ## Canonical Balkans & Eastern Directories: Croatia (HR), Slovenia (SI), Romania (RO), Bulgaria (BG) -/
+
+/-- Croatia (`HR`): IMI Zagreb Centar za kontrolu otrovanja (`01 2348 342` / `+385 1 2348 342`,
+    24/7, `alsoShowEmergencyNumber = true`), excluding the WHO/EAPCCT `+358` Finland misprint! -/
+def directoryHR : CountryDirectoryEntry :=
+  { countryCode := "HR"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Centar za kontrolu otrovanja (IMI Zagreb)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "012348342"
+          numberInternationalDigits := some "38512348342"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines :=
+      [ { name := "Centar za krizna stanja i prevenciju suicida, KBC Zagreb", numberNationalDigits := "012376470", verified := true } ] }
+
+theorem hr_directory_valid : validCountryEntry directoryHR := by
+  simp [validCountryEntry, directoryHR, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem hr_verified_numbers_allowed_and_finland_prefix_typo_excluded :
+    directoryHR.alsoShowEmergencyNumber = true ∧
+    "112" ∈ allowedNumberDigits (some directoryHR) ∧
+    "012348342" ∈ allowedNumberDigits (some directoryHR) ∧
+    "38512348342" ∈ allowedNumberDigits (some directoryHR) ∧
+    "012376470" ∈ allowedNumberDigits (some directoryHR) ∧
+    "35812348342" ∉ allowedNumberDigits (some directoryHR) := by
+  decide
+
+/-- Slovenia (`SI`): UKC Ljubljana is professionals-only (`publicLineAvailable = false`,
+    explicit `ifNoPublicLine`) + Samarijan `116 123`. -/
+def directorySI : CountryDirectoryEntry :=
+  { countryCode := "SI"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Center za klinično toksikologijo in farmakologijo, UKC Ljubljana"
+          kind := .professionalOnly
+          numberNationalDigits := none
+          numberInternationalDigits := none
+          verified := false
+          sourceTier := .directory
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call 112, or contact your doctor or the nearest emergency department; the Ljubljana poison centre's 24 h consultation line is for doctors."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Zaupni telefon Samarijan in Sopotnik", numberNationalDigits := "116123", verified := true } ] }
+
+theorem si_directory_valid : validCountryEntry directorySI := by
+  simp [validCountryEntry, directorySI, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+
+theorem si_professional_only_fallback_and_crisis_allowed :
+    (callableLines directorySI).isEmpty = true ∧
+    directorySI.ifNoPublicLine.isSome = true ∧
+    "112" ∈ allowedNumberDigits (some directorySI) ∧
+    "116123" ∈ allowedNumberDigits (some directorySI) := by
+  decide
+
+/-- Romania (`RO`): TOXAPEL Paediatric Poison Centre (`021 210 6282` / `+40 21 210 6282`,
+    24/7, `alsoShowEmergencyNumber = true` because paediatric-only) + Antisuicid `0800 801 200`. -/
+def directoryRO : CountryDirectoryEntry :=
+  { countryCode := "RO"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "TOXAPEL – Paediatric Poison Centre (Grigore Alexandrescu)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0212106282"
+          numberInternationalDigits := some "40212106282"
+          verified := true
+          sourceTier := .directory
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines :=
+      [ { name := "Alianța Română de Prevenție a Suicidului - Antisuicid", numberNationalDigits := "0800801200", verified := true } ] }
+
+theorem ro_directory_valid : validCountryEntry directoryRO := by
+  simp [validCountryEntry, directoryRO, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem ro_verified_numbers_allowed :
+    directoryRO.alsoShowEmergencyNumber = true ∧
+    "112" ∈ allowedNumberDigits (some directoryRO) ∧
+    "0212106282" ∈ allowedNumberDigits (some directoryRO) ∧
+    "40212106282" ∈ allowedNumberDigits (some directoryRO) ∧
+    "0800801200" ∈ allowedNumberDigits (some directoryRO) := by
+  decide
+
+/-- Bulgaria (`BG`): UMBALSM N. I. Pirogov is professionals-only (`publicLineAvailable = false`,
+    `ifNoPublicLine = some "Call 112."`), and the unverified directory-only BRC crisis line
+    `0800 114 66` (`verified = false`) is PROVABLY EXCLUDED from the telephone allowlist! -/
+def directoryBG : CountryDirectoryEntry :=
+  { countryCode := "BG"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "National Toxicological Information Centre, UMBALSM N. I. Pirogov"
+          kind := .professionalOnly
+          numberNationalDigits := none
+          numberInternationalDigits := none
+          verified := false
+          sourceTier := .directory
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call 112."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "BRC hotline for psychosocial support", numberNationalDigits := "080011466", verified := false } ] }
+
+theorem bg_directory_valid : validCountryEntry directoryBG := by
+  simp [validCountryEntry, directoryBG, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+
+theorem bg_unverified_brc_080011466_excluded :
+    (callableLines directoryBG).isEmpty = true ∧
+    "112" ∈ allowedNumberDigits (some directoryBG) ∧
+    "080011466" ∉ allowedNumberDigits (some directoryBG) := by
+  decide
+
+/-! ## Master All-32-Country European Directory Completeness & Safety Theorems -/
+
+/-- Complete canonical list of ALL 32 European countries in `data/poison_centres.json`
+    (all 27 EU member states + Switzerland, Liechtenstein, Norway, Iceland, and the UK). -/
+def allEuropeanDirectories : List CountryDirectoryEntry :=
+  [ directoryDE, directoryAT, directoryCH, directoryLI
+  , directoryFI, directorySE, directoryNO, directoryDK, directoryIS
+  , directoryGB, directoryIE
+  , directoryFR, directoryIT, directoryES, directoryPT
+  , directoryBE, directoryNL, directoryLU
+  , directoryPL, directoryCZ, directorySK, directoryHU
+  , directoryEE, directoryLV, directoryLT
+  , directoryGR, directoryCY, directoryMT
+  , directoryHR, directorySI, directoryRO, directoryBG ]
+
+/-- **Master Theorem 1 — Exact 32-Country Completeness**:
+    All 32 European countries are represented with pairwise-distinct ISO alpha-2 country codes. -/
+theorem all_32_european_countries_count_and_unique :
+    allEuropeanDirectories.length = 32 ∧
+    (allEuropeanDirectories.map (·.countryCode)).Nodup := by
+  decide
+
+/-- **Master Theorem 2 — Universal Directory Validity Across All 32 Countries**:
+    Every single one of the 32 European country records satisfies `validCountryEntry`. -/
+theorem all_32_european_countries_valid :
+    ∀ c ∈ allEuropeanDirectories, validCountryEntry c := by
+  intro c hc
+  simp only [allEuropeanDirectories, List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact dach_directories_valid (.DE none)
+  · exact dach_directories_valid .AT
+  · exact dach_directories_valid .CH
+  · exact dach_directories_valid .LI
+  · exact fi_directory_valid
+  · exact se_directory_valid
+  · exact no_directory_valid
+  · exact dk_directory_valid
+  · exact is_directory_valid
+  · exact gb_directory_valid
+  · exact ie_directory_valid
+  · exact fr_directory_valid
+  · exact it_directory_valid
+  · exact es_directory_valid
+  · exact pt_directory_valid
+  · exact be_directory_valid
+  · exact nl_directory_valid
+  · exact lu_directory_valid
+  · exact pl_directory_valid
+  · exact cz_directory_valid
+  · exact sk_directory_valid
+  · exact hu_directory_valid
+  · exact ee_directory_valid
+  · exact lv_directory_valid
+  · exact lt_directory_valid
+  · exact gr_directory_valid
+  · exact cy_directory_valid
+  · exact mt_directory_valid
+  · exact hr_directory_valid
+  · exact si_directory_valid
+  · exact ro_directory_valid
+  · exact bg_directory_valid
+
+/-- **Master Theorem 3 — Universal Actionability & Emergency-Number Guarantee Across All 32 Countries**:
+    In EVERY European country in the directory, a caller is guaranteed either a verified
+    public poison line OR an explicit fallback instruction, AND both `"112"` and the
+    country's medical emergency number are in the allowlist. -/
+theorem all_32_european_countries_always_actionable :
+    ∀ c ∈ allEuropeanDirectories,
+      ((poisonLines c).isEmpty = false ∨ c.ifNoPublicLine.isSome = true) ∧
+      "112" ∈ allowedNumberDigits (some c) ∧
+      c.medicalEmergencyNumber ∈ allowedNumberDigits (some c) := by
+  intro c hc
+  exact ⟨valid_country_always_actionable c (all_32_european_countries_valid c hc),
+         emergency_112_always_allowed (some c),
+         medical_emergency_always_allowed c⟩
 
 end ToxRules.Routing

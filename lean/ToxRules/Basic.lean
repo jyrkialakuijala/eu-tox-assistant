@@ -429,10 +429,10 @@ inductive DACHJurisdiction where
   | LI                                       -- Principality of Liechtenstein
   deriving DecidableEq, Repr, BEq
 
-/-- European jurisdiction hierarchy: DACH+LI, all four mainland Nordic countries
-    (FI, SE, NO, DK), the UK (GB), France (FR), Italy (IT), Spain (ES),
-    Portugal (PT), and Poland (PL) are formalized first-class clinical rule sets
-    (14 countries), with extension points for other EU/EEA countries. -/
+/-- Complete European jurisdiction hierarchy covering ALL 32 countries in
+    `data/poison_centres.json` (all 27 EU member states plus Switzerland,
+    Liechtenstein, Norway, Iceland, and the United Kingdom) as first-class
+    formalized clinical rule sets. -/
 inductive EuropeanJurisdiction where
   | dach (j : DACHJurisdiction)
   | fi
@@ -445,6 +445,24 @@ inductive EuropeanJurisdiction where
   | es
   | pt
   | pl
+  | ie
+  | be
+  | nl
+  | lu
+  | is
+  | cz
+  | sk
+  | hu
+  | ee
+  | lv
+  | lt
+  | gr
+  | cy
+  | mt
+  | hr
+  | si
+  | ro
+  | bg
   | euOther (isoAlpha2 : String)
   | unknown
   deriving DecidableEq, Repr, BEq

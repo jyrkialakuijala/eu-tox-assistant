@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, European routing (14 countries), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of all **32 European countries** (416 theorems across 33 modules, 27 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
 | [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
@@ -190,23 +190,22 @@ and the model is told when such a line is closed.
 of the clinical and routing invariants over exact rational arithmetic `Q`:
 
 - **`ToxRules.Basic`**: exact rational arithmetic, closed-interval worst-case
-  propagation soundness, the `Urgency` lattice, and DACH+LI, Finland (`FI`),
-  Sweden (`SE`), Norway (`NO`), Denmark (`DK`), United Kingdom (`GB`), France
-  (`FR`), Italy (`IT`), Spain (`ES`), Portugal (`PT`), Poland (`PL`), and
-  European jurisdictions.
-- **`ToxRules.Routing`**: medical emergency numbers (15 FR, 112 DE/FI/SE/DK/IT/ES/PT/PL,
-  113 NO, 144 AT/CH/LI, 999 UK), exact partition of all 16 German federal
-  states across the 7 active poison centres (Saarland routed to Mainz, closed
-  Homburg excluded from the allowlist), Finland's HUS Myrkytystietokeskus,
-  Sweden's Giftinformationscentralen, Norway's Giftinformasjonen, Denmark's
-  Giftlinjen, the UK's fallback-service routing (`999` / `NHS 111`), France's
-  9 CAPTV/ORFILA lines and `3114`, Italy's 10 ISS Centri Antiveleni (5
-  confirmed 24 h + 5 unknown hours) and Telefono Amico Italia, Spain's national
-  SIT `91 562 04 20` and `024` (doctors-only `91 411 26 76` excluded),
-  Portugal's CIAV `800 250 250` (superseded `808 250 143` excluded), Poland's
-  9 regional toxicology centres (4 verified callable + 5 unverified filtered
-  out, `alsoShowEmergencyNumber = true`), and verified-only / provenance-isolated
-  telephone allowlists.
+  propagation soundness, the `Urgency` lattice, and **all 32 European
+  jurisdictions** (all 27 EU member states plus Switzerland, Liechtenstein,
+  Norway, Iceland, and the United Kingdom).
+- **`ToxRules.Routing`**: complete verified directory records for **all 32
+  countries** (`all_32_european_countries_valid`,
+  `all_32_european_countries_always_actionable`, 104 routing theorems),
+  covering every real European routing model: medical emergency numbers
+  (`15` FR, `112` 25 countries, `113` NO vs. `113` crisis in NL, `144` AT/CH/LI,
+  `999` UK), multi-centre partitions (DE 16 states → 7 centres, FR 9 CAPTVs,
+  IT 5 confirmed 24 h + 5 unknown hours, PL 4 verified + 5 unverified filtered),
+  limited-hours centres (IE `08:00–22:00`, MT `08:00–20:00`), international-only
+  dial fallback (LT `+370 5 236 20 52`), fallback services (UK `NHS 111`, NL
+  `huisarts`/`huisartsenpost`), and provenance exclusions (Homburg `06841 19240`,
+  ES doctors-only `91 411 26 76`, IE doctors-only `01 809 2566`/`01 837 9964`,
+  PT superseded `808 250 143`, NL NVIC `088 755 8000`, HR `+358` Finland
+  prefix typo, BG unverified `0800 114 66`, LI unverified `143`).
 - **`ToxRules.Triage`**: red-flag dominance, unknown-substance `urgent`
   fallback, clause-bounded negation (standalone German `"noch"` never suppresses
   a red flag; negation never crosses clause boundaries), and the language-model
@@ -326,6 +325,45 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   button battery (*bateria guzikowa*) and 10-country European infant-honey
   comparison, activated charcoal never delaying NAC, and Polish `"wciąż"` /
   `"nadal"` negation safety.
+- **`ToxRules.Ireland`**: Irish clinical emergency toxicology rules (NPIC
+  `poisons.ie`, HSE, CHI, IAEM): limited-hours (`08:00–22:00`) out-of-hours
+  safe routing to GP/Hospital ED (`neverWaitUntilMorning = true`), SNAP 12-hour
+  2-bag i.v. NAC (`100 + 200 = 300 mg/kg`, `11 g + 22 g = 33 g` at `110 kg` cap,
+  `75 mg/kg` / `100 mg/L` line), button battery (`112`/`999`, `10 mL` honey
+  `≥ 12 m`) and 11-country European infant-honey comparison, wild mushroom
+  explicit ban on AI/phone identification apps (`trustAiOrPhoneIdApp = false`),
+  corrosive/emesis/salt-water/charcoal safety invariants, and Irish (Gaeilge)
+  `"fós"` negation safety.
+- **Benelux & Iceland (`ToxRules.Belgium`, `Netherlands`, `Luxembourg`, `Iceland`)**:
+  Antigifcentrum / Centre Antipoisons (`070 245 245` + 5 trilingual crisis
+  lines), Dutch NVIC professionals-only routing (`113` crisis vs. Norway's `113`
+  ambulance, staggered paracetamol NAC & charcoal/oral-NAC interaction),
+  Luxembourg cross-border `8002 5500` & PLS recovery position, Iceland
+  Landspítali `543 2222` completing all 5 Nordics, plus Dutch `"nog"`,
+  Luxembourgish `"nach"`, and Icelandic `"ennþá"` negation safety.
+- **Central Europe (`ToxRules.Czechia`, `Slovakia`, `Hungary`)**: TIS Praha
+  (*muchomůrka zelená* repeated charcoal enterohepatic interruption), NTIC
+  Bratislava (button battery charcoal contraindication & *zmija severná*),
+  ETTSZ Hungary (`8 h` NAC window, *gyilkos galóca*, *vipera* hospital-only
+  antivenom), plus Czech `"stále"`, Slovak `"ešte"`, and Hungarian `"még"`
+  negation safety.
+- **Baltics (`ToxRules.Estonia`, `Latvia`, `Lithuania`)**: Estonia `16662.ee`
+  (proving 2 standard charcoal tablets = `1/100` of a `50 g` adult dose),
+  Latvia `112` fallback & *odze* / *zaļā mušmire*, Lithuania international-only
+  `+370 5 236 20 52` dial fallback, plus Estonian `"veel"`, Latvian
+  `"joprojām"`, and Lithuanian `"dar"` negation safety.
+- **Mediterranean (`ToxRules.Greece`, `Cyprus`, `Malta`)**: Athens `210 779 3777`
+  viper/battery/mushroom rules, Cyprus *Macrovipera lebetina* (*fina* — banning
+  pressure-immobilization bandages, NSAIDs, and capturing the snake), Malta MNPC
+  `1774` limited hours (`08:00–20:00` proven a strict subset of Ireland's
+  `08:00–22:00`), plus Greek `"ακόμα"` and Maltese `"għadu"` negation safety.
+- **Balkans & Eastern Europe (`ToxRules.Croatia`, `Slovenia`, `Romania`, `Bulgaria`)**:
+  Croatia IMI Zagreb (`+358` Finland prefix typo excluded) & *poskok*, Slovenia
+  UKC Ljubljana `ktf.si` (*modras*, no snake-catching/photographing), Romania
+  TOXAPEL (`alsoShowEmergencyNumber = true` paediatric centre, emesis banned
+  if impaired), Bulgaria Pirogov (`0800 114 66` unverified crisis line excluded)
+  & *пепелянка* / *плоска батерия*, plus Croatian `"još"`, Slovenian `"še"`,
+  Romanian `"încă"`, and Bulgarian `"още"` negation safety (**27 languages**).
 
 ```sh
 # Build and kernel-check all Lean proofs

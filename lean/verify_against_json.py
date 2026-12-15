@@ -135,11 +135,26 @@ def verify_routing() -> int:
     by_code = {c["country_code"]: c for c in pc["countries"]}
     checked = 0
 
-    # Medical emergency numbers
-    expected_med = {"DE": "112", "AT": "144", "CH": "144", "LI": "144", "FI": "112", "SE": "112", "DK": "112", "GB": "999", "IT": "112", "ES": "112", "PT": "112", "PL": "112"}
+    # Medical emergency numbers for ALL 32 European countries in poison_centres.json
+    check(len(by_code) == 32, f"Expected 32 countries in poison_centres.json, found {len(by_code)}")
+    expected_med = {
+        "DE": "112", "AT": "144", "CH": "144", "LI": "144",
+        "FI": "112", "SE": "112", "DK": "112", "IS": "112",
+        "GB": "999", "IE": "112",
+        "IT": "112", "ES": "112", "PT": "112",
+        "BE": "112", "NL": "112", "LU": "112",
+        "PL": "112", "CZ": "112", "SK": "112", "HU": "112",
+        "EE": "112", "LV": "112", "LT": "112",
+        "GR": "112", "CY": "112", "MT": "112",
+        "HR": "112", "SI": "112", "RO": "112", "BG": "112",
+    }
     for code, num in expected_med.items():
         actual = by_code[code]["medical_emergency_number"]
         check(actual == num, f"{code} medical_emergency_number: expected {num}, JSON={actual}")
+        checked += 1
+    # Verify every single country code in poison_centres.json has a `directoryXX` definition in Routing.lean
+    for code in by_code:
+        check(f"def directory{code} " in lean_src, f"Missing Lean directory{code} in Routing.lean")
         checked += 1
 
     # German 7 poison centres & 16 federal states
@@ -195,21 +210,38 @@ def verify_routing() -> int:
         check(f'some "{expected_nat}"' in lean_src and f'some "{expected_intl}"' in lean_src, f"Lean {code} digits")
         checked += 2
 
-    # Crisis lines verification flags in DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, and PL
+    # Crisis lines verification flags across ALL 32 European countries
     for code, num, ver in [("DE", "08001110111", True), ("DE", "08001110222", True), ("DE", "116123", True),
                            ("AT", "142", True), ("CH", "143", True), ("LI", "143", False),
                            ("FI", "0925250111", True), ("FI", "0925250112", True), ("FI", "0925250116", True),
                            ("SE", "90101", True),
                            ("NO", "116123", True), ("NO", "22400040", True),
-                           ("DK", "70201201", True),
+                           ("DK", "70201201", True), ("IS", "1717", True),
                            ("GB", "116123", True),
                            ("FR", "3114", True),
                            ("IT", "0223272327", True),
                            ("ES", "024", True),
                            ("PT", "808242424", True), ("PT", "213544545", True),
-                           ("PL", "116123", True)]:
+                           ("PL", "116123", True),
+                           ("IE", "116123", True), ("IE", "1800247247", True),
+                           ("BE", "106", True), ("BE", "107", True), ("BE", "108", True), ("BE", "1813", True), ("BE", "080032123", True),
+                           ("NL", "113", True),
+                           ("LU", "454545", True),
+                           ("CZ", "116123", True),
+                           ("SK", "0800800566", True),
+                           ("HU", "116123", True),
+                           ("EE", "6558088", True), ("EE", "6555688", True),
+                           ("LV", "116123", True),
+                           ("LT", "116123", True),
+                           ("GR", "1018", True),
+                           ("CY", "80007773", True),
+                           ("MT", "179", True), ("MT", "1579", True),
+                           ("HR", "012376470", True),
+                           ("SI", "116123", True),
+                           ("RO", "0800801200", True),
+                           ("BG", "080011466", False)]:
         matches = [cl for cl in by_code[code].get("crisis_lines", []) if digits_of(cl["number_national"]) == num]
-        check(len(matches) == 1 and matches[0]["verified"] is ver, f"{code} crisis line {num} verified={ver}")
+        check(len(matches) >= 1 and all(m["verified"] is ver for m in matches), f"{code} crisis line {num} verified={ver}")
         checked += 1
 
     # Finland (FI) HUS Myrkytystietokeskus poison lines
@@ -325,6 +357,43 @@ def verify_routing() -> int:
         checked += 1
     check(all(l["number_national"] is None and l["number_international"] is None for l in pl_unver), "PL unverified lines have null numbers")
     checked += 4
+
+    # Ireland (IE) limited-hours 08:00-22:00 NPIC line, out_of_hours_instruction & dual doctors-line exclusion
+    ie = by_code["IE"]
+    ie_lines = ie["lines"]
+    check(len(ie_lines) == 1, "IE has 1 public NPIC line")
+    check(digits_of(ie_lines[0]["number_national"]) == "018092166" and digits_of(ie_lines[0]["number_international"]) == "35318092166", "IE NPIC digits")
+    check(ie_lines[0]["is_24h"] is False and ie_lines[0]["open_hours"]["from"] == "08:00" and ie_lines[0]["open_hours"]["until"] == "22:00", "IE 08:00-22:00 open_hours")
+    check(bool(ie["out_of_hours_instruction"]["text"]) and ie["out_of_hours_instruction"]["verified"] is True, "IE out_of_hours_instruction verified")
+    check("01 809 2566" in ie["provenance"] and "01 837 9964" in ie["provenance"], "IE provenance documents both doctors-only lines")
+    check('openHours := some ⟨480, 1320' in lean_src and '"018092566" ∉' in lean_src and '"018379964" ∉' in lean_src, "Lean IE hours & exclusions")
+    checked += 6
+
+    # Remaining 17 countries (BE, NL, LU, IS, CZ, SK, HU, EE, LV, LT, GR, CY, MT, HR, SI, RO, BG)
+    for code in ["BE", "NL", "LU", "IS", "CZ", "SK", "HU", "EE", "LV", "LT", "GR", "CY", "MT", "HR", "SI", "RO", "BG"]:
+        c = by_code[code]
+        for line in c["lines"]:
+            if line["verified"]:
+                nat = digits_of(line["number_national"])
+                intl = digits_of(line["number_international"])
+                if nat:
+                    check(f'some "{nat}"' in lean_src, f"Lean {code} national digits {nat}")
+                if intl:
+                    check(f'some "{intl}"' in lean_src, f"Lean {code} intl digits {intl}")
+                checked += 1
+        if not c["public_line_available"]:
+            check(bool(c["if_no_public_line"]), f"{code} public_line_available=false has if_no_public_line")
+            checked += 1
+
+    # Specific cross-checks on edge-case countries:
+    # NL 113 crisis & NVIC exclusion; LT intl-only; MT 08:00-20:00; HR +358 typo exclusion; BG 080011466 exclusion
+    check('"0887558000" ∉' in lean_src and '"31302748888" ∉' in lean_src, "Lean NL NVIC exclusions")
+    check('numberNationalDigits := none\n    numberInternationalDigits := some "37052362052"' in lean_src, "Lean LT intl-only")
+    check(by_code["MT"]["lines"][0]["open_hours"]["from"] == "08:00" and by_code["MT"]["lines"][0]["open_hours"]["until"] == "20:00", "MT JSON 08:00-20:00")
+    check('openHours := some ⟨480, 1200' in lean_src, "Lean MT 08:00-20:00")
+    check('"35812348342" ∉' in lean_src and by_code["HR"]["also_show_emergency_number"] is True, "HR +358 typo exclusion & alsoShow")
+    check('"080011466" ∉' in lean_src and by_code["RO"]["also_show_emergency_number"] is True, "BG 080011466 exclusion & RO alsoShow")
+    checked += 6
 
     return checked
 
@@ -506,6 +575,46 @@ def verify_poland() -> int:
     return checked
 
 
+def verify_ireland() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Ireland.lean")
+    checked = 0
+    p_low = ref["substances"]["paracetamol"]["dose_bands"]["bands"][0]["upper"]["value"]
+    check(Fraction(str(p_low)) == Fraction(75, 1_000_000), "JSON paracetamol 75 mg/kg")
+    check("def ieParacetamolAssessPerKg : Q := mgPerKg 75" in lean_src, "Lean IE 75 mg/kg")
+    check("def ieNomogramLine4h         : Q := mgPerL 100" in lean_src, "Lean IE 100 mg/L line")
+    check("trustAiOrPhoneIdApp := false" in lean_src and "irish_fos_never_negates" in lean_src, "Lean IE AI-app ban & Gaeilge fos")
+    checked += 4
+    return checked
+
+
+def verify_remaining_europe() -> int:
+    checked = 0
+    expected_theorems = [
+        ("Belgium.lean", "dutch_nog_never_negates"),
+        ("Netherlands.lean", "nl_paracetamol_nac_invariants"),
+        ("Luxembourg.lean", "luxembourgish_nach_never_negates"),
+        ("Iceland.lean", "icelandic_enntha_never_negates"),
+        ("Czechia.lean", "czech_stale_never_negates"),
+        ("Slovakia.lean", "slovak_este_never_negates"),
+        ("Hungary.lean", "hungarian_meg_never_negates"),
+        ("Estonia.lean", "estonian_veel_never_negates"),
+        ("Latvia.lean", "latvian_joprojam_never_negates"),
+        ("Lithuania.lean", "lithuanian_dar_never_negates"),
+        ("Greece.lean", "greek_akoma_never_negates"),
+        ("Cyprus.lean", "cy_fina_viper_safety_invariants"),
+        ("Malta.lean", "maltese_ghadu_never_negates"),
+        ("Croatia.lean", "croatian_jos_never_negates"),
+        ("Slovenia.lean", "slovenian_se_never_negates"),
+        ("Romania.lean", "romanian_inca_never_negates"),
+        ("Bulgaria.lean", "bulgarian_oshte_never_negates"),
+    ]
+    for fname, thm in expected_theorems:
+        check(f"theorem {thm}" in read_lean(fname), f"{fname} missing theorem {thm}")
+        checked += 1
+    return checked
+
+
 def main() -> None:
     bm = verify_body_mass()
     da = verify_dose_assessment()
@@ -521,10 +630,12 @@ def main() -> None:
     es = verify_spain()
     pt = verify_portugal()
     pl = verify_poland()
-    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl
-    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks: "
-          f"KiGGS rows: {bm}, dose/nomogram/PSS checks: {da}, routing checks: {rt}, triage checks: {tr}, "
-          f"FI: {fi}, SE: {se}, NO: {no}, DK: {dk}, UK: {uk}, FR: {fr}, IT: {it}, ES: {es}, PT: {pt}, PL: {pl}).")
+    ie = verify_ireland()
+    eu17 = verify_remaining_europe()
+    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl + ie + eu17
+    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across all 32 European countries: "
+          f"KiGGS: {bm}, dose/PSS: {da}, routing: {rt}, triage: {tr}, "
+          f"country modules: {fi+se+no+dk+uk+fr+it+es+pt+pl+ie+eu17}).")
 
 
 if __name__ == "__main__":
