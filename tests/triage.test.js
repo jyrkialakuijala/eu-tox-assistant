@@ -71,8 +71,8 @@ test("every topic and route has title or label, watch_for and known keyword lang
 
 test("no text names an emergency number literally; {emergency} is the only placeholder", () => {
   const { red_flags: flags, routes, topics, general_rules: rules, fallback, urgency_levels: levels, out_of_scope: outOfScope } = knowledgeBase;
-  const strip = ({ keywords, sources, ...rest }) => rest;
-  const text = JSON.stringify([flags.map(strip), routes.map(strip), topics.map(strip), rules, strip(fallback), levels, Object.values(outOfScope).map(strip)]);
+  const strip = ({ keywords, sources, source_check: sourceCheck, ...rest }) => rest;
+  const text = JSON.stringify([flags.map(strip), routes.map(strip), topics.map(strip), strip(rules), strip(fallback), levels, Object.values(outOfScope).map(strip)]);
   assert.doesNotMatch(text, /(?<![\d.,])(110|112|113|118|144|999|911)(?![\d.,])/);
   const placeholders = new Set(text.match(/\{[^{}"]*\}/g));
   assert.deepEqual([...placeholders], ["{emergency}"]);

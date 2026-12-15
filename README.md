@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `tests/` | 194 tests, among them 110 German and English triage scenarios. |
+| `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
 ## Run
 
@@ -154,8 +154,16 @@ and the model is told when such a line is closed.
 
 ## Known limits
 
-- The first aid texts are unreviewed, and their sources are named without
-  URLs or dates.
+- The first aid texts are unreviewed by a clinician. On 2026-12-15 a language
+  model compared every entry with fetched pages of poison centres and public
+  health bodies (128 source records, stored with each entry) and changed the
+  texts where a source from Germany, Austria or Switzerland contradicted them.
+  Each entry lists the statements that no fetched page confirmed. This does
+  not replace the clinical review.
+- Poison centres disagree among themselves on some points, for example how
+  much to drink after swallowing a corrosive and whether to give a defoamer
+  before calling. The texts take the cautious reading; a reviewer must settle
+  these.
 - Most thresholds rest on United States and United Kingdom guidance. Sources
   from Germany, Austria and Switzerland are recorded next to them
   (`regional_guidance`), and a test checks that the paracetamol and iron

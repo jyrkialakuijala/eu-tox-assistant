@@ -56,7 +56,7 @@ test("telephone number check", () => {
   assert.equal(unknown("Rufen Sie 116 117 an."), true, "a real number of another service that the directory does not allow");
   assert.equal(unknown("Rufen Sie 4343 406 an."), true, "digits that occur in an allowed number, rearranged");
   assert.equal(unknown("Give 10 mL every 10 minutes, at most 6 times, for 15 minutes."), false, "small quantities");
-  assert.equal(unknown("ESPGHAN 2021 recommends this."), false, "a number that stands in the knowledge base");
+  assert.equal(unknown("Published in 2021."), true, "digits of source URLs and dates are not quantities of the knowledge base");
   assert.equal(hasUnknownTelephoneNumber("20 Tabletten zu 500 mg", allowed, new Set(["500"])), false, "a known quantity");
   assert.equal(hasUnknownTelephoneNumber("20 Tabletten zu 500 mg", allowed, new Set()), true);
   assert.equal(unknown("Symptoms can appear after 6-12 hours or 24 h."), false);
@@ -96,6 +96,14 @@ test("crisis lines reach the model only for an intentional ingestion", () => {
   const bulgaria = buildContextMessage({ language: "en", countryEntry: findCountry(directory, "BG"), deterministic: intentional });
   assert.match(bulgaria, /No emotional support line is recorded/);
   assert.doesNotMatch(context(plain), /"trace"/, "the keyword trace is not sent to the model");
+});
+
+test("source records and review bookkeeping are not sent to the model", () => {
+  const prompt = buildSystemPrompt(knowledgeBase);
+  assert.doesNotMatch(prompt, /https:\/\/|source_check|source_quote|not_confirmed_by_a_source/);
+  assert.match(prompt, /Knopfbatterie/);
+  assert.ok(knowledgeBase.topics.every((topic) => topic.sources.length > 0 && topic.sources.every((source) => /^https:\/\//.test(source.url) && source.issuer)));
+  assert.ok(knowledgeBase.topics.every((topic) => topic.source_check?.checked_on));
 });
 
 test("the prompt names the review state of the knowledge base", () => {

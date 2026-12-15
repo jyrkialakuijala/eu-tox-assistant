@@ -25,6 +25,14 @@ const REPLY_SCHEMA = {
   additionalProperties: false,
 };
 
+// The knowledge base as the model reads it: without the source records and
+// review bookkeeping, whose URLs and quotes are not advice (and whose digits
+// must not count as quantities the model may repeat).
+const NOT_FOR_MODEL = new Set(["sources", "source_check", "source_fields", "review"]);
+export function forModel(knowledgeBase) {
+  return JSON.stringify(knowledgeBase, (key, value) => (NOT_FOR_MODEL.has(key) ? undefined : value));
+}
+
 export function buildSystemPrompt(knowledgeBase) {
   const reviewed = knowledgeBase.review?.state === "reviewed";
   const contentStatus = reviewed
@@ -59,7 +67,7 @@ Output: a JSON object with
 - topic_ids: ids of the knowledge base topics you relied on.
 
 Knowledge base (JSON):
-${JSON.stringify(knowledgeBase)}`;
+${forModel(knowledgeBase)}`;
 }
 
 // Text about the person's country for the model. Built from structured
@@ -111,7 +119,7 @@ export function buildContextMessage({ language, countryEntry, deterministic, now
 // Standalone numbers of three digits or more that occur in the knowledge base
 // (quantities such as "100 to 120 per minute"); the model may repeat those.
 export function knowledgeBaseQuantities(knowledgeBase) {
-  return new Set(JSON.stringify(knowledgeBase).match(/\d{3,}/g) ?? []);
+  return new Set(forModel(knowledgeBase).match(/\d{3,}/g) ?? []);
 }
 
 // True when the reply contains something that looks like a telephone number
