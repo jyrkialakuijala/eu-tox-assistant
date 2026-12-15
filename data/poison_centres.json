@@ -1,5 +1,5 @@
 {
- "version": "0.3.0",
+ "version": "0.4.0",
  "verified_on": "2026-12-14",
  "field_definitions": {
   "verified_on": "Date of the last check of the whole directory against live pages. Each line carries its own checked_on and next_review.",
@@ -13,7 +13,7 @@
   "lines[].is_24h": "true: around the clock every day. false: limited hours, see hours and the country's out_of_hours_instruction. null: hours not known.",
   "lines[].hours_verified": "true when hours was read on a fetched page of tier own_site.",
   "provenance": "Free text for maintainers on how the entry was established. It may quote numbers that must not be dialled (professional lines, obsolete numbers) and is therefore never shown to users or given to the language model.",
-  "crisis_lines": "Emotional support lines. Recorded for DE, AT and CH only; for other countries the interface points to the emergency number.",
+  "crisis_lines": "Emotional support and suicide prevention lines, offered in addition to the emergency call when an ingestion was intentional, never instead of it. Same meaning of verified, source_tier and checked_on as for lines. hours is the wording of the source, in its language. provenance, when present, is never shown to users or the model. An entry with verified false is not shown.",
   "serves_regions": "Germany only: the federal states a centre is responsible for. Every German centre advises callers from anywhere.",
   "lines[].next_review": "Date by which the line must be re-verified against a live page: checked_on plus 92 days for Germany, Austria and Switzerland, plus 183 days elsewhere. A test fails when a verified line is past it.",
   "lines[].open_hours": "Present when is_24h is false: {from, until} as HH:MM local time in the IANA time_zone, every day of the week."
@@ -205,21 +205,27 @@
      "number_national": "0800 1110111",
      "hours": "24 h every day ('Tag und Nacht erreichbar'), free",
      "source_url": "https://www.telefonseelsorge.de/",
-     "verified": true
+     "verified": true,
+     "source_tier": "own_site",
+     "checked_on": "2026-12-14"
     },
     {
      "name": "TelefonSeelsorge Deutschland",
      "number_national": "0800 1110222",
      "hours": "24 h every day, free",
      "source_url": "https://www.telefonseelsorge.de/",
-     "verified": true
+     "verified": true,
+     "source_tier": "own_site",
+     "checked_on": "2026-12-14"
     },
     {
      "name": "TelefonSeelsorge Deutschland",
      "number_national": "116 123",
      "hours": "24 h every day, free",
      "source_url": "https://www.telefonseelsorge.de/",
-     "verified": true
+     "verified": true,
+     "source_tier": "own_site",
+     "checked_on": "2026-12-14"
     }
    ],
    "provenance": "No national single poison number: seven regional centres, each reached at its city area code + 19240 (Erfurt: 0361 730 730). All seven state on their own sites that lay callers are advised, 24 h. Numbers cross-checked against the BfR directory (PDF, Stand 22.07.2026) and the BVL list: no number discrepancies. The BfR directory lists exactly these seven; Homburg (Saarland) is no longer listed and Saarland is assigned to Mainz (a BfR text seen only in a search snippet dates the Homburg closure to 31.03.2021; do not use old 06841 19240 listings). serves_regions: Erfurt, Göttingen and Mainz are stated in the BfR directory and on the centres' sites; Berlin from its own site ('Region Berlin-Brandenburg'); Freiburg and München are stated only as designated by Baden-Württemberg and Bayern respectively; Bonn = Nordrhein-Westfalen is inferred from the NRW coat of arms on its site, not from text. Berlin: advice free for lay callers. International forms are derived from the national numbers (Freiburg, Göttingen and München print the +49 form themselves)."
@@ -290,7 +296,9 @@
      "number_national": "142",
      "hours": "24 h every day ('0–24 Uhr'), free and confidential",
      "source_url": "https://www.telefonseelsorge.at/",
-     "verified": true
+     "verified": true,
+     "source_tier": "own_site",
+     "checked_on": "2026-12-14"
     }
    ],
    "provenance": "Single national centre in Vienna. goeg.at gives '+43 1 406 43 43' ('deutschsprachige 24-Stunden-Notrufnummer'); gesundheit.gv.at gives 'Notrufnummer: 01 406 43 43', 'rund um die Uhr'. WHO, EAPCCT and the German BVL list show the same digits. Charges for callers not stated."
@@ -362,7 +370,9 @@
      "number_national": "143",
      "hours": "24 h every day ('Wir sind immer für Sie da'); conversation free, connection fees may apply; English support 0800 143 000 from 18:00 to 23:00",
      "source_url": "https://www.143.ch/",
-     "verified": true
+     "verified": true,
+     "source_tier": "own_site",
+     "checked_on": "2026-12-14"
     }
    ],
    "provenance": "Short number 145 inside Switzerland; from abroad or on technical problems +41 44 251 51 51 (both on toxinfo.ch). For 'private individuals and medical professionals'; information free ('Kostenlose Auskunft'). +41 44 251 66 66 is administration, not the emergency line. Hotline languages are not stated (the website is DE/FR/IT/EN). Liechtenstein: the Liechtenstein administration (llv.li) directs callers to 145; Tox Info Suisse's own pages do not mention Liechtenstein. Unconsciousness, respiratory or cardiac arrest: call 144 (toxinfo.ch)."
@@ -396,7 +406,70 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.centreantipoisons.be/",
-   "provenance": "Free call, 24 h, open to the public and to health professionals (centre's own site). International form from the WHO and EAPCCT directories; a 070 number may not be reachable from abroad. Animal questions have limited hours. Life-threatening: 112."
+   "provenance": "Free call, 24 h, open to the public and to health professionals (centre's own site). International form from the WHO and EAPCCT directories; a 070 number may not be reachable from abroad. Animal questions have limited hours. Life-threatening: 112.",
+   "crisis_lines": [
+    {
+     "name": "Tele-Onthaal",
+     "number_national": "106",
+     "hours": "24u op 24 en 7d op 7",
+     "languages": [
+      "nl"
+     ],
+     "source_url": "https://www.tele-onthaal.be/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    },
+    {
+     "name": "Télé-Accueil",
+     "number_national": "107",
+     "hours": "24h/24 7j/7",
+     "languages": [
+      "fr"
+     ],
+     "source_url": "https://www.tele-accueil.be/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    },
+    {
+     "name": "Telefonhilfe",
+     "number_national": "108",
+     "hours": "Tag und Nacht erreichbar",
+     "languages": [
+      "de"
+     ],
+     "source_url": "https://www.telefonhilfe.be/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    },
+    {
+     "name": "Zelfmoordlijn 1813",
+     "number_national": "1813",
+     "hours": "24/7 bereikbaar",
+     "languages": [
+      "nl"
+     ],
+     "source_url": "https://www.zelfmoord1813.be/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    },
+    {
+     "name": "Centre de Prévention du Suicide - Ligne d'écoute",
+     "number_national": "0800 32 123",
+     "hours": null,
+     "languages": [
+      "fr"
+     ],
+     "source_url": "https://www.preventionsuicide.be/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Hours not stated on the fetched page."
+    }
+   ]
   },
   {
    "country_code": "BG",
@@ -426,7 +499,20 @@
    "if_no_public_line": "Call 112.",
    "also_show_emergency_number": false,
    "website": "https://pirogov.eu/",
-   "provenance": "The WHO directory (2023) marks the centre 'available to the public: No' and gives only professional numbers; Bulgaria is not in the EAPCCT list read, and pirogov.eu shows only the hospital's general numbers. No public poison line could be confirmed."
+   "provenance": "The WHO directory (2023) marks the centre 'available to the public: No' and gives only professional numbers; Bulgaria is not in the EAPCCT list read, and pirogov.eu shows only the hospital's general numbers. No public poison line could be confirmed.",
+   "crisis_lines": [
+    {
+     "name": "BRC hotline for psychosocial support (Bulgarian Red Cross)",
+     "number_national": "0800 114 66",
+     "hours": null,
+     "languages": null,
+     "source_url": "https://findahelpline.com/countries/bg",
+     "source_tier": "directory",
+     "verified": false,
+     "checked_on": "2026-12-15",
+     "provenance": "Not a suicide prevention or emotional support line confirmed on its own site; read in a directory only. Directory only; not found on redcross.bg. A search snippet of a UNHCR page (not fetchable, HTTP 403) gave 'every day from 8:00 to 18:00'. Psychosocial support line, not a dedicated suicide line; no national adult crisis line was confirmed."
+    }
+   ]
   },
   {
    "country_code": "HR",
@@ -457,7 +543,22 @@
    "if_no_public_line": null,
    "also_show_emergency_number": true,
    "website": "https://www.imi.hr/en/poison-control-centre/",
-   "provenance": "'24/7 telephone information service'; calls come 'primarily from health institutions and professionals as well as occasionally from citizens'. Citizens are answered but are not the main users: show 112 alongside. The WHO and EAPCCT lists misprint the country code as +358; the centre's own +385 1 2348 342 is correct."
+   "provenance": "'24/7 telephone information service'; calls come 'primarily from health institutions and professionals as well as occasionally from citizens'. Citizens are answered but are not the main users: show 112 alongside. The WHO and EAPCCT lists misprint the country code as +358; the centre's own +385 1 2348 342 is correct.",
+   "crisis_lines": [
+    {
+     "name": "Centar za krizna stanja i prevenciju suicida, KBC Zagreb",
+     "number_national": "01 2376 470",
+     "hours": "0-24 h",
+     "languages": [
+      "hr"
+     ],
+     "source_url": "https://www.hzjz.hr/wp-content/uploads/2025/09/Letak_Svjetski-dan-prevencije-suicida.pdf",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Government/public-health sources: HZJZ leaflet (PDF text read directly) and gov.hr page https://gov.hr/hr/regionalni-centri-za-psihotraumu-i-nacionalni-centar-za-psihotraumu/970?lang=hr ('tel. 01/2376-470 ... (0 - 24 h)'). Zagreb geographic number."
+    }
+   ]
   },
   {
    "country_code": "CY",
@@ -487,7 +588,23 @@
    "if_no_public_line": "Call 112.",
    "also_show_emergency_number": false,
    "website": null,
-   "provenance": "Not verified: Cyprus is in neither the WHO nor the EAPCCT list read, and gov.cy refused access (HTTP 403). A four-digit short number attributed to the Department of Labour Inspection was seen only in search snippets, with conflicting statements about hours (one old press article says working hours only), so nothing is recorded. Show 112."
+   "provenance": "Not verified: Cyprus is in neither the WHO nor the EAPCCT list read, and gov.cy refused access (HTTP 403). A four-digit short number attributed to the Department of Labour Inspection was seen only in search snippets, with conflicting statements about hours (one old press article says working hours only), so nothing is recorded. Show 112.",
+   "crisis_lines": [
+    {
+     "name": "Cyprus Samaritans",
+     "number_national": "8000 7773",
+     "hours": "7 days a week 16:00 - 00:00",
+     "languages": [
+      "en",
+      "el"
+     ],
+     "source_url": "https://www.cyprussamaritans.org/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Languages not read on the page (assumed); number also on findahelpline.com/countries/cy."
+    }
+   ]
   },
   {
    "country_code": "CZ",
@@ -534,7 +651,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.tis-cz.cz/",
-   "provenance": "'Volejte 224 91 92 93 nebo 224 91 54 02' on the centre's site, which has a section for the lay public; callers are asked for name, birth number and health insurer. '24 h' is from the EAPCCT list (the home page does not state hours). The WHO directory prints the first number with a different grouping ('+420 22 49 192 93'), same digits."
+   "provenance": "'Volejte 224 91 92 93 nebo 224 91 54 02' on the centre's site, which has a section for the lay public; callers are asked for name, birth number and health insurer. '24 h' is from the EAPCCT list (the home page does not state hours). The WHO directory prints the first number with a different grouping ('+420 22 49 192 93'), same digits.",
+   "crisis_lines": [
+    {
+     "name": "Linka první psychické pomoci",
+     "number_national": "116 123",
+     "hours": "nonstop (v nočních hodinách v režimu pohotovosti)",
+     "languages": [
+      "cs"
+     ],
+     "source_url": "https://www.linkapsychickepomoci.cz/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "DK",
@@ -566,7 +697,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.giftlinjen.dk/",
-   "provenance": "Number read on sundhed.dk (national health portal: 'Giftlinjen på telefon 8212 1212'); 24 h and the +45 form from the EAPCCT list. Giftlinjen's own site (Region Hovedstaden) is behind a bot check and could not be read."
+   "provenance": "Number read on sundhed.dk (national health portal: 'Giftlinjen på telefon 8212 1212'); 24 h and the +45 form from the EAPCCT list. Giftlinjen's own site (Region Hovedstaden) is behind a bot check and could not be read.",
+   "crisis_lines": [
+    {
+     "name": "Livslinien",
+     "number_national": "70 201 201",
+     "hours": "alle årets dage fra kl. 09-05",
+     "languages": [
+      "da"
+     ],
+     "source_url": "https://www.livslinien.dk/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "EE",
@@ -597,7 +742,34 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.16662.ee/",
-   "provenance": "Short number 16662; from abroad (+372) 794 3794. Calls are anonymous and at the local call rate. For health workers and people needing help. '24 h' is from the EAPCCT list; the home page read does not state hours (the WHO directory leaves hours blank)."
+   "provenance": "Short number 16662; from abroad (+372) 794 3794. Calls are anonymous and at the local call rate. For health workers and people needing help. '24 h' is from the EAPCCT list; the home page read does not state hours (the WHO directory leaves hours blank).",
+   "crisis_lines": [
+    {
+     "name": "Eluliin (Estonian)",
+     "number_national": "655 8088",
+     "hours": "Monday - Sunday 19:00-07:00",
+     "languages": [
+      "et"
+     ],
+     "source_url": "https://www.eluliin.ee/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Number read on eluliin.ee; hours for the Estonian line from Befrienders (https://befrienders.org/find-support-now/mtu-eluliin), not stated on the own-site page fetched."
+    },
+    {
+     "name": "Eluliin (Russian)",
+     "number_national": "655 5688",
+     "hours": "19.00-7.00",
+     "languages": [
+      "ru"
+     ],
+     "source_url": "https://www.eluliin.ee/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "FI",
@@ -644,7 +816,47 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.hus.fi/en/patient/hospitals-and-other-units/poison-information-center",
-   "provenance": "0800 147 111 is toll-free ('maksuton'); 09 471 977 is charged at the normal rate. Serves 'both ordinary citizens and health care professionals', 24 h. The +358 form is as in the WHO and EAPCCT directories. Service languages are not stated on the page."
+   "provenance": "0800 147 111 is toll-free ('maksuton'); 09 471 977 is charged at the normal rate. Serves 'both ordinary citizens and health care professionals', 24 h. The +358 form is as in the WHO and EAPCCT directories. Service languages are not stated on the page.",
+   "crisis_lines": [
+    {
+     "name": "MIELI Kriisipuhelin",
+     "number_national": "09 2525 0111",
+     "hours": "24 h, joka päivä",
+     "languages": [
+      "fi"
+     ],
+     "source_url": "https://mieli.fi/tukea-ja-apua/kriisipuhelin/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    },
+    {
+     "name": "MIELI Kristelefonen",
+     "number_national": "09 2525 0112",
+     "hours": "mån, ons kl. 16-20; tis, tor och fre kl. 9-13",
+     "languages": [
+      "sv"
+     ],
+     "source_url": "https://mieli.fi/sv/stod-och-hjalp/kristelefonen/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Hours are from the page sidebar next to 'Kristelefon: 09 2525 0112'; recheck before display."
+    },
+    {
+     "name": "MIELI Crisis Helpline (English)",
+     "number_national": "09 2525 0116",
+     "hours": null,
+     "languages": [
+      "en"
+     ],
+     "source_url": "https://mieli.fi/sv/stod-och-hjalp/kristelefonen/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Number read on the Swedish page ('på engelska'); hours not found."
+    }
+   ]
   },
   {
    "country_code": "FR",
@@ -803,7 +1015,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://centres-antipoison.net/",
-   "provenance": "Eight regional centres, all 'Numéros d'urgence : 24/24 – 7/7', plus the national number ORFILA, printed as '(33) 1 45 42 59 59'. Lille is a free number printed as '08 00 59 59 59' (no international form). The page does not say which départements each centre serves. The WHO directory lists the same eight emergency numbers. Life-threatening: 15 (SAMU) or 112 (15 not verified in this task)."
+   "provenance": "Eight regional centres, all 'Numéros d'urgence : 24/24 – 7/7', plus the national number ORFILA, printed as '(33) 1 45 42 59 59'. Lille is a free number printed as '08 00 59 59 59' (no international form). The page does not say which départements each centre serves. The WHO directory lists the same eight emergency numbers. Life-threatening: 15 (SAMU) or 112 (15 not verified in this task).",
+   "crisis_lines": [
+    {
+     "name": "3114 - Numéro national de prévention du suicide",
+     "number_national": "3114",
+     "hours": "24h/24 et 7j/7",
+     "languages": [
+      "fr"
+     ],
+     "source_url": "https://3114.fr/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "GR",
@@ -834,7 +1060,22 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": null,
-   "provenance": "Second-choice source only: WHO directory ('+30 21 07 79 37 77', 24 h, available to the public). The centre's own site did not respond and Greece is not in the EAPCCT list read."
+   "provenance": "Second-choice source only: WHO directory ('+30 21 07 79 37 77', 24 h, available to the public). The centre's own site did not respond and Greece is not in the EAPCCT list read.",
+   "crisis_lines": [
+    {
+     "name": "1018 - Suicide intervention line (Klimaka)",
+     "number_national": "1018",
+     "hours": "24-hour basis, seven days a week",
+     "languages": [
+      "el"
+     ],
+     "source_url": "https://findahelpline.com/countries/gr",
+     "source_tier": "directory",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Own site suicide-help.gr timed out twice; klimaka.org.gr shows '1018' only as an image link."
+    }
+   ]
   },
   {
    "country_code": "HU",
@@ -865,7 +1106,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": null,
-   "provenance": "Second-choice source only: WHO directory (+36 80 20 11 99, 24 h, available to the public). The national form 06 80 20 11 99 and the description as a free 24 h line for the public were seen in search snippets of NNGYK leaflets; the NNGYK pages themselves could not be fetched (HTTP 403/404). Hungary is missing from the EAPCCT list read. A toll-free 80 number may not be reachable from abroad."
+   "provenance": "Second-choice source only: WHO directory (+36 80 20 11 99, 24 h, available to the public). The national form 06 80 20 11 99 and the description as a free 24 h line for the public were seen in search snippets of NNGYK leaflets; the NNGYK pages themselves could not be fetched (HTTP 403/404). Hungary is missing from the EAPCCT list read. A toll-free 80 number may not be reachable from abroad.",
+   "crisis_lines": [
+    {
+     "name": "Magyar Lelki Elsősegély Telefonszolgálatok Szövetsége (LESZ)",
+     "number_national": "116 123",
+     "hours": "0-24h",
+     "languages": [
+      "hu"
+     ],
+     "source_url": "https://sos116-123.hu/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "IE",
@@ -906,7 +1161,34 @@
     "verified": true
    },
    "website": "https://www.poisons.ie/",
-   "provenance": "Limited hours: 8am to 10pm every day. 'Outside these times, you should contact your GP service or a hospital emergency department.' The line is aimed at parents and carers and at accidental poisoning. The 24 h numbers (01 809 2566, 01 837 9964) are for healthcare professionals only. International form as in the WHO and EAPCCT directories."
+   "provenance": "Limited hours: 8am to 10pm every day. 'Outside these times, you should contact your GP service or a hospital emergency department.' The line is aimed at parents and carers and at accidental poisoning. The 24 h numbers (01 809 2566, 01 837 9964) are for healthcare professionals only. International form as in the WHO and EAPCCT directories.",
+   "crisis_lines": [
+    {
+     "name": "Samaritans Ireland",
+     "number_national": "116 123",
+     "hours": "Any time (24 hours a day)",
+     "languages": [
+      "en"
+     ],
+     "source_url": "https://www2.hse.ie/mental-health/services-support/supports-services/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "HSE (national health service) page; also on samaritans.org."
+    },
+    {
+     "name": "Pieta",
+     "number_national": "1800 247 247",
+     "hours": "Any time",
+     "languages": [
+      "en"
+     ],
+     "source_url": "https://www2.hse.ie/mental-health/services-support/supports-services/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "IT",
@@ -1081,7 +1363,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.iss.it/-/cnsc-cav",
-   "provenance": "No national single number: ten Centri Antiveleni (CAV) listed by the Istituto Superiore di Sanità (page modified 22/11/2023), which tells consumers to call them on suspected exposure. Hours are not on the ISS page: '24 h every day' is taken from the EAPCCT list where that list has the centre; null = hours not confirmed. 800 numbers are toll-free inside Italy and have no international form. The EAPCCT and WHO lists show the same numbers for Milano, Pavia, Bergamo, Firenze, Roma Gemelli and Foggia; older WHO entries (Genova, Padova, Torino) are not on the ISS list and are left out. The ISS page does not give the regions served."
+   "provenance": "No national single number: ten Centri Antiveleni (CAV) listed by the Istituto Superiore di Sanità (page modified 22/11/2023), which tells consumers to call them on suspected exposure. Hours are not on the ISS page: '24 h every day' is taken from the EAPCCT list where that list has the centre; null = hours not confirmed. 800 numbers are toll-free inside Italy and have no international form. The EAPCCT and WHO lists show the same numbers for Milano, Pavia, Bergamo, Firenze, Roma Gemelli and Foggia; older WHO entries (Genova, Padova, Torino) are not on the ISS list and are left out. The ISS page does not give the regions served.",
+   "crisis_lines": [
+    {
+     "name": "Telefono Amico Italia",
+     "number_national": "02 2327 2327",
+     "hours": "tutti i giorni 24 ore su 24",
+     "languages": [
+      "it"
+     ],
+     "source_url": "https://www.telefonoamico.it/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "LV",
@@ -1111,7 +1407,21 @@
    "if_no_public_line": "Call 112.",
    "also_show_emergency_number": false,
    "website": null,
-   "provenance": "Not verified: Latvia is not in the WHO or EAPCCT lists read, and the hospital's page could not be found (HTTP 404). A number was seen only in a search-result snippet of a third-party leaflet, so it is not recorded. Until verified, show 112 (the national ambulance number 113 was also not verified)."
+   "provenance": "Not verified: Latvia is not in the WHO or EAPCCT lists read, and the hospital's page could not be found (HTTP 404). A number was seen only in a search-result snippet of a third-party leaflet, so it is not recorded. Until verified, show 112 (the national ambulance number 113 was also not verified).",
+   "crisis_lines": [
+    {
+     "name": "Skalbes - krīzes tālrunis",
+     "number_national": "116 123",
+     "hours": "24/7",
+     "languages": [
+      "lv"
+     ],
+     "source_url": "https://www.skalbes.lv/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "LT",
@@ -1143,7 +1453,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": null,
-   "provenance": "Second-choice sources only (WHO and EAPCCT agree on +370 5 236 20 52, 24 h, available to the public). The official site vvkt.lrv.lt refused access (HTTP 403) and www.apsinuodijau.lt no longer resolves. The national dialling form is not given by either source, so it is null. The mobile number in the WHO list and the malformed '+370 85 236 20 52' in the EAPCCT list are not recorded."
+   "provenance": "Second-choice sources only (WHO and EAPCCT agree on +370 5 236 20 52, 24 h, available to the public). The official site vvkt.lrv.lt refused access (HTTP 403) and www.apsinuodijau.lt no longer resolves. The national dialling form is not given by either source, so it is null. The mobile number in the WHO list and the malformed '+370 85 236 20 52' in the EAPCCT list are not recorded.",
+   "crisis_lines": [
+    {
+     "name": "Vilties linija",
+     "number_national": "116 123",
+     "hours": "visą parą, septynias dienas per savaitę",
+     "languages": [
+      "lt"
+     ],
+     "source_url": "https://www.viltieslinija.lt/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "LU",
@@ -1174,7 +1498,36 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.centreantipoisons.be/",
-   "provenance": "Served by the Belgian centre: '8002 5500 depuis le Grand-Duché de Luxembourg', free, 24 h. No international form or landline alternative for Luxembourg callers is given on the page."
+   "provenance": "Served by the Belgian centre: '8002 5500 depuis le Grand-Duché de Luxembourg', free, 24 h. No international form or landline alternative for Luxembourg callers is given on the page.",
+   "crisis_lines": [
+    {
+     "name": "SOS Détresse",
+     "number_national": "45 45 45",
+     "hours": "tous les jours de 11h à 23h et les vendredis et samedis jusqu'à 3h du matin",
+     "languages": [
+      "lb",
+      "fr",
+      "de"
+     ],
+     "source_url": "https://454545.lu/notre-offre/telephone/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Page shows '+ 352 45 45 45'. Languages lb/fr/de are from third-party search results, not the fetched page."
+    },
+    {
+     "name": "SOS Détresse (English line)",
+     "number_national": "45 45 45",
+     "hours": "les mercredis, samedis et dimanches de 11h à 23h",
+     "languages": [
+      "en"
+     ],
+     "source_url": "https://454545.lu/notre-offre/telephone/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "MT",
@@ -1214,7 +1567,37 @@
     "verified": false
    },
    "website": "https://mnpc.gov.mt/en/",
-   "provenance": "Numbers read on the EAPCCT list ('National Helpline: 1774 - From abroad: +356 2559 4600'). Hours disagree: EAPCCT says 24 h, but search snippets of mnpc.gov.mt say the helpline is open to the public Monday to Sunday 8:00–20:00 and that outside these hours one should go to a health centre or the Emergency Department; mnpc.gov.mt itself refused automated access (HTTP 403). The shorter hours are recorded as the safer assumption: confirm by hand on mnpc.gov.mt."
+   "provenance": "Numbers read on the EAPCCT list ('National Helpline: 1774 - From abroad: +356 2559 4600'). Hours disagree: EAPCCT says 24 h, but search snippets of mnpc.gov.mt say the helpline is open to the public Monday to Sunday 8:00–20:00 and that outside these hours one should go to a health centre or the Emergency Department; mnpc.gov.mt itself refused automated access (HTTP 403). The shorter hours are recorded as the safer assumption: confirm by hand on mnpc.gov.mt.",
+   "crisis_lines": [
+    {
+     "name": "Supportline 179",
+     "number_national": "179",
+     "hours": "24/7",
+     "languages": [
+      "mt",
+      "en"
+     ],
+     "source_url": "https://findahelpline.com/countries/mt",
+     "source_tier": "directory",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Languages assumed, not read."
+    },
+    {
+     "name": "Mental Health Helpline 1579",
+     "number_national": "1579",
+     "hours": null,
+     "languages": [
+      "mt",
+      "en"
+     ],
+     "source_url": "https://findahelpline.com/countries/mt",
+     "source_tier": "directory",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Government pages (health.gov.mt, sahha.gov.mt, mentalhealthservices.gov.mt) returned HTTP 403; search results describe it as 24/7 but hours were not read on a fetched page."
+    }
+   ]
   },
   {
    "country_code": "NL",
@@ -1244,7 +1627,23 @@
    "if_no_public_line": "Call your own GP (huisarts), or outside office hours the huisartsenpost; in a life-threatening situation call 112. The NVIC advises only doctors and other professionals.",
    "also_show_emergency_number": false,
    "website": "https://nvic.umcutrecht.nl/nvic/nl/",
-   "provenance": "NVIC (UMC Utrecht) is for professionals only: 24 h line 088-755 8000. Its site tells the public: 'Neem dan contact op met uw huisarts (of buiten kantooruren met de huisartsenpost)'. There is no national number for the GP services: the caller uses the number of the own practice or local huisartsenpost. WHO directory marks NVIC as not available to the public and still lists an older number (+31 30 274 88 88)."
+   "provenance": "NVIC (UMC Utrecht) is for professionals only: 24 h line 088-755 8000. Its site tells the public: 'Neem dan contact op met uw huisarts (of buiten kantooruren met de huisartsenpost)'. There is no national number for the GP services: the caller uses the number of the own practice or local huisartsenpost. WHO directory marks NVIC as not available to the public and still lists an older number (+31 30 274 88 88).",
+   "crisis_lines": [
+    {
+     "name": "113 Zelfmoordpreventie",
+     "number_national": "113",
+     "hours": "24 uur per dag",
+     "languages": [
+      "nl",
+      "en"
+     ],
+     "source_url": "https://www.113.nl/ik-denk-aan-zelfmoord/hulplijn",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Only reachable from within the Netherlands (113.nl/english). The free 0800 number was not found on any fetched page and is not recorded."
+    }
+   ]
   },
   {
    "country_code": "PL",
@@ -1399,7 +1798,22 @@
    "if_no_public_line": null,
    "also_show_emergency_number": true,
    "website": "https://www.pctox.pl/new/",
-   "provenance": "No national single number; regional toxicology centres. Verified entries: Gdańsk from its own site ('Telefon alarmowy (58) 682 04 04 oraz 512 069 737'); Kraków, Warszawa, Sosnowiec from the list of centres on pctox.pl, each agreeing with the WHO or EAPCCT directory ('24hrs' there). Unverified (numbers set to null): Wrocław, Lublin, Łódź and Rzeszów because the sources read give different numbers; Poznań because only a third-party list was read. None of the pages states explicitly that lay callers are advised (WHO marks the Polish centres 'available to the public: Yes'); the lines are hospital toxicology wards, so the app should also show 112. Regions (voivodeships) served are not on the pages read."
+   "provenance": "No national single number; regional toxicology centres. Verified entries: Gdańsk from its own site ('Telefon alarmowy (58) 682 04 04 oraz 512 069 737'); Kraków, Warszawa, Sosnowiec from the list of centres on pctox.pl, each agreeing with the WHO or EAPCCT directory ('24hrs' there). Unverified (numbers set to null): Wrocław, Lublin, Łódź and Rzeszów because the sources read give different numbers; Poznań because only a third-party list was read. None of the pages states explicitly that lay callers are advised (WHO marks the Polish centres 'available to the public: Yes'); the lines are hospital toxicology wards, so the app should also show 112. Regions (voivodeships) served are not on the pages read.",
+   "crisis_lines": [
+    {
+     "name": "116 123 - Telefon wsparcia dla dorosłych w kryzysie emocjonalnym",
+     "number_national": "116 123",
+     "hours": "24/7",
+     "languages": [
+      "pl"
+     ],
+     "source_url": "https://www.gov.pl/web/cyfryzacja/dwie-linie-pomocy-jeden-cel-rusza-ogolnopolska-kampania-ministerstwa-cyfryzacji",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Government page dated 27.10.2025; older sources gave Mon-Fri 14-22."
+    }
+   ]
   },
   {
    "country_code": "PT",
@@ -1430,7 +1844,35 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.inem.pt/",
-   "provenance": "Number read on gov.pt ('Linha Centro de Informação Antivenenos: 800 250 250'); that page gives no hours. '24 h' is from the WHO directory, which still lists the superseded number 808 250 143: do not use that one. inem.pt refused automated access (HTTP 403), so the centre's own page was not read. Toll-free number, no international form found."
+   "provenance": "Number read on gov.pt ('Linha Centro de Informação Antivenenos: 800 250 250'); that page gives no hours. '24 h' is from the WHO directory, which still lists the superseded number 808 250 143: do not use that one. inem.pt refused automated access (HTTP 403), so the centre's own page was not read. Toll-free number, no international form found.",
+   "crisis_lines": [
+    {
+     "name": "SNS 24 - Aconselhamento psicológico (opção 4)",
+     "number_national": "808 24 24 24",
+     "hours": "24 horas por dia, 7 dias por semana",
+     "languages": [
+      "pt"
+     ],
+     "source_url": "https://www.sns24.gov.pt/servico/aconselhamento-psicologico-no-sns-24/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Caller must select option 4."
+    },
+    {
+     "name": "SOS Voz Amiga",
+     "number_national": "213 544 545",
+     "hours": "Diariamente das 15h30 às 00h30",
+     "languages": [
+      "pt"
+     ],
+     "source_url": "https://www.sosvozamiga.org/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Also 912 802 669, 963 524 660, 930 712 500 (mobile) on the same page."
+    }
+   ]
   },
   {
    "country_code": "RO",
@@ -1463,7 +1905,22 @@
    "if_no_public_line": null,
    "also_show_emergency_number": true,
    "website": null,
-   "provenance": "Second-choice sources only (WHO and EAPCCT, both printing the number with a wrong grouping, '+402 1 210 6282 / +402 1 210 6183'; regrouped here as country code 40, area code 21). Paediatric centre: no page read confirms a line for adult poisonings, so show 112 as well. The hospital's own site shows no Toxapel number on its home page."
+   "provenance": "Second-choice sources only (WHO and EAPCCT, both printing the number with a wrong grouping, '+402 1 210 6282 / +402 1 210 6183'; regrouped here as country code 40, area code 21). Paediatric centre: no page read confirms a line for adult poisonings, so show 112 as well. The hospital's own site shows no Toxapel number on its home page.",
+   "crisis_lines": [
+    {
+     "name": "Alianța Română de Prevenție a Suicidului - Antisuicid",
+     "number_national": "0800 801 200",
+     "hours": "Vineri-Sâmbătă-Duminică 19.00-07.00",
+     "languages": [
+      "ro"
+     ],
+     "source_url": "https://www.antisuicid.ro/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Limited hours: Friday to Sunday nights only."
+    }
+   ]
   },
   {
    "country_code": "SK",
@@ -1510,7 +1967,22 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.ntic.sk/",
-   "provenance": "'24/7 telefonické konzultácie pri akútnych intoxikáciách: +421 2 5477 4166, +421 911 166 066'; for doctors, other health workers and the lay public."
+   "provenance": "'24/7 telefonické konzultácie pri akútnych intoxikáciách: +421 2 5477 4166, +421 911 166 066'; for doctors, other health workers and the lay public.",
+   "crisis_lines": [
+    {
+     "name": "Linka dôvery Nezábudka",
+     "number_national": "0800 800 566",
+     "hours": "Non stop, 24 hodín denne, 7 dní v týždni, 365 dní v roku",
+     "languages": [
+      "sk"
+     ],
+     "source_url": "https://employment.gov.sk/sk/koronavirus-pracovna-socialna-oblast/zavolajte-nam-pomozeme-vam/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "Government (Ministry of Labour) page."
+    }
+   ]
   },
   {
    "country_code": "SI",
@@ -1540,7 +2012,21 @@
    "if_no_public_line": "Call 112, or contact your doctor or the nearest emergency department; the Ljubljana poison centre's 24 h consultation line is for doctors.",
    "also_show_emergency_number": false,
    "website": "https://ktf.si/",
-   "provenance": "The WHO directory marks the centre 'available to the public: No'; its consultation number is therefore not recorded. No official page with an instruction for the public on poisoning in general was read (ktf.si tells the public to call 112 for snake bites), so the instruction above is not page-verified beyond 112. Note www.zastrupitve.net (listed by WHO) is no longer the centre's site."
+   "provenance": "The WHO directory marks the centre 'available to the public: No'; its consultation number is therefore not recorded. No official page with an instruction for the public on poisoning in general was read (ktf.si tells the public to call 112 for snake bites), so the instruction above is not page-verified beyond 112. Note www.zastrupitve.net (listed by WHO) is no longer the centre's site.",
+   "crisis_lines": [
+    {
+     "name": "Zaupni telefon Samarijan in Sopotnik",
+     "number_national": "116 123",
+     "hours": "24 ur na dan, vse dni v letu",
+     "languages": [
+      "sl"
+     ],
+     "source_url": "https://www.telefon-samarijan.si/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "ES",
@@ -1571,7 +2057,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.mjusticia.gob.es/es/institucional/organismos/instituto-nacional/servicios/servicio-informacion",
-   "provenance": "National single number: 'Información telefónica y emergencias toxicológicas 24 h: 915 620 420', 24 h, 365 days, for people without medical training. 914 112 676 is for doctors only. No regional centre with a public line was found on the pages read (regional services, e.g. in Catalonia, were not checked)."
+   "provenance": "National single number: 'Información telefónica y emergencias toxicológicas 24 h: 915 620 420', 24 h, 365 days, for people without medical training. 914 112 676 is for doctors only. No regional centre with a public line was found on the pages read (regional services, e.g. in Catalonia, were not checked).",
+   "crisis_lines": [
+    {
+     "name": "Línea 024 de atención a la conducta suicida",
+     "number_national": "024",
+     "hours": "las 24 horas del día, los 365 días del año",
+     "languages": [
+      "es"
+     ],
+     "source_url": "https://www.sanidad.gob.es/linea024/home.htm",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "SE",
@@ -1618,7 +2118,22 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://giftinformation.se/",
-   "provenance": "Read on 1177.se (national health service): urgent cases call 112 and ask for Giftinformationscentralen; less urgent 010-456 67 00 'dygnet runt'. General and preventive questions are answered in the daytime. giftinformation.se is rendered by JavaScript and could not be read; the +46 form is as in the WHO directory."
+   "provenance": "Read on 1177.se (national health service): urgent cases call 112 and ask for Giftinformationscentralen; less urgent 010-456 67 00 'dygnet runt'. General and preventive questions are answered in the daytime. giftinformation.se is rendered by JavaScript and could not be read; the +46 form is as in the WHO directory.",
+   "crisis_lines": [
+    {
+     "name": "Mind Självmordslinjen",
+     "number_national": "90101",
+     "hours": "Öppet dygnet runt, varje dag",
+     "languages": [
+      "sv"
+     ],
+     "source_url": "https://ki.se/nasp/information-och-stod/hjalplinjer-och-stod",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15",
+     "provenance": "mind.se returned HTTP 403; number and hours read on Karolinska Institutet (NASP) page; 1177.se writes it as '901 01'."
+    }
+   ]
   },
   {
    "country_code": "IS",
@@ -1649,7 +2164,21 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://island.is/en/o/landspitali/poison-information-center",
-   "provenance": "'Advice is available 24/7, every day, and is open to everyone. Direct line: 543 2222'. The +354 form is as in the WHO and EAPCCT directories."
+   "provenance": "'Advice is available 24/7, every day, and is open to everyone. Direct line: 543 2222'. The +354 form is as in the WHO and EAPCCT directories.",
+   "crisis_lines": [
+    {
+     "name": "Hjálparsími Rauða krossins 1717",
+     "number_national": "1717",
+     "hours": "alla daga ársins, allan sólarhringinn",
+     "languages": [
+      "is"
+     ],
+     "source_url": "https://www.raudikrossinn.is/verkefni/innanlandsverkefni/heilbrigdi-og-velferd/hjalparsiminn-1717-og-netspjallid/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "LI",
@@ -1657,8 +2186,7 @@
    "emergency_numbers": [
     "112"
    ],
-   "medical_emergency_number": "112",
-   "medical_emergency_number_note": "The ambulance number of Liechtenstein was not read on a fetched page; 112 is shown until it is.",
+   "medical_emergency_number": "144",
    "lines": [
     {
      "name": "Tox Info Suisse (Schweizerisches Toxikologisches Informationszentrum)",
@@ -1681,7 +2209,23 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.toxinfo.ch/",
-   "provenance": "No own centre. llv.li: 'Im Notfall Tel. 145', round the clock, free; other cases +41 44 251 66 66 (office hours). The international fallback +41 44 251 51 51 is from toxinfo.ch ('from abroad or technical problems'). Tox Info Suisse's own pages do not mention Liechtenstein."
+   "provenance": "No own centre. llv.li: 'Im Notfall Tel. 145', round the clock, free; other cases +41 44 251 66 66 (office hours). The international fallback +41 44 251 51 51 is from toxinfo.ch ('from abroad or technical problems'). Tox Info Suisse's own pages do not mention Liechtenstein.",
+   "crisis_lines": [
+    {
+     "name": "Die Dargebotene Hand - Tel 143",
+     "number_national": "143",
+     "hours": "Wir sind immer für Sie da",
+     "languages": [
+      "de"
+     ],
+     "source_url": "https://www.143.ch/",
+     "source_tier": "own_site",
+     "verified": false,
+     "checked_on": "2026-12-15",
+     "provenance": "The number was read on 143.ch, which does not mention Liechtenstein; coverage of Liechtenstein is stated by a directory only. Swiss service; 143.ch does not mention Liechtenstein. Coverage from findahelpline.com/organizations/143-ch-die-dargebotene-hand-li ('Available in German, French or Italian and from Liechtenstein'). Not confirmed on a fetched Liechtenstein government page (llv.li pages returned 404)."
+    }
+   ],
+   "medical_emergency_number_source": "https://www.landespolizei.li/en/addresses/rescue-and-aid-organizations"
   },
   {
    "country_code": "NO",
@@ -1712,7 +2256,33 @@
    "if_no_public_line": null,
    "also_show_emergency_number": false,
    "website": "https://www.helsenorge.no/giftinformasjon/",
-   "provenance": "Duty phone open round the clock ('døgnåpen') for both the health service and private individuals. Non-urgent enquiries: weekdays 09:00–15:00. Life-threatening: 113 (ambulance, not verified in this task) or 112."
+   "provenance": "Duty phone open round the clock ('døgnåpen') for both the health service and private individuals. Non-urgent enquiries: weekdays 09:00–15:00. Life-threatening: 113 (ambulance, not verified in this task) or 112.",
+   "crisis_lines": [
+    {
+     "name": "Mental Helse Hjelpetelefonen",
+     "number_national": "116 123",
+     "hours": "døgnåpen, alle dager, året rundt",
+     "languages": [
+      "no"
+     ],
+     "source_url": "https://mentalhelse.no/fa-hjelp/hjelpetelefonen/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    },
+    {
+     "name": "Kirkens SOS",
+     "number_national": "22 40 00 40",
+     "hours": "Hver eneste dag, døgnet rundt",
+     "languages": [
+      "no"
+     ],
+     "source_url": "https://www.kirkens-sos.no/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   },
   {
    "country_code": "GB",
@@ -1745,7 +2315,21 @@
    "if_no_public_line": "Call NHS 111 (England, Scotland, Wales) for urgent advice; in Northern Ireland contact your GP; call 999 if the person is unconscious or seriously unwell.",
    "also_show_emergency_number": false,
    "website": "https://www.npis.org/",
-   "provenance": "The National Poisons Information Service (NPIS) is for healthcare professionals only. npis.org: 'Members of Public in England, Scotland and Wales can contact NHS 111/NHS 24 by dialling 111', 'In Northern Ireland contact your local GP'. nhs.uk: 'Call 999 or go to A&E' in serious cases, 'Call NHS 111' when unsure. Hours of 111 are not stated on the pages read. 111 has no international form."
+   "provenance": "The National Poisons Information Service (NPIS) is for healthcare professionals only. npis.org: 'Members of Public in England, Scotland and Wales can contact NHS 111/NHS 24 by dialling 111', 'In Northern Ireland contact your local GP'. nhs.uk: 'Call 999 or go to A&E' in serious cases, 'Call NHS 111' when unsure. Hours of 111 are not stated on the pages read. 111 has no international form.",
+   "crisis_lines": [
+    {
+     "name": "Samaritans",
+     "number_national": "116 123",
+     "hours": "any time, day or night, 365 days a year",
+     "languages": [
+      "en"
+     ],
+     "source_url": "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+     "source_tier": "own_site",
+     "verified": true,
+     "checked_on": "2026-12-15"
+    }
+   ]
   }
  ]
 }

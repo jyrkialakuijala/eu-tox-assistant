@@ -69,6 +69,21 @@ test("Germany, Austria and Switzerland: lines, regions and emergency numbers", (
   }
 });
 
+test("crisis lines: every country but two has a verified one, with a dialable number and a source", () => {
+  const without = directory.countries.filter((country) => verifiedCrisisLines(country).length === 0).map((country) => country.country_code);
+  assert.deepEqual(without.sort(), ["BG", "LI"]);
+  for (const country of directory.countries) {
+    for (const line of country.crisis_lines ?? []) {
+      assert.match(line.number_national, /^\d[\d ]*\d$/, `${country.country_code}: ${line.name}`);
+      assert.match(line.source_url, /^https:\/\//, `${country.country_code}: ${line.name}`);
+      assert.match(line.checked_on, /^\d{4}-\d{2}-\d{2}$/, `${country.country_code}: ${line.name}`);
+      assert.ok(["own_site", "directory"].includes(line.source_tier), `${country.country_code}: ${line.name}`);
+    }
+  }
+  assert.equal(findCountry(directory, "LI").medical_emergency_number, "144");
+  assert.ok(!allowedNumberDigits(findCountry(directory, "BG")).has("080011466"), "a withheld line is not an allowed number");
+});
+
 test("a line without a national form is dialled by its international form", () => {
   const lines = poisonLines(findCountry(directory, "LT"));
   assert.equal(lines.length, 1);
@@ -77,7 +92,7 @@ test("a line without a national form is dialled by its international form", () =
 
 test("allowed numbers come from structured fields, never from provenance", () => {
   const netherlands = allowedNumberDigits(findCountry(directory, "NL"));
-  assert.deepEqual([...netherlands], ["112"]);
+  assert.deepEqual([...netherlands].sort(), ["112", "113"], "the emergency number and the crisis line; no poison line number");
   const spain = findCountry(directory, "ES");
   assert.match(spain.provenance, /914 112 676/, "the doctors-only number is quoted in provenance");
   assert.ok(!allowedNumberDigits(spain).has("914112676"));

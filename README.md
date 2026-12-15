@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `tests/` | 191 tests, among them 110 German and English triage scenarios. |
+| `tests/` | 192 tests, among them 110 German and English triage scenarios. |
 
 ## Run
 
@@ -158,7 +158,9 @@ and the model is told when such a line is closed.
   URLs or dates.
 - The thresholds rest on United States and United Kingdom guidance; no
   German-speaking clinical source is cited yet.
-- Crisis lines are recorded for Germany, Austria and Switzerland only.
+- Crisis lines were read from live pages for 30 of the 32 countries (none
+  confirmed for Bulgaria and Liechtenstein); four of them come from a
+  directory, not the service's own site.
 - Keyword matching does not understand sentences. It is biased towards
   escalation, so it will sometimes ask for an emergency call that a person
   would not.

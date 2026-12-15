@@ -86,9 +86,9 @@ export function describePoisonCentre(countryEntry, { includeCrisisLines = false,
   if (countryEntry.out_of_hours_instruction) parts.push(countryEntry.out_of_hours_instruction.text);
   if (countryEntry.also_show_emergency_number) parts.push("The poison line is not mainly for lay callers or does not cover everyone: name the emergency number next to it.");
   if (includeCrisisLines) {
-    const crisis = verifiedCrisisLines(countryEntry).map((line) => `${line.name}: ${line.number_national}`);
+    const crisis = verifiedCrisisLines(countryEntry).map((line) => `${line.name}: ${line.number_national}${line.hours ? ` (${line.hours})` : ""}`);
     parts.push(crisis.length > 0
-      ? `Emotional support lines, to offer in addition to the emergency call, never instead of it: ${crisis.join("; ")}.`
+      ? `Emotional support lines, to offer in addition to the emergency call, never instead of it; when one has limited hours, say them: ${crisis.join("; ")}.`
       : "No emotional support line is recorded for this country: do not name one.");
   }
   return parts.join(" ");

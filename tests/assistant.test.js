@@ -91,6 +91,10 @@ test("crisis lines reach the model only for an intentional ingestion", () => {
   const context = (deterministic) => buildContextMessage({ language: "de", countryEntry: austria, deterministic });
   assert.doesNotMatch(context(plain), /Telefonseelsorge/);
   assert.match(context(intentional), /Telefonseelsorge[^.]*142/);
+  const romania = buildContextMessage({ language: "en", countryEntry: findCountry(directory, "RO"), deterministic: intentional });
+  assert.match(romania, /0800 801 200 \(Vineri/, "limited hours of a crisis line are given");
+  const bulgaria = buildContextMessage({ language: "en", countryEntry: findCountry(directory, "BG"), deterministic: intentional });
+  assert.match(bulgaria, /No emotional support line is recorded/);
   assert.doesNotMatch(context(plain), /"trace"/, "the keyword trace is not sent to the model");
 });
 
