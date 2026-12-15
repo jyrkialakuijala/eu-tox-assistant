@@ -200,7 +200,9 @@ def medicalEmergencyNumber : EuropeanJurisdiction → String
   | .fi           => "112"
   | .se           => "112"
   | .no           => "113"
+  | .dk           => "112"
   | .uk           => "999"
+  | .fr           => "15"
   | .euOther _    => "112"
   | .unknown      => "112"
 
@@ -209,6 +211,12 @@ theorem fi_uses_112 : medicalEmergencyNumber .fi = "112" := rfl
 theorem se_uses_112 : medicalEmergencyNumber .se = "112" := rfl
 
 theorem no_uses_113 : medicalEmergencyNumber .no = "113" := rfl
+
+theorem dk_uses_112 : medicalEmergencyNumber .dk = "112" := rfl
+
+theorem uk_uses_999 : medicalEmergencyNumber .uk = "999" := rfl
+
+theorem fr_uses_15 : medicalEmergencyNumber .fr = "15" := rfl
 
 theorem ch_li_at_use_144 :
     medicalEmergencyNumber (.dach .AT) = "144" ∧
@@ -587,6 +595,193 @@ theorem no_verified_numbers_allowed :
     "4722591300" ∈ allowedNumberDigits (some directoryNO) ∧
     "116123" ∈ allowedNumberDigits (some directoryNO) ∧
     "22400040" ∈ allowedNumberDigits (some directoryNO) := by
+  decide
+
+/-! ## Canonical Denmark (DK) Directory Record & Verified Properties -/
+
+/-- Denmark (`DK`) directory record matching `data/poison_centres.json`:
+    - Medical emergency: `112`
+    - Giftlinjen, Bispebjerg Hospital: `82 12 12 12` / `+45 82 12 12 12` (24/7 own-site
+      verified via `sundhed.dk` & EAPCCT).
+    - Crisis line: Livslinien (`70 201 201`, daily 09:00–05:00, own-site verified). -/
+def directoryDK : CountryDirectoryEntry :=
+  { countryCode := "DK"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Giftlinjen, Bispebjerg Hospital"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "82121212"
+          numberInternationalDigits := some "4582121212"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Livslinien", numberNationalDigits := "70201201", verified := true } ] }
+
+/-- Denmark's directory record satisfies `validCountryEntry`. -/
+theorem dk_directory_valid : validCountryEntry directoryDK := by
+  simp [validCountryEntry, directoryDK, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Giftlinjen is 24/7 verified from an official national source (`sundhed.dk`). -/
+theorem dk_poison_lines_24h_own_site :
+    ∀ l ∈ directoryDK.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  simp [directoryDK]
+
+/-- All verified Danish emergency, Giftlinjen, and Livslinien numbers are allowed,
+    and a common third-party typo (`82 11 12 12`) is provably rejected! -/
+theorem dk_verified_numbers_allowed_and_typo_rejected :
+    "112" ∈ allowedNumberDigits (some directoryDK) ∧
+    "82121212" ∈ allowedNumberDigits (some directoryDK) ∧
+    "4582121212" ∈ allowedNumberDigits (some directoryDK) ∧
+    "70201201" ∈ allowedNumberDigits (some directoryDK) ∧
+    "82111212" ∉ allowedNumberDigits (some directoryDK) := by
+  decide
+
+/-! ## Canonical United Kingdom (GB) Directory Record — Fallback-Service Model -/
+
+/-- United Kingdom (`GB`) directory record matching `data/poison_centres.json`:
+    - Medical emergency: `999` (general emergency `999`, `112`).
+    - NPIS / TOXBASE is professionals-only (`publicLineAvailable = false`), so lay
+      callers are routed to the verified fallback service `NHS 111` (England, Scotland
+      via NHS 24, Wales) or GP (Northern Ireland), with explicit `ifNoPublicLine`.
+    - Crisis line: Samaritans (`116 123`, 24/7 own-site verified). -/
+def directoryGB : CountryDirectoryEntry :=
+  { countryCode := "GB"
+    emergencyNumbers := ["999", "112"]
+    medicalEmergencyNumber := "999"
+    lines :=
+      [ { name := "NHS 111 (England, Scotland via NHS 24, Wales)"
+          kind := .fallbackService
+          numberNationalDigits := some "111"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call NHS 111 (England, Scotland, Wales) for urgent advice; in Northern Ireland contact your GP; call 999 if the person is unconscious or seriously unwell."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Samaritans", numberNationalDigits := "116123", verified := true } ] }
+
+/-- UK satisfies `validCountryEntry` via the `publicLineAvailable = false` + `ifNoPublicLine`
+    branch (contrasting with DACH+LI and the 4 Nordics, which have public poison lines). -/
+theorem gb_directory_valid : validCountryEntry directoryGB := by
+  simp [validCountryEntry, directoryGB, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- UK has no public poison line (`poisonLines = []`), yet `NHS 111` is callable and
+    `ifNoPublicLine` is present, so the caller is ALWAYS given actionable guidance. -/
+theorem gb_fallback_service_callable_and_actionable :
+    (poisonLines directoryGB).isEmpty = true ∧
+    (callableLines directoryGB).length = 1 ∧
+    directoryGB.ifNoPublicLine.isSome = true := by
+  decide
+
+/-- Verified UK numbers (`999`, `112`, `111`, Samaritans `116 123`) are in the allowlist. -/
+theorem gb_verified_numbers_allowed :
+    "999" ∈ allowedNumberDigits (some directoryGB) ∧
+    "112" ∈ allowedNumberDigits (some directoryGB) ∧
+    "111" ∈ allowedNumberDigits (some directoryGB) ∧
+    "116123" ∈ allowedNumberDigits (some directoryGB) := by
+  decide
+
+/-! ## Canonical France (FR) Directory Record — ORFILA + 8 Regional CAPTVs -/
+
+/-- The 9 verified 24/7 French poison-centre lines (`data/poison_centres.json`):
+    national ORFILA (`01 45 42 59 59`) plus the 8 regional CAPTVs (Angers, Bordeaux,
+    Lille [toll-free `0800 59 59 59`], Lyon, Marseille, Nancy, Paris, Toulouse). -/
+inductive FrenchPoisonLine where
+  | orfila     -- 01 45 42 59 59 (national)
+  | angers     -- 02 41 48 21 21
+  | bordeaux   -- 05 56 96 40 80
+  | lille      -- 0800 59 59 59 (toll-free, no international form)
+  | lyon       -- 04 72 11 69 11
+  | marseille  -- 04 91 75 25 25
+  | nancy      -- 03 83 22 50 50
+  | paris      -- 01 40 05 48 48
+  | toulouse   -- 05 61 77 74 47
+  deriving DecidableEq, Repr, BEq
+
+def FrenchPoisonLine.all : List FrenchPoisonLine :=
+  [.orfila, .angers, .bordeaux, .lille, .lyon, .marseille, .nancy, .paris, .toulouse]
+
+def FrenchPoisonLine.nationalDigits : FrenchPoisonLine → String
+  | .orfila    => "0145425959"
+  | .angers    => "0241482121"
+  | .bordeaux  => "0556964080"
+  | .lille     => "0800595959"
+  | .lyon      => "0472116911"
+  | .marseille => "0491752525"
+  | .nancy     => "0383225050"
+  | .paris     => "0140054848"
+  | .toulouse  => "0561777447"
+
+def FrenchPoisonLine.internationalDigits : FrenchPoisonLine → Option String
+  | .orfila    => some "33145425959"
+  | .angers    => some "33241482121"
+  | .bordeaux  => some "33556964080"
+  | .lille     => none
+  | .lyon      => some "33472116911"
+  | .marseille => some "33491752525"
+  | .nancy     => some "33383225050"
+  | .paris     => some "33140054848"
+  | .toulouse  => some "33561777447"
+
+def frLine (c : FrenchPoisonLine) : DirectoryLine :=
+  { name := reprStr c
+    kind := .publicPoisonLine
+    numberNationalDigits := some c.nationalDigits
+    numberInternationalDigits := c.internationalDigits
+    verified := true
+    sourceTier := .ownSite
+    is24h := some true
+    openHours := none }
+
+/-- France (`FR`) directory record matching `data/poison_centres.json` and `ameli.fr` / `anses.fr`:
+    - Medical emergency: `15` (SAMU), general European emergency `112`.
+    - 9 verified 24/7 CAPTV / ORFILA lines (`centres-antipoison.net`).
+    - Crisis line: `3114` (Numéro national de prévention du suicide, 24/7, `3114.fr`). -/
+def directoryFR : CountryDirectoryEntry :=
+  { countryCode := "FR"
+    emergencyNumbers := ["15", "112"]
+    medicalEmergencyNumber := "15"
+    lines := FrenchPoisonLine.all.map frLine
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "3114 - Numéro national de prévention du suicide", numberNationalDigits := "3114", verified := true } ] }
+
+theorem fr_directory_valid : validCountryEntry directoryFR := by
+  simp [validCountryEntry, directoryFR, frLine, FrenchPoisonLine.all, dialDigits,
+    poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem fr_poison_lines_count_and_24h :
+    directoryFR.lines.length = 9 ∧
+    ∀ l ∈ directoryFR.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  refine ⟨rfl, ?_⟩
+  simp [directoryFR, frLine, FrenchPoisonLine.all]
+
+theorem fr_verified_numbers_allowed :
+    "15" ∈ allowedNumberDigits (some directoryFR) ∧
+    "112" ∈ allowedNumberDigits (some directoryFR) ∧
+    "0145425959" ∈ allowedNumberDigits (some directoryFR) ∧
+    "0140054848" ∈ allowedNumberDigits (some directoryFR) ∧
+    "0800595959" ∈ allowedNumberDigits (some directoryFR) ∧
+    "3114" ∈ allowedNumberDigits (some directoryFR) := by
   decide
 
 end ToxRules.Routing

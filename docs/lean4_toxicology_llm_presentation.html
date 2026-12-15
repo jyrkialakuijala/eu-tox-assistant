@@ -325,11 +325,11 @@
         </p>
         <div class="metrics">
           <div class="metric">
-            <div class="num">7</div>
-            <div class="lbl">Formalized countries<br>(DE, AT, CH, LI, FI, SE, NO)</div>
+            <div class="num">10</div>
+            <div class="lbl">Formalized countries<br>(DE, AT, CH, LI, FI, SE, NO, DK, GB, FR)</div>
           </div>
           <div class="metric">
-            <div class="num">8</div>
+            <div class="num">11</div>
             <div class="lbl">Lean 4 modules<br>(<code>ToxRules.*</code>)</div>
           </div>
           <div class="metric">
@@ -337,7 +337,7 @@
             <div class="lbl"><code>sorry</code>s or custom axioms<br>(kernel-checked)</div>
           </div>
           <div class="metric">
-            <div class="num">134</div>
+            <div class="num">169</div>
             <div class="lbl">Live JSON/JS exact-rational<br>cross-checks</div>
           </div>
         </div>
@@ -421,8 +421,8 @@
           <!-- Safe Output -->
           <rect x="774" y="88" width="172" height="96" rx="12" fill="#e9f5ee" stroke="#1e6b43" stroke-width="2"/>
           <text x="860" y="122" text-anchor="middle" font-weight="700" font-size="15" fill="#1e6b43">Safe Guidance</text>
-          <text x="860" y="144" text-anchor="middle" font-size="12.5" fill="#141b24">112 / 144 + verified</text>
-          <text x="860" y="162" text-anchor="middle" font-size="12.5" fill="#141b24">poison centre &amp; steps</text>
+          <text x="860" y="144" text-anchor="middle" font-size="12" fill="#141b24">15/112/113/144/999</text>
+          <text x="860" y="162" text-anchor="middle" font-size="12" fill="#141b24">+ verified centre</text>
 
           <!-- Arrows -->
           <line x1="174" y1="120" x2="216" y2="78" stroke="#526071" stroke-width="2" marker-end="url(#arrow)"/>
@@ -487,7 +487,7 @@
           <div>
             <h3>Real safety traps turned into theorems</h3>
             <ul>
-              <li><strong>"Still" ≠ "Not":</strong> Words meaning <em>still</em> must never negate a red flag — proven universally across all clause prefixes for German <code>"noch"</code>, Finnish <code>"vielä"</code>, and Swedish <code>"fortfarande"</code>.</li>
+              <li><strong>"Still" ≠ "Not" (7 languages):</strong> Words meaning <em>still</em> must never negate a red flag — proven universally for DE <code>"noch"</code>, EN <code>"still"</code>, FI <code>"vielä"</code>, SV <code>"fortfarande"</code>, NO <code>"fortsatt"</code>, DA <code>"stadig"</code>, and FR <code>"encore"</code>.</li>
               <li><strong>Clause isolation:</strong> <em>"No, he's not breathing"</em> splits at the comma so <code>"No"</code> never cancels <code>"not breathing"</code>.</li>
               <li><strong>Unknown age = worst case:</strong> Omitting age activates the 7.5 g / 10 g / 30 g absolute-mass rules so heavy adults are never under-referred.</li>
               <li><strong>No "no action needed":</strong> The <code>Urgency</code> lattice literally has no bottom state below <code>advice</code>.</li>
@@ -513,7 +513,7 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.Triage</code> · <code>ToxRules.Finland</code> · <code>ToxRules.Sweden</code></span>
+        <span><code>ToxRules.Triage</code> · <code>Finland</code> · <code>Sweden</code> · <code>Norway</code> · <code>Denmark</code> · <code>UK</code> · <code>France</code></span>
         <span>5 / 10</span>
       </div>
     </section>
@@ -535,9 +535,9 @@
           <div class="card blue">
             <h3>What Lean 4 proves now</h3>
             <ul>
-              <li><strong>Exact 16-state German partition:</strong> Every Bundesland maps to exactly one of the 7 active centres; Saarland → Mainz, Homburg provably absent (<code>homburg_closed_not_in_de_allowlist</code>).</li>
-              <li><strong>Strict allowlist isolation:</strong> <code>professionalOnly</code> and unverified lines contribute <code>[]</code> digits (e.g. unverified LI crisis line <code>143</code> excluded).</li>
-              <li><strong>Always actionable:</strong> Every valid country gives either a verified public poison line or an explicit fallback (<code>valid_country_always_actionable</code>).</li>
+              <li><strong>Exact multi-centre partitions:</strong> Germany's 16 states → 7 active centres (Homburg <code>06841 19240</code> provably absent); France's 9 CAPTV/ORFILA lines + <code>15</code> SAMU + <code>3114</code>.</li>
+              <li><strong>Strict allowlist &amp; typo rejection:</strong> <code>professionalOnly</code> and unverified lines contribute <code>[]</code> digits (LI unverified <code>143</code> excluded; Danish typo <code>82 11 12 12</code> rejected).</li>
+              <li><strong>Public-line &amp; fallback models:</strong> UK's <code>NHS 111</code> fallback (<code>publicLineAvailable = false</code>) and Norway's <code>113</code> both satisfy <code>valid_country_always_actionable</code>.</li>
             </ul>
           </div>
         </div>
@@ -547,7 +547,7 @@
   ∀ c : <span class="ty">GermanPoisonCentre</span>, c.nationalDigits ≠ <span class="str">"0684119240"</span></code></pre>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.Routing</code> — DE, AT, CH, LI, FI, SE verified</span>
+        <span><code>ToxRules.Routing</code> — 10 countries verified (DE, AT, CH, LI, FI, SE, NO, DK, GB, FR)</span>
         <span>6 / 10</span>
       </div>
     </section>
@@ -557,58 +557,58 @@
       <div>
         <div class="kicker">6 · Reason 4 — Explicit Cross-Country Clinical Semantics</div>
         <h2>Europe has no single toxicology guideline — Lean makes differences auditable</h2>
-        <table>
+        <table style="font-size: 13.5px;">
           <thead>
             <tr>
               <th>Clinical Rule</th>
               <th>DACH + LI</th>
-              <th>Finland (HUS / Duodecim)</th>
-              <th>Sweden (GIC / 1177)</th>
+              <th>Nordics (FI · SE · NO · DK)</th>
+              <th>UK (GB) &amp; France (FR)</th>
               <th>Lean Proof</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Medical emergency</strong></td>
+              <td><strong>Emergency &amp; routing</strong></td>
               <td>DE <code>112</code> · AT/CH/LI <code>144</code></td>
-              <td><code>112</code> · HUS <code>0800 147 111</code></td>
-              <td><code>112</code> (+GIC) · <code>010-456 67 00</code></td>
+              <td>FI/SE/DK <code>112</code> · NO <code>113</code></td>
+              <td>UK <code>999</code> + <code>NHS 111</code> · FR <code>15</code> + 9 CAPTV</td>
               <td><code>Routing.lean</code></td>
             </tr>
             <tr>
-              <td><strong>Paracetamol acute</strong></td>
-              <td><code>140 mg/kg</code> · <code>7.5 g</code> adult</td>
-              <td><code>150 mg/kg</code> · massive <code>400/30 g</code> → <code>450 mg/kg</code> NAC</td>
-              <td><code>150</code> (&gt;6 y) / <code>200</code> (&lt;6 y) · GIC <code>1000 µmol/L</code> @ 4 h</td>
-              <td>DACH proven ≤ FI &amp; SE</td>
+              <td><strong>Paracetamol &amp; NAC</strong></td>
+              <td><code>140 mg/kg</code> · <code>7.5 g</code> · 2-bag 20 h</td>
+              <td>DK <code>125/6 g</code> (110 kg cap) · FI/SE/NO <code>150</code> · FI <code>450</code> massive</td>
+              <td>UK <code>100 mg/L</code> + SNAP <code>12 h</code> (300 mg/kg) · FR <code>150/10 g</code></td>
+              <td><code>six_region_...</code></td>
             </tr>
             <tr>
-              <td><strong>Activated charcoal</strong></td>
-              <td>Never unsolicited; no corrosives</td>
-              <td><code>1 g/kg</code> child · <code>50 g</code> adult</td>
-              <td><code>10 g</code> (1 m–10 y) · <code>25–50 g</code> (&gt;10 y)</td>
-              <td>Contraindications proved</td>
+              <td><strong>Iron (elemental)</strong></td>
+              <td><code>20 / 40 / 60 mg/kg</code></td>
+              <td>NO deferoxamine <code>&gt;50</code> · FI/SE/DK <code>&gt;60 mg/kg</code></td>
+              <td>UK <code>20 / 60 / 120 mg/kg</code> lethal</td>
+              <td><code>quad_region_...</code></td>
             </tr>
             <tr>
-              <td><strong>Viper bite + steroids</strong></td>
-              <td>—</td>
-              <td><em>Kyypakkaus</em> never lowers urgency; no NSAIDs</td>
-              <td>Trunk (<em>bål</em>) = 112; no routine cortisone / ice</td>
-              <td>Invariance theorems</td>
+              <td><strong>Viper bite</strong></td>
+              <td>Cautious referral</td>
+              <td>FI/SE/NO/DK steroid invariance · NO ACE-inhibitor risk</td>
+              <td>UK <code>999</code> / no NSAIDs · FR Grade 0–3 <code>↔ Viperfav®</code></td>
+              <td>Invariance &amp; grade proofs</td>
             </tr>
             <tr>
-              <td><strong>Button battery honey (&lt;12 m)</strong></td>
+              <td><strong>Button battery (&lt;12 m)</strong></td>
               <td>&gt;1 y cautious reading</td>
-              <td><span class="badge red">Forbidden &lt;12 m</span> (botulism)</td>
-              <td><span class="badge blue">Permitted (VGR/Kronoberg)</span> (necrosis risk)</td>
-              <td><code>se_vs_fi_..._divergence</code></td>
+              <td><span class="badge red">FI/NO/DK forbidden</span> · <span class="badge blue">SE permitted (VGR)</span></td>
+              <td><span class="badge red">UK &amp; FR forbidden &lt;12 m</span> (FR X-ray &lt;2 h)</td>
+              <td><code>six_country_...</code></td>
             </tr>
             <tr>
-              <td><strong>Salicylate (ASA)</strong></td>
-              <td>DE child label <code>100 mg/kg</code></td>
-              <td>EXTRIP dialysis <code>&gt;7.2 mmol/L</code></td>
-              <td>Toxic <code>&gt;125 mg/kg</code> (vs US <code>150</code>)</td>
-              <td><code>cross_european_...</code></td>
+              <td><strong>Wild mushrooms</strong></td>
+              <td>6 h amatoxin warning</td>
+              <td><em>Cortinarius</em> latency 2–20 d (never cleared early)</td>
+              <td>FR <strong>6-hour rule</strong>: hospitalize patient + all co-diners</td>
+              <td><code>fr_mushroom_6h_rule...</code></td>
             </tr>
           </tbody>
         </table>
@@ -628,7 +628,7 @@
           <div class="card green">
             <h3>1. Kernel-checked Lean 4 build</h3>
             <pre><code>$ (cd lean &amp;&amp; lake build)
-Build completed successfully (19 jobs).</code></pre>
+Build completed successfully (27 jobs).</code></pre>
             <ul>
               <li>Zero <code>sorry</code>, zero custom axioms, zero <code>Lean.ofReduceBool</code>.</li>
               <li>Every theorem audited via <code>#print axioms</code> against only Lean's standard core (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
@@ -637,10 +637,9 @@ Build completed successfully (19 jobs).</code></pre>
           <div class="card blue">
             <h3>2. Automated JSON/JS cross-check</h3>
             <pre><code>$ python3 lean/verify_against_json.py
-OK: Cross-verified Lean formalization
-  KiGGS rows: 17 | dose/PSS: 25
-  routing: 54    | triage: 17
-  Finland: 6     | Sweden: 4</code></pre>
+OK: Cross-verified Lean formalization (169 checks)
+  KiGGS: 17 | dose/PSS: 25 | routing: 85 | triage: 17
+  FI: 6 | SE: 4 | NO: 4 | DK: 4 | UK: 4 | FR: 3</code></pre>
             <ul>
               <li>Uses exact <code>fractions.Fraction</code> to verify every KiGGS cell, molar mass, dose band, and phone number in <code>data/*.json</code> matches <code>lean/ToxRules/*.lean</code>.</li>
               <li>Any edit to a JSON threshold without updating the proof breaks CI immediately.</li>
@@ -692,7 +691,7 @@ OK: Cross-verified Lean formalization
         <div class="grid-3">
           <div class="card green">
             <h3>Hard Floors</h3>
-            <p>Red flags always force 112/144. Unknown substances stay urgent. Agents can raise urgency and can never lower it.</p>
+            <p>Red flags always force 15/112/113/144/999. Unknown substances stay urgent. Agents can raise urgency and can never lower it.</p>
           </div>
           <div class="card blue">
             <h3>Exact Science</h3>
@@ -700,15 +699,15 @@ OK: Cross-verified Lean formalization
           </div>
           <div class="card amber">
             <h3>Auditable Europe</h3>
-            <p>Regional divergences across DACH+LI, Finland, and Sweden become inspectable theorems instead of silent prompt guesswork.</p>
+            <p>Regional divergences across 10 countries (DACH+LI, FI, SE, NO, DK, GB, FR) become inspectable theorems instead of prompt guesswork.</p>
           </div>
         </div>
         <pre style="margin-top: 20px;"><code><span class="cm"># Try it in this repository</span>
-(cd lean &amp;&amp; lake build)               <span class="cm"># 21 Lean 4 jobs, 0 sorry</span>
-python3 lean/verify_against_json.py   <span class="cm"># 134 exact JSON/JS cross-checks</span></code></pre>
+(cd lean &amp;&amp; lake build)               <span class="cm"># 27 Lean 4 jobs, 0 sorry</span>
+python3 lean/verify_against_json.py   <span class="cm"># 169 exact JSON/JS cross-checks</span></code></pre>
       </div>
       <div class="slide-footer">
-        <span>european-toxicology-assistant · research prototype (in an emergency call 112 / 144 or your poison centre)</span>
+        <span>european-toxicology-assistant · Apache 2.0 · research prototype (in an emergency call 112 / 15 / 113 / 144 / 999 or your poison centre)</span>
         <span>10 / 10</span>
       </div>
     </section>

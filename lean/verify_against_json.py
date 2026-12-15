@@ -136,7 +136,7 @@ def verify_routing() -> int:
     checked = 0
 
     # Medical emergency numbers
-    expected_med = {"DE": "112", "AT": "144", "CH": "144", "LI": "144", "FI": "112", "SE": "112", "GB": "999"}
+    expected_med = {"DE": "112", "AT": "144", "CH": "144", "LI": "144", "FI": "112", "SE": "112", "DK": "112", "GB": "999"}
     for code, num in expected_med.items():
         actual = by_code[code]["medical_emergency_number"]
         check(actual == num, f"{code} medical_emergency_number: expected {num}, JSON={actual}")
@@ -195,12 +195,15 @@ def verify_routing() -> int:
         check(f'some "{expected_nat}"' in lean_src and f'some "{expected_intl}"' in lean_src, f"Lean {code} digits")
         checked += 2
 
-    # Crisis lines verification flags in DACH+LI, FI, SE, and NO
+    # Crisis lines verification flags in DACH+LI, FI, SE, NO, DK, GB, and FR
     for code, num, ver in [("DE", "08001110111", True), ("DE", "08001110222", True), ("DE", "116123", True),
                            ("AT", "142", True), ("CH", "143", True), ("LI", "143", False),
                            ("FI", "0925250111", True), ("FI", "0925250112", True), ("FI", "0925250116", True),
                            ("SE", "90101", True),
-                           ("NO", "116123", True), ("NO", "22400040", True)]:
+                           ("NO", "116123", True), ("NO", "22400040", True),
+                           ("DK", "70201201", True),
+                           ("GB", "116123", True),
+                           ("FR", "3114", True)]:
         matches = [cl for cl in by_code[code].get("crisis_lines", []) if digits_of(cl["number_national"]) == num]
         check(len(matches) == 1 and matches[0]["verified"] is ver, f"{code} crisis line {num} verified={ver}")
         checked += 1
@@ -232,6 +235,38 @@ def verify_routing() -> int:
     check("113" in no_entry["provenance"], "NO JSON provenance notes 113 ambulance")
     check('some "22591300"' in lean_src and 'some "4722591300"' in lean_src and 'numberNationalDigits := "22400040"' in lean_src, "Lean NO digits")
     checked += 5
+
+    # Denmark (DK) Giftlinjen poison line & Livslinien crisis line
+    dk_lines = by_code["DK"]["lines"]
+    check(len(dk_lines) == 1, "DK has 1 national Giftlinjen line")
+    check(digits_of(dk_lines[0]["number_national"]) == "82121212" and digits_of(dk_lines[0]["number_international"]) == "4582121212", "DK Giftlinjen digits")
+    check(dk_lines[0]["is_24h"] is True and dk_lines[0]["verified"] is True and dk_lines[0]["source_tier"] == "own_site", "DK line 24h own_site verified")
+    check('some "82121212"' in lean_src and 'some "4582121212"' in lean_src and 'numberNationalDigits := "70201201"' in lean_src, "Lean DK digits")
+    checked += 4
+
+    # United Kingdom (GB) fallback service (NHS 111), 999 emergency & Samaritans 116 123
+    gb = by_code["GB"]
+    check(gb["public_line_available"] is False and bool(gb["if_no_public_line"]), "GB public_line_available=false + fallback text")
+    check(len(gb["lines"]) == 1 and gb["lines"][0]["kind"] == "fallback_service" and digits_of(gb["lines"][0]["number_national"]) == "111", "GB NHS 111 fallback")
+    check(gb["lines"][0]["verified"] is True and gb["lines"][0]["is_24h"] is None, "GB NHS 111 verified, hours unknown")
+    check('numberNationalDigits := some "111"' in lean_src and 'publicLineAvailable := false' in lean_src and 'medicalEmergencyNumber := "999"' in lean_src, "Lean GB fields")
+    checked += 4
+
+    # France (FR) 9 CAPTV/ORFILA lines, 3114 crisis line & 15 SAMU provenance
+    fr = by_code["FR"]
+    fr_lines = fr["lines"]
+    check(len(fr_lines) == 9, f"FR has 9 CAPTV/ORFILA lines, found {len(fr_lines)}")
+    check("15 (SAMU)" in fr["provenance"], "FR provenance notes 15 SAMU")
+    for line in fr_lines:
+        nat = digits_of(line["number_national"])
+        intl = digits_of(line["number_international"])
+        check(line["is_24h"] is True and line["verified"] is True and line["source_tier"] == "own_site", f"FR {line['region']} verified 24h")
+        check(f'"{nat}"' in lean_src, f"Lean FR {line['region']} national {nat}")
+        if intl:
+            check(f'some "{intl}"' in lean_src, f"Lean FR {line['region']} intl {intl}")
+        checked += 1
+    check('numberNationalDigits := "3114"' in lean_src, "Lean FR 3114 crisis line")
+    checked += 3
 
     return checked
 
@@ -313,6 +348,54 @@ def verify_norway() -> int:
     return checked
 
 
+def verify_denmark() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Denmark.lean")
+    checked = 0
+
+    # Verify Danish 2-bag 20h NAC (200 mg/kg over 4h + 100 mg/kg over 16h = 300 mg/kg) matches Swiss 2-bag finding in JSON
+    nac_finding = next(f for f in ref["regional_guidance"]["findings"]
+                       if f["substance"] == "paracetamol" and "2-bag" in f["value_as_published"])
+    check("200 mg/kg over 4 h, then 100 mg/kg over 16 h (total 300 mg/kg, 20 h)" in nac_finding["value_as_published"], "JSON 2-bag 20h NAC")
+    check("def dkNacBag1PerKg   : Q := mgPerKg 200" in lean_src and "def dkNacBag2PerKg   : Q := mgPerKg 100" in lean_src, "Lean DK 2-bag NAC")
+    # Verify Danish high-risk paracetamol 75 mg/kg matches core lower band in JSON
+    p_low = ref["substances"]["paracetamol"]["dose_bands"]["bands"][0]["upper"]["value"]
+    check(Fraction(str(p_low)) == Fraction(75, 1_000_000), "JSON paracetamol 75 mg/kg band")
+    check("def dkParacetamolRiskPerKg      : Q := mgPerKg 75" in lean_src, "Lean DK 75 mg/kg risk")
+    checked += 4
+    return checked
+
+
+def verify_uk() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("UK.lean")
+    checked = 0
+
+    # Verify UK TOXBASE 75 mg/kg paracetamol band & MHRA 100 mg/L line match JSON
+    p_low = ref["substances"]["paracetamol"]["dose_bands"]["bands"][0]["upper"]
+    check(Fraction(str(p_low["value"])) == Fraction(75, 1_000_000) and "TOXBASE" in p_low["source"], "JSON UK TOXBASE 75 mg/kg")
+    check("def ukParacetamolReferralPerKg : Q := mgPerKg 75" in lean_src, "Lean UK 75 mg/kg")
+    mhra = ref["substances"]["paracetamol"]["nomogram"]["lines"]["treatment_100"]
+    check(Fraction(str(mhra["value"])) == Fraction(100, 1000) and "MHRA" in mhra["source"], "JSON MHRA 100 mg/L line")
+    check("ukIronMinimalUpper : Q := mgPerKg 20" in lean_src and "ukIronSystemicLower : Q := mgPerKg 60" in lean_src, "Lean UK iron 20/60")
+    checked += 4
+    return checked
+
+
+def verify_france() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("France.lean")
+    checked = 0
+
+    # Verify French EG 0.2 g/L (200 mg/L) and methanol 0.5 g/L (500 mg/L) match JSON
+    eg_tc = ref["substances"]["ethylene_glycol"]["treatment_concentration"]["value"]
+    check(Fraction(str(eg_tc)) == Fraction(200, 1000), "JSON EG 0.2 g/L")
+    check("def frEgAntidoteMassConc    : Q := mgPerL 200" in lean_src, "Lean FR EG 200 mg/L")
+    check("def frMethanolDialysisConc  : Q := mgPerL 500" in lean_src, "Lean FR methanol 500 mg/L")
+    checked += 3
+    return checked
+
+
 def main() -> None:
     bm = verify_body_mass()
     da = verify_dose_assessment()
@@ -321,8 +404,12 @@ def main() -> None:
     fi = verify_finland()
     se = verify_sweden()
     no = verify_norway()
+    dk = verify_denmark()
+    uk = verify_uk()
+    fr = verify_france()
     print(f"OK: Cross-verified Lean formalization against live JSON/JS "
-          f"(KiGGS rows: {bm}, dose/nomogram/PSS checks: {da}, routing checks: {rt}, triage checks: {tr}, Finland checks: {fi}, Sweden checks: {se}, Norway checks: {no}).")
+          f"(KiGGS rows: {bm}, dose/nomogram/PSS checks: {da}, routing checks: {rt}, triage checks: {tr}, "
+          f"FI: {fi}, SE: {se}, NO: {no}, DK: {dk}, UK: {uk}, FR: {fr}).")
 
 
 if __name__ == "__main__":

@@ -429,15 +429,17 @@ inductive DACHJurisdiction where
   | LI                                       -- Principality of Liechtenstein
   deriving DecidableEq, Repr, BEq
 
-/-- European jurisdiction hierarchy: DACH+LI, Finland (FI), Sweden (SE), and Norway (NO)
-    are formalized first-class clinical rule sets, with explicit extension points for
-    the UK (MHRA) and other EU/EEA countries. -/
+/-- European jurisdiction hierarchy: DACH+LI, all four mainland Nordic countries
+    (FI, SE, NO, DK), the UK (GB), and France (FR) are formalized first-class
+    clinical rule sets, with extension points for other EU/EEA countries. -/
 inductive EuropeanJurisdiction where
   | dach (j : DACHJurisdiction)
   | fi
   | se
   | no
+  | dk
   | uk
+  | fr
   | euOther (isoAlpha2 : String)
   | unknown
   deriving DecidableEq, Repr, BEq

@@ -2,6 +2,7 @@
   "name": "european-toxicology-assistant",
   "version": "0.1.0",
   "description": "First aid and triage assistant for poisoning emergencies in Europe",
+  "license": "Apache-2.0",
   "type": "module",
   "private": true,
   "scripts": {

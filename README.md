@@ -180,7 +180,6 @@ and the model is told when such a line is closed.
 - A tool that assigns urgency to a medical situation is likely medical-device
   software under the EU MDR and the Swiss MedDO. No intended-purpose statement
   or classification exists yet.
-- No licence has been chosen for the code or the data.
 
 ## Formal verification (`lean/`)
 
@@ -189,15 +188,16 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
 
 - **`ToxRules.Basic`**: exact rational arithmetic, closed-interval worst-case
   propagation soundness, the `Urgency` lattice, and DACH+LI, Finland (`FI`),
-  Sweden (`SE`), Norway (`NO`), and European jurisdictions.
-- **`ToxRules.Routing`**: medical emergency numbers (112 DE/FI/SE, 113 NO, 144
-  AT/CH/LI, 999 UK), exact partition of all 16 German federal states across the
-  7 active poison centres (Saarland routed to Mainz, closed Homburg excluded
-  from the allowlist), Finland's HUS Myrkytystietokeskus (`0800 147 111` /
-  `09 471 977`) and MIELI lines, Sweden's Giftinformationscentralen (`112` /
-  `010-456 67 00`) and Mind (`90101`), Norway's Giftinformasjonen (`22 59 13 00`)
-  and Mental Helse (`116 123`) / Kirkens SOS (`22 40 00 40`), and verified-only /
-  provenance-isolated telephone allowlists.
+  Sweden (`SE`), Norway (`NO`), Denmark (`DK`), United Kingdom (`GB`), France
+  (`FR`), and European jurisdictions.
+- **`ToxRules.Routing`**: medical emergency numbers (15 FR, 112 DE/FI/SE/DK,
+  113 NO, 144 AT/CH/LI, 999 UK), exact partition of all 16 German federal
+  states across the 7 active poison centres (Saarland routed to Mainz, closed
+  Homburg excluded from the allowlist), Finland's HUS Myrkytystietokeskus,
+  Sweden's Giftinformationscentralen, Norway's Giftinformasjonen, Denmark's
+  Giftlinjen, the UK's fallback-service routing (`999` / `NHS 111`), France's
+  9 CAPTV/ORFILA lines and `3114`, and verified-only / provenance-isolated
+  telephone allowlists.
 - **`ToxRules.Triage`**: red-flag dominance, unknown-substance `urgent`
   fallback, clause-bounded negation (standalone German `"noch"` never suppresses
   a red flag; negation never crosses clause boundaries), and the language-model
@@ -246,6 +246,36 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   iron deferoxamine at `> 50 mg/kg` (stricter than FI/SE/US `60 mg/kg`),
   ibuprofen / salicylate 4-region comparison, and Norwegian `"fortsatt"` /
   `"fremdeles"` negation safety.
+- **`ToxRules.Denmark`**: Danish clinical emergency toxicology rules
+  (Giftlinjen / Bispebjerg Hospital, Sundhed.dk, Lægehåndbogen, Region
+  Nordjylland, Fødevarestyrelsen): 3-tier activated charcoal dosing (`12.5 g`
+  `< 4 y`, `1 g/kg` `4–12 y`, `50 g` adults) and `200 g / 12 h` multi-dose cap,
+  Denmark's strictly lowest standard paracetamol threshold (`> 125 mg/kg` /
+  `> 6 g`) and 2-bag 20 h NAC with `110 kg` weight cap (`≤ 33 g`) and 20 h
+  ALAT/paracetamol stop criteria, viper bite (`hugormebid`) triage and steroid
+  invariance, complete 4-country Nordic button-battery infant-honey comparison,
+  4 lethal Danish wild mushrooms (`giftsvampe`), toxic alcohols (`22–28 mmol/L`
+  ethanol fallback), iron / ibuprofen / salicylate alignment, and Danish
+  `"stadig"` / `"endnu"` negation safety.
+- **`ToxRules.UK`**: United Kingdom clinical emergency toxicology rules (MHRA
+  2012, RCEM, NPIS / TOXBASE, NHS, BNF): SNAP 12-hour 2-bag NAC (`100 + 200 =
+  300 mg/kg`, `110 kg` weight cap `≤ 33 g`, 10-hour stop/extension criteria),
+  MHRA `100 mg/L` single treatment line and `75 mg/kg` assessment threshold,
+  activated charcoal safety and `50 g` cap, UK adder bite (`999`, `≥ 24 h` obs,
+  paracetamol allowed / NSAIDs forbidden), button battery and 5-country
+  European infant-honey comparison, TOXBASE salicylate / ibuprofen / iron
+  thresholds and 6-region European summary, and English `"still"` negation
+  safety.
+- **`ToxRules.France`**: French clinical emergency toxicology rules (SFMU,
+  SRLF, CAPTV, ANSES, HAS, santé.fr, Vidal, CHU Lille): Audebert / CAPTV
+  viper envenomation grading (Grades 0, 1, 2A, 2B, 3) and Viperfav® antivenom
+  equivalence (`grade ≥ 2 ↔ Viperfav®`) with *garrot*/*Aspivenin*/ice bans,
+  the French "6-hour rule" (*règle des 6 heures* — digestive symptoms `≥ 6 h`
+  post-mushroom meal hospitalize both patient and all asymptomatic co-diners),
+  HAS/ANSES button battery (`15` SAMU, X-ray `< 2 h`, charcoal ban) and
+  6-country European infant-honey comparison, activated charcoal 10:1 ratio,
+  toxic alcohols (`1 mg/kg/h` continuous fomepizole during dialysis, SI molar
+  conversions), and French `"encore"` / `"toujours"` negation safety.
 
 ```sh
 # Build and kernel-check all Lean proofs
@@ -261,3 +291,7 @@ python3 lean/verify_against_json.py
 The project was reviewed with [lenses](https://github.com/jyrkialakuijala/lenses)
 by a panel of 20 generated expert viewpoints. Of the 41 confirmed findings, 30
 are fixed and the rest are listed under known limits above.
+
+## Licence
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
