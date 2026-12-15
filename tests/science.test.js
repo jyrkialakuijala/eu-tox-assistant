@@ -217,10 +217,35 @@ test("age-based body mass estimates", () => {
   assert.equal(estimateBodyMassFromAge(reference, 3 * JULIAN_YEAR + 1).estimate, 14);
   assert.equal(estimateBodyMassFromAge(reference, 8 * JULIAN_YEAR + 1).estimate, 31);
   assert.equal(estimateBodyMassFromAge(reference, 30 * JULIAN_YEAR), null);
-  const { range } = estimateBodyMassFromAge(reference, 3 * JULIAN_YEAR + 1);
-  close(range.low, 14 * reference.body_mass_estimation.range_factors.low);
-  close(range.high, 14 * reference.body_mass_estimation.range_factors.high);
-  assert.ok(range.low <= 8.4 + 1e-9 && range.high >= 19.6 - 1e-9, "the range is at least [0.6, 1.4] x estimate");
+  // 3 years and a day: girls' 3rd centile at 3 years, boys' 97th at 4 years.
+  assert.deepEqual(estimateBodyMassFromAge(reference, 3 * JULIAN_YEAR + 1).range, { low: 11.72, high: 22.12 });
+  // 4 months: girls' 3rd centile at 3 months, boys' 97th at 6 months.
+  assert.deepEqual(estimateBodyMassFromAge(reference, 4 * MONTH).range, { low: 4.44, high: 9.85 });
+  assert.deepEqual(estimateBodyMassFromAge(reference, 0).range, { low: 2.59, high: 7.62 });
+});
+
+test("weight-for-age centiles: ordered, monotone, and covering every formula", () => {
+  const { formulas, weight_for_age_centiles: centiles } = reference.body_mass_estimation;
+  const rows = centiles.rows;
+  assert.equal(centiles.verified, true);
+  assert.equal(rows[0].age, 0);
+  assert.ok(rows.at(-1).age >= Math.max(...formulas.map((formula) => formula.age_until)));
+  rows.forEach((row, index) => {
+    for (const sex of ["female", "male"]) {
+      assert.ok(row[sex].p3 < row[sex].p50 && row[sex].p50 < row[sex].p97, `${row.age_as_published} ${sex}`);
+      if (index > 0) {
+        for (const centile of ["p3", "p50", "p97"]) assert.ok(row[sex][centile] > rows[index - 1][sex][centile], `${row.age_as_published} ${sex} ${centile}`);
+      }
+    }
+    if (index > 0) assert.ok(row.age > rows[index - 1].age);
+  });
+  // At every age the formulas cover, the range contains the estimate and the medians of both sexes at the bracket ends.
+  for (let age = 0; age < 13 * JULIAN_YEAR; age += MONTH) {
+    const { estimate, range } = estimateBodyMassFromAge(reference, age);
+    const lower = rows.findLast((row) => row.age <= age);
+    assert.ok(range.low <= estimate && estimate <= range.high, `age ${age}`);
+    assert.ok(range.low < lower.female.p50 && lower.male.p50 < range.high, `age ${age}`);
+  }
 });
 
 test("interval division gives the worst and best case", () => {

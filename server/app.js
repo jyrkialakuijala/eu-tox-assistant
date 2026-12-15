@@ -123,7 +123,7 @@ export function createApp({ knowledgeBase, poisonCentres, askAssistant, now = ()
       answer = deterministicOnly("service_budget");
     } else {
       counters.assistantCalls += 1;
-      answer = await askAssistant({ systemPrompt, history, language, countryEntry, deterministic, knownQuantities });
+      answer = await askAssistant({ systemPrompt, history, language, countryEntry, deterministic, knownQuantities, nowSeconds });
       if (!answer.available) counters.assistantUnavailable += 1;
       counters.inputTokens += answer.usage?.inputTokens ?? 0;
       counters.outputTokens += answer.usage?.outputTokens ?? 0;

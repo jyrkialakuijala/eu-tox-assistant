@@ -1,8 +1,8 @@
 {
- "version": "0.2.0",
+ "version": "0.3.0",
  "verified_on": "2026-12-14",
  "field_definitions": {
-  "verified_on": "Date on which the whole directory was last checked against live pages. A test fails when it is older than the review interval.",
+  "verified_on": "Date of the last check of the whole directory against live pages. Each line carries its own checked_on and next_review.",
   "emergency_numbers": "Dialable general emergency numbers of the country, most usual first. Digits only.",
   "medical_emergency_number": "The number to show for red-flag emergencies (unconscious, not breathing, seizure). Where a direct ambulance number exists and the poison centre or a government page names it, this is that number; otherwise the first of emergency_numbers.",
   "public_line_available": "true exactly when lines holds at least one entry of kind public_poison_line that is verified and has a dialable number. When false, if_no_public_line holds the instruction to show.",
@@ -14,7 +14,9 @@
   "lines[].hours_verified": "true when hours was read on a fetched page of tier own_site.",
   "provenance": "Free text for maintainers on how the entry was established. It may quote numbers that must not be dialled (professional lines, obsolete numbers) and is therefore never shown to users or given to the language model.",
   "crisis_lines": "Emotional support lines. Recorded for DE, AT and CH only; for other countries the interface points to the emergency number.",
-  "serves_regions": "Germany only: the federal states a centre is responsible for. Every German centre advises callers from anywhere."
+  "serves_regions": "Germany only: the federal states a centre is responsible for. Every German centre advises callers from anywhere.",
+  "lines[].next_review": "Date by which the line must be re-verified against a live page: checked_on plus 92 days for Germany, Austria and Switzerland, plus 183 days elsewhere. A test fails when a verified line is past it.",
+  "lines[].open_hours": "Present when is_24h is false: {from, until} as HH:MM local time in the IANA time_zone, every day of the week."
  },
  "countries": [
   {
@@ -43,7 +45,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     },
     {
      "name": "Informationszentrale gegen Vergiftungen am Universitätsklinikum Bonn",
@@ -62,7 +65,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     },
     {
      "name": "Giftnotruf Erfurt – Gemeinsames Giftinformationszentrum der Länder Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen",
@@ -84,7 +88,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     },
     {
      "name": "Vergiftungs-Informations-Zentrale, Universitätsklinikum Freiburg",
@@ -103,7 +108,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     },
     {
      "name": "Giftinformationszentrum-Nord der Länder Bremen, Hamburg, Niedersachsen und Schleswig-Holstein (GIZ-Nord)",
@@ -125,7 +131,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     },
     {
      "name": "Giftinformationszentrum der Länder Rheinland-Pfalz und Hessen sowie für das Saarland (GIZ Mainz)",
@@ -146,7 +153,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     },
     {
      "name": "Giftnotruf München, TUM Klinikum rechts der Isar",
@@ -165,7 +173,8 @@
      "cross_check_url": "https://www.bfr.bund.de/cm/343/verzeichnis-der-giftinformationszentren.pdf",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     }
    ],
    "public_line_available": true,
@@ -240,7 +249,8 @@
      "cross_check_url": "https://www.gesundheit.gv.at/service/notruf/vergiftungsinformationszentrale.html",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     }
    ],
    "public_line_available": true,
@@ -308,7 +318,8 @@
      "cross_check_url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-03-16"
     }
    ],
    "public_line_available": true,
@@ -377,7 +388,8 @@
      "source_url": "https://www.centreantipoisons.be/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -437,7 +449,8 @@
      "source_url": "https://www.imi.hr/en/poison-control-centre/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -497,7 +510,8 @@
      "source_url": "https://www.tis-cz.cz/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Toxikologické informační středisko (TIS)",
@@ -512,7 +526,8 @@
      "source_url": "https://www.tis-cz.cz/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -543,7 +558,8 @@
      "cross_check_url": "https://eapcct.org/poison-centres-chart/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -573,7 +589,8 @@
      "source_url": "https://www.16662.ee/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -603,7 +620,8 @@
      "source_url": "https://www.hus.fi/en/patient/hospitals-and-other-units/poison-information-center",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Myrkytystietokeskus / Poison Information Center, HUS",
@@ -618,7 +636,8 @@
      "source_url": "https://www.hus.fi/en/patient/hospitals-and-other-units/poison-information-center",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -648,7 +667,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Angers",
@@ -663,7 +683,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Bordeaux",
@@ -678,7 +699,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison de Lille",
@@ -693,7 +715,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Lyon",
@@ -708,7 +731,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Marseille",
@@ -723,7 +747,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Nancy",
@@ -738,7 +763,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Paris",
@@ -753,7 +779,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Centre antipoison et de toxicovigilance de Toulouse",
@@ -768,7 +795,8 @@
      "source_url": "https://centres-antipoison.net/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -798,7 +826,8 @@
      "source_url": "https://cdn.who.int/media/docs/default-source/gho-documents/public-health-and-environment/ech-world-directory-of-poisons-centres-for-gho-2023.xlsx?sfvrsn=85108e8b_6",
      "source_tier": "directory",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -828,7 +857,8 @@
      "source_url": "https://cdn.who.int/media/docs/default-source/gho-documents/public-health-and-environment/ech-world-directory-of-poisons-centres-for-gho-2023.xlsx?sfvrsn=85108e8b_6",
      "source_tier": "directory",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -859,7 +889,13 @@
      "source_url": "https://poisons.ie/about/what-we-do/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15",
+     "open_hours": {
+      "from": "08:00",
+      "until": "22:00",
+      "time_zone": "Europe/Dublin"
+     }
     }
    ],
    "public_line_available": true,
@@ -893,7 +929,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Centro Nazionale di Informazione Tossicologica (IRCCS Maugeri)",
@@ -908,7 +945,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Azienda Ospedaliera Papa Giovanni XXIII",
@@ -923,7 +961,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Centro Antiveleni Veneto",
@@ -938,7 +977,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Azienda Ospedaliera Careggi, U.O. Tossicologia Medica",
@@ -953,7 +993,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Policlinico A. Gemelli",
@@ -968,7 +1009,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Policlinico Umberto I",
@@ -983,7 +1025,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Ospedale Pediatrico Bambino Gesù",
@@ -998,7 +1041,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Azienda Ospedaliera A. Cardarelli",
@@ -1013,7 +1057,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "CAV Azienda Ospedaliera Università di Foggia",
@@ -1028,7 +1073,8 @@
      "source_url": "https://www.iss.it/-/cnsc-cav",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1089,7 +1135,8 @@
      "cross_check_url": "https://cdn.who.int/media/docs/default-source/gho-documents/public-health-and-environment/ech-world-directory-of-poisons-centres-for-gho-2023.xlsx?sfvrsn=85108e8b_6",
      "source_tier": "directory",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1119,7 +1166,8 @@
      "source_url": "https://www.centreantipoisons.be/a-propos-de-nous/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1149,7 +1197,13 @@
      "source_url": "https://eapcct.org/poison-centres-chart/",
      "source_tier": "directory",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15",
+     "open_hours": {
+      "from": "08:00",
+      "until": "20:00",
+      "time_zone": "Europe/Malta"
+     }
     }
    ],
    "public_line_available": true,
@@ -1214,7 +1268,8 @@
      "source_url": "https://www.pctox.pl/new/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Ośrodek Informacji Toksykologicznej CM UJ, Klinika Toksykologii",
@@ -1229,7 +1284,8 @@
      "source_url": "https://www.pctox.pl/new/osrodki-informacji-toksykologicznej/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Oddział Toksykologii, Szpital Praski",
@@ -1244,7 +1300,8 @@
      "source_url": "https://www.pctox.pl/new/osrodki-informacji-toksykologicznej/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Oddział Toksykologii z Ośrodkiem Ostrych Zatruć, Wojewódzki Szpital Specjalistyczny nr 5 im. św. Barbary",
@@ -1259,7 +1316,8 @@
      "source_url": "https://www.pctox.pl/new/osrodki-informacji-toksykologicznej/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Oddział Toksykologii, Szpital im. Fr. Raszei",
@@ -1364,7 +1422,8 @@
      "source_url": "https://www.gov.pt/guias/linhas-de-apoio-e-outros-contactos-uteis",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1396,7 +1455,8 @@
      "cross_check_url": "https://cdn.who.int/media/docs/default-source/gho-documents/public-health-and-environment/ech-world-directory-of-poisons-centres-for-gho-2023.xlsx?sfvrsn=85108e8b_6",
      "source_tier": "directory",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1426,7 +1486,8 @@
      "source_url": "https://www.ntic.sk/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Národné toxikologické informačné centrum (NTIC)",
@@ -1441,7 +1502,8 @@
      "source_url": "https://www.ntic.sk/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1501,7 +1563,8 @@
      "source_url": "https://www.mjusticia.gob.es/es/institucional/organismos/instituto-nacional/servicios/servicio-informacion/servicio-informacion1",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1531,7 +1594,8 @@
      "source_url": "https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/forgiftning/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     },
     {
      "name": "Giftinformationscentralen (less urgent cases)",
@@ -1546,7 +1610,8 @@
      "source_url": "https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/forgiftning/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1576,7 +1641,8 @@
      "source_url": "https://island.is/en/o/landspitali/poison-information-center",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1607,7 +1673,8 @@
      "source_url": "https://www.llv.li/de/privatpersonen/freizeit-umwelt-und-tierhaltung/chemikalien",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1637,7 +1704,8 @@
      "source_url": "https://www.helsenorge.no/giftinformasjon/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": true,
@@ -1669,7 +1737,8 @@
      "cross_check_url": "https://www.nhs.uk/conditions/poisoning/",
      "source_tier": "own_site",
      "verified": true,
-     "checked_on": "2026-12-14"
+     "checked_on": "2026-12-14",
+     "next_review": "2027-06-15"
     }
    ],
    "public_line_available": false,

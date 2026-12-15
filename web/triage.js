@@ -248,15 +248,29 @@ export function triage(compiled, input) {
   };
 }
 
-// Resolves ids of a triage result to knowledge base entries for display.
-export function describe(compiled, result) {
+export const DEFAULT_EMERGENCY_NUMBER = "112";
+
+// Replaces the {emergency} placeholder in every string of a value (string,
+// array or object) by the emergency number to show; returns a new value.
+export function fillEmergencyNumber(value, emergencyNumber = DEFAULT_EMERGENCY_NUMBER) {
+  if (typeof value === "string") return value.replaceAll("{emergency}", emergencyNumber);
+  if (Array.isArray(value)) return value.map((item) => fillEmergencyNumber(item, emergencyNumber));
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillEmergencyNumber(item, emergencyNumber)]));
+  }
+  return value;
+}
+
+// Resolves ids of a triage result to knowledge base entries for display, with
+// the emergency number of the person's country filled into the texts.
+export function describe(compiled, result, { emergencyNumber = DEFAULT_EMERGENCY_NUMBER } = {}) {
   const kb = compiled.knowledgeBase;
   const find = (list, id) => list.find((entry) => entry.id === id);
-  return {
+  return fillEmergencyNumber({
     redFlags: result.redFlags.map((id) => find(kb.red_flags, id)),
     topics: result.topics.map((id) => find(kb.topics, id)),
     routes: result.routes.map((id) => find(kb.routes, id)),
     fallback: result.usedFallback ? kb.fallback : null,
     outOfScope: result.outOfScope.map((id) => kb.out_of_scope[id]),
-  };
+  }, emergencyNumber);
 }

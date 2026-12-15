@@ -76,6 +76,15 @@ test("the model never sees provenance text or numbers that must not be dialled",
   assert.match(describePoisonCentre(null), /without a number/);
 });
 
+test("a line with limited hours is marked closed outside them", () => {
+  const ireland = findCountry(directory, "IE");
+  const at = (iso) => Date.parse(iso) / 1000;
+  assert.match(describePoisonCentre(ireland, { nowSeconds: at("2027-01-15T23:30:00Z") }), /CLOSED at this moment/);
+  assert.doesNotMatch(describePoisonCentre(ireland, { nowSeconds: at("2027-01-15T12:00:00Z") }), /CLOSED/);
+  assert.doesNotMatch(describePoisonCentre(ireland), /CLOSED/);
+  assert.doesNotMatch(describePoisonCentre(austria, { nowSeconds: at("2027-01-15T03:00:00Z") }), /CLOSED/);
+});
+
 test("crisis lines reach the model only for an intentional ingestion", () => {
   const plain = triage(compiled, { text: "Kind hat Spülmittel getrunken" });
   const intentional = triage(compiled, { text: "Ich habe absichtlich Tabletten genommen" });
@@ -146,6 +155,7 @@ test("unusable model output falls back to the deterministic result", async () =>
     [modelReply({ reply: "  " }), "invalid_shape"],
     [modelReply({ reply: "Rufen Sie 0800 555 0199 an." }), "unknown_telephone_number"],
     [modelReply({ follow_up_question: "Oder 0800 555 0199?" }), "unknown_telephone_number"],
+    [modelReply({ reply: "Rufen Sie {emergency} an." }), "unfilled_placeholder"],
     [new Error("network down"), "no_credentials_or_client_error"],
   ];
   for (const [response, reason] of cases) {

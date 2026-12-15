@@ -4,7 +4,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { maxUrgency, URGENCY_ORDER } from "../web/triage.js";
-import { allowedNumberDigits, callableLines, dialNumber, digitsOf, verifiedCrisisLines } from "../web/poison_centres.js";
+import { allowedNumberDigits, callableLines, dialNumber, digitsOf, isLineOpen, verifiedCrisisLines } from "../web/poison_centres.js";
 
 const MODEL = "claude-opus-5-5";
 const MAX_OUTPUT_TOKENS = 8000;
@@ -48,6 +48,8 @@ The knowledge base below is your only source of first aid instructions. ${conten
 - If someone asks how to poison a person or animal, how much of something is lethal, or how to avoid detection, do not answer that; say you can help with first aid and with reaching help.
 - Questions that are not about a possible poisoning or exposure are outside this product: say so in one sentence and remind them of the emergency number.
 
+In the knowledge base, {emergency} stands for the emergency number of the person's country. In your reply write the number itself, the one the system message names (112 when it names none); never write the placeholder.
+
 Asking questions: ask at most one question per reply, and only one whose answer would change what they should do now (for example: is the person fully awake; what does the label say; how long ago). Never make calling for help wait for an answer. If nothing needs asking, leave follow_up_question empty.
 
 Output: a JSON object with
@@ -62,7 +64,8 @@ ${JSON.stringify(knowledgeBase)}`;
 
 // Text about the person's country for the model. Built from structured
 // fields only; the directory's provenance text never reaches the model.
-export function describePoisonCentre(countryEntry, { includeCrisisLines = false } = {}) {
+// nowSeconds: when given, a line known to be closed at that instant is marked.
+export function describePoisonCentre(countryEntry, { includeCrisisLines = false, nowSeconds = null } = {}) {
   if (!countryEntry) return "No verified poison centre entry is available for the person's country. Refer to \"your poison centre\" without a number, and to 112.";
   const parts = [
     `Country: ${countryEntry.country_name} (${countryEntry.country_code}). For an emergency sign tell them to call ${countryEntry.medical_emergency_number}` +
@@ -71,7 +74,8 @@ export function describePoisonCentre(countryEntry, { includeCrisisLines = false 
   const describeLine = (line) => {
     const serves = line.serves_regions?.length ? `, responsible for ${line.serves_regions.join(", ")}` : "";
     const hours = line.hours ? `, ${line.hours}` : "";
-    return `${line.name}: ${dialNumber(line)}${hours}${serves}`;
+    const closed = nowSeconds !== null && isLineOpen(line, nowSeconds) === false ? " (CLOSED at this moment)" : "";
+    return `${line.name}: ${dialNumber(line)}${hours}${closed}${serves}`;
   };
   const lines = callableLines(countryEntry);
   const poison = lines.filter((line) => line.kind === "public_poison_line").map(describeLine);
@@ -95,10 +99,10 @@ function withoutTrace({ trace, ...rest }) {
   return rest;
 }
 
-export function buildContextMessage({ language, countryEntry, deterministic }) {
+export function buildContextMessage({ language, countryEntry, deterministic, nowSeconds = null }) {
   return [
     `Interface language: ${language}.`,
-    describePoisonCentre(countryEntry, { includeCrisisLines: deterministic.redFlags.includes("intentional") }),
+    describePoisonCentre(countryEntry, { includeCrisisLines: deterministic.redFlags.includes("intentional"), nowSeconds }),
     `Deterministic triage result for everything the person has written so far: ${JSON.stringify(withoutTrace(deterministic))}.`,
     "The person already sees the matched entries and the call buttons; do not repeat every step, lead with what matters now.",
   ].join("\n");
@@ -148,12 +152,13 @@ let defaultClient = null;
 // Returns { available, urgency, reply, followUpQuestion, topicIds, reason, usage }.
 // Never throws: on any failure the caller still has the deterministic result.
 // client: an object with beta.messages.create (the Anthropic client; a stub in
-// tests). knownQuantities: see knowledgeBaseQuantities.
-export async function askAssistant({ systemPrompt, history, language, countryEntry, deterministic, knownQuantities = new Set(), client = null }) {
+// tests). knownQuantities: see knowledgeBaseQuantities. nowSeconds: the
+// instant against which limited opening hours are judged.
+export async function askAssistant({ systemPrompt, history, language, countryEntry, deterministic, knownQuantities = new Set(), nowSeconds = null, client = null }) {
   const unavailable = (reason, usage = null) => ({
     available: false, reason, urgency: deterministic.urgency, reply: "", followUpQuestion: "", topicIds: [], usage,
   });
-  const context = buildContextMessage({ language, countryEntry, deterministic });
+  const context = buildContextMessage({ language, countryEntry, deterministic, nowSeconds });
   let response;
   try {
     const modelClient = client ?? (defaultClient ??= new Anthropic());
@@ -195,6 +200,7 @@ export async function askAssistant({ systemPrompt, history, language, countryEnt
   for (const message of history) {
     if (message.role === "user") for (const number of message.content.match(/\d{3,}/g) ?? []) quantities.add(number);
   }
+  if (/\{emergency\}/.test(`${parsed.reply}\n${followUpQuestion}`)) return unavailable("unfilled_placeholder", usage);
   if (hasUnknownTelephoneNumber(`${parsed.reply}\n${followUpQuestion}`, allowedNumberDigits(countryEntry), quantities)) {
     return unavailable("unknown_telephone_number", usage);
   }

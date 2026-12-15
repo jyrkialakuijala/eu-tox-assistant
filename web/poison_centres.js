@@ -7,7 +7,17 @@ const SOURCE_TIERS = ["own_site", "directory"];
 const NATIONAL_NUMBER = /^[0-9][0-9 -]*[0-9]$/;
 const INTERNATIONAL_NUMBER = /^\+[1-9][0-9 ]*[0-9]$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const SECONDS_PER_DAY = 86400;
+
+function isTimeZone(name) {
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: name });
+    return typeof name === "string";
+  } catch {
+    return false;
+  }
+}
 
 export const GERMAN_FEDERAL_STATES = [
   "Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen", "Mecklenburg-Vorpommern",
@@ -69,6 +79,26 @@ export function directoryAgeDays(directory, nowSeconds) {
   return (nowSeconds - Date.parse(`${directory.verified_on}T00:00:00Z`) / 1000) / SECONDS_PER_DAY;
 }
 
+// Verified lines whose next_review date has passed, as "CC: name (date)".
+export function overdueLines(directory, nowSeconds) {
+  const today = new Date(nowSeconds * 1000).toISOString().slice(0, 10);
+  return directory.countries.flatMap((country) => country.lines
+    .filter((line) => line.verified && line.next_review < today)
+    .map((line) => `${country.country_code}: ${line.name} (${line.next_review})`));
+}
+
+// Whether a line answers at the given instant: true, false, or null when its
+// hours are not known. open_hours are local clock times in the line's time
+// zone, so daylight saving time is handled by the zone database.
+export function isLineOpen(line, nowSeconds) {
+  if (line.is_24h === true) return true;
+  if (line.is_24h !== false || !line.open_hours) return null;
+  const local = new Intl.DateTimeFormat("en-GB", {
+    timeZone: line.open_hours.time_zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(new Date(nowSeconds * 1000));
+  return local >= line.open_hours.from && local < line.open_hours.until;
+}
+
 // Returns a list of human-readable violations; empty when the directory is
 // consistent with its field_definitions.
 export function validateDirectory(directory) {
@@ -104,12 +134,15 @@ export function validateDirectory(directory) {
         check(dialNumber(line) !== null, `${where}: a verified line needs a dialable number`);
         check(/^https:\/\//.test(line.source_url ?? ""), `${where}: a verified line needs an https source_url`);
         check(ISO_DATE.test(line.checked_on ?? ""), `${where}: a verified line needs checked_on`);
+        check(ISO_DATE.test(line.next_review ?? "") && line.next_review > line.checked_on, `${where}: a verified line needs next_review after checked_on`);
       }
       if (line.kind === "professional_only") {
         check(dialNumber(line) === null, `${where}: a professionals-only centre must not carry a number`);
       }
       if (line.is_24h === false && line.kind === "public_poison_line" && line.verified) {
         check(typeof country.out_of_hours_instruction?.text === "string", `${where}: limited hours need the country's out_of_hours_instruction`);
+        check(CLOCK_TIME.test(line.open_hours?.from ?? "") && CLOCK_TIME.test(line.open_hours?.until ?? "") &&
+          line.open_hours.from < line.open_hours.until && isTimeZone(line.open_hours.time_zone), `${where}: limited hours need open_hours {from, until, time_zone}`);
       }
     }
 

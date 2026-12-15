@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `tests/` | 186 tests, among them 110 German and English triage scenarios. |
+| `tests/` | 191 tests, among them 110 German and English triage scenarios. |
 
 ## Run
 
@@ -108,6 +108,9 @@ routes, and a trace of every keyword match.
 - A keyword matches at the start of a word. A leading `*` lets it match inside
   a compound ("Giftpilz"). A match inside a longer match of another entry is
   dropped: "dishwasher tablet" does not also count as "tablet".
+- No text names an emergency number. `{emergency}` stands for the medical
+  emergency number of the person's country (144 in Switzerland and Austria,
+  112 when the country is unknown) and is filled in when a result is shown.
 - A negation word suppresses an emergency sign only within its clause. German
   "noch" means "still" unless it follows "weder".
 
@@ -120,7 +123,9 @@ carry no conversion factors; `science/units.js` converts at the boundary.
   elimination (Bateman function), the bolus bound, exponential nomogram lines,
   and the Widmark zero-order model of ethanol.
 - **Dose assessment:** uncertain amounts and body masses are intervals and the
-  reported band is that of the worst case. Includes the Rumack–Matthew
+  reported band is that of the worst case. A child's unknown body mass is
+  bounded by the 3rd and 97th weight-for-age centiles of the German KiGGS
+  reference. Includes the Rumack–Matthew
   paracetamol nomogram (refuses outside 4 to 24 h, flags extrapolation),
   elemental iron, osmolal and anion gap, and the Poisoning Severity Score.
 - **Toxidromes:** a naive Bayes classifier over six toxidromes and a
@@ -128,12 +133,11 @@ carry no conversion factors; `science/units.js` converts at the boundary.
   to examine. Its likelihoods are expert-elicited priors, not measured
   frequencies, and every result says so.
 
-39 of the 46 flagged entries in `data/toxicology_reference.json` were
+40 of the 46 flagged entries in `data/toxicology_reference.json` were
 confirmed against a fetched page, about half of them through a secondary
 source or a derivation; each entry records which. Unconfirmed: the Widmark
 factors, the density of blood, the paracetamol absorption half-life, the
-infant body mass formula, the body mass range factors and the toxidrome table
-as a whole.
+infant body mass formula and the toxidrome table as a whole.
 
 ## The poison centre directory
 
@@ -142,15 +146,16 @@ carry none. Germany's seven centres are mapped to the 16 federal states. Each li
 has a kind (public poison line, fallback health service, professionals only),
 the tier of its source and whether its hours were verified. Text on how an
 entry was established sits in `provenance`, which may quote numbers that must
-not be dialled and is never shown to users or to the model. A test fails when
-the last full check is more than 183 days old.
+not be dialled and is never shown to users or to the model. Each verified line
+carries the date it was checked and a `next_review` date (92 days later for
+Germany, Austria and Switzerland, 183 days elsewhere); a test fails when one
+has passed. Lines with limited hours carry them as clock times in a time zone,
+and the model is told when such a line is closed.
 
 ## Known limits
 
 - The first aid texts are unreviewed, and their sources are named without
   URLs or dates.
-- They say "call 112" throughout; for Switzerland and Austria only the
-  directory and the model context use 144 so far.
 - The thresholds rest on United States and United Kingdom guidance; no
   German-speaking clinical source is cited yet.
 - Crisis lines are recorded for Germany, Austria and Switzerland only.

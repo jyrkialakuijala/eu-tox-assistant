@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileKnowledgeBase, triage, normalize, normalizeWithClauses, findKeyword, URGENCY_ORDER } from "../web/triage.js";
+import {
+  compileKnowledgeBase, triage, describe, fillEmergencyNumber, normalize, normalizeWithClauses, findKeyword, URGENCY_ORDER,
+} from "../web/triage.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(here, relative), "utf8"));
@@ -65,6 +67,25 @@ test("every topic and route has title or label, watch_for and known keyword lang
   for (const entry of withKeywords) {
     assert.deepEqual(Object.keys(entry.keywords).sort(), ["de", "en"], `${entry.id ?? "out_of_scope"}: keyword languages`);
   }
+});
+
+test("no text names an emergency number literally; {emergency} is the only placeholder", () => {
+  const { red_flags: flags, routes, topics, general_rules: rules, fallback, urgency_levels: levels, out_of_scope: outOfScope } = knowledgeBase;
+  const strip = ({ keywords, sources, ...rest }) => rest;
+  const text = JSON.stringify([flags.map(strip), routes.map(strip), topics.map(strip), rules, strip(fallback), levels, Object.values(outOfScope).map(strip)]);
+  assert.doesNotMatch(text, /(?<![\d.,])(110|112|113|118|144|999|911)(?![\d.,])/);
+  const placeholders = new Set(text.match(/\{[^{}"]*\}/g));
+  assert.deepEqual([...placeholders], ["{emergency}"]);
+});
+
+test("describe fills the emergency number of the country", () => {
+  const result = triage(compiled, { text: "Er ist bewusstlos nach Methadon" });
+  const swiss = JSON.stringify(describe(compiled, result, { emergencyNumber: "144" }));
+  assert.match(swiss, /Jetzt 144 anrufen/);
+  assert.doesNotMatch(swiss, /\{emergency\}|112/);
+  assert.match(JSON.stringify(describe(compiled, result)), /Jetzt 112 anrufen/);
+  assert.equal(fillEmergencyNumber("call {emergency}, then {emergency}"), "call 112, then 112");
+  assert.doesNotMatch(JSON.stringify(knowledgeBase.topics[0]), /144/, "the knowledge base itself is not modified");
 });
 
 test("review state is structured", () => {

@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "review": {
     "state": "draft",
     "reviewed_by": null,
@@ -8,10 +8,11 @@
     "note": "Not yet reviewed by a clinical toxicologist. state is \"draft\" or \"reviewed\"; the server refuses to start with a draft unless ALLOW_DRAFT_CONTENT=1, and the model prompt names the state."
   },
   "keyword_syntax": "Keywords are matched after normalisation (lower case, ä→ae, ö→oe, ü→ue, ß→ss, other diacritics removed). A keyword matches at the start of a word, and one of 4 characters or fewer must be a whole word apart from an inflection suffix (s, es, e, n, en). A leading * lets a keyword of any length match anywhere inside a word (German compounds). A red flag may carry adds_topic: the id of a topic shown whenever that flag is present.",
+  "placeholders": "{emergency} in any text stands for the medical emergency number of the person's country (medical_emergency_number in data/poison_centres.json; 112 when the country is unknown). No text names an emergency number literally.",
   "urgency_levels": {
     "emergency": {
-      "en": "Call 112 now",
-      "de": "Jetzt 112 anrufen"
+      "en": "Call {emergency} now",
+      "de": "Jetzt {emergency} anrufen"
     },
     "urgent": {
       "en": "Call the poison centre now, even if there are no symptoms",
@@ -118,15 +119,15 @@
       "en": [
         "Stay calm and stay with the person.",
         "Take away what is left of the substance and keep the package or label at hand.",
-        "Call 112 at once if any emergency sign appears, even after calling the poison centre.",
-        "If the person is unconscious but breathing, put them on their side (recovery position). If they are not breathing normally, call 112 and start chest compressions.",
+        "Call {emergency} at once if any emergency sign appears, even after calling the poison centre.",
+        "If the person is unconscious but breathing, put them on their side (recovery position). If they are not breathing normally, call {emergency} and start chest compressions.",
         "Protect yourself: do not enter a room with gas or fumes, and avoid touching the substance."
       ],
       "de": [
         "Ruhe bewahren und bei der betroffenen Person bleiben.",
         "Reste der Substanz entfernen und Verpackung oder Etikett bereithalten.",
-        "Sofort 112 anrufen, sobald ein Notfallzeichen auftritt, auch nach dem Anruf beim Giftnotruf.",
-        "Bewusstlose Person, die atmet: in die stabile Seitenlage bringen. Keine normale Atmung: 112 anrufen und mit der Herzdruckmassage beginnen.",
+        "Sofort {emergency} anrufen, sobald ein Notfallzeichen auftritt, auch nach dem Anruf beim Giftnotruf.",
+        "Bewusstlose Person, die atmet: in die stabile Seitenlage bringen. Keine normale Atmung: {emergency} anrufen und mit der Herzdruckmassage beginnen.",
         "Eigenschutz beachten: keine Räume mit Gas oder Dämpfen betreten, Kontakt mit der Substanz vermeiden."
       ]
     },
@@ -205,13 +206,13 @@
         "en": [
           "Rinse the eye at once with lukewarm running water for at least 15 minutes. Hold the eyelids open and let the water run from the inner corner outwards.",
           "Take out contact lenses while rinsing.",
-          "For drain cleaner, oven cleaner, cement, lime, acids or other corrosive products: keep rinsing and call 112; do not stop rinsing to travel.",
+          "For drain cleaner, oven cleaner, cement, lime, acids or other corrosive products: keep rinsing and call {emergency}; do not stop rinsing to travel.",
           "Call the poison centre after rinsing. Pain, redness or blurred vision that remains needs an eye doctor the same day."
         ],
         "de": [
           "Auge sofort mindestens 15 Minuten unter lauwarmem, fließendem Wasser spülen. Die Lider offen halten, Wasser vom inneren Augenwinkel nach außen laufen lassen.",
           "Kontaktlinsen beim Spülen entfernen.",
-          "Bei Rohrreiniger, Backofenreiniger, Zement, Kalk, Säuren oder anderen ätzenden Produkten: weiter spülen und 112 anrufen; das Spülen nicht für die Fahrt unterbrechen.",
+          "Bei Rohrreiniger, Backofenreiniger, Zement, Kalk, Säuren oder anderen ätzenden Produkten: weiter spülen und {emergency} anrufen; das Spülen nicht für die Fahrt unterbrechen.",
           "Nach dem Spülen den Giftnotruf anrufen. Bleiben Schmerzen, Rötung oder verschwommenes Sehen bestehen, noch am selben Tag zum Augenarzt."
         ]
       },
@@ -257,12 +258,12 @@
         "en": [
           "Get the person into fresh air, without putting yourself in danger. Open windows and doors.",
           "Let the person rest, sitting upright.",
-          "Call the poison centre. Cough that does not settle, breathlessness, wheezing or chest pain: call 112."
+          "Call the poison centre. Cough that does not settle, breathlessness, wheezing or chest pain: call {emergency}."
         ],
         "de": [
           "Person an die frische Luft bringen, ohne sich selbst zu gefährden. Fenster und Türen öffnen.",
           "Person in Ruhe aufrecht sitzen lassen.",
-          "Giftnotruf anrufen. Bei anhaltendem Husten, Atemnot, pfeifender Atmung oder Brustschmerzen: 112 anrufen."
+          "Giftnotruf anrufen. Bei anhaltendem Husten, Atemnot, pfeifender Atmung oder Brustschmerzen: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -282,13 +283,13 @@
       },
       "do": {
         "en": [
-          "Call 112 or go to the nearest emergency department immediately, even if the child seems well. A battery stuck in the food pipe can burn through tissue within 2 hours.",
+          "Call {emergency} or go to the nearest emergency department immediately, even if the child seems well. A battery stuck in the food pipe can burn through tissue within 2 hours.",
           "Say clearly: \"possible button battery\". An X-ray is needed.",
           "If the child is older than 1 year, swallowed the battery within the last 12 hours and can swallow: give 2 teaspoons (10 mL) of honey every 10 minutes, at most 6 times, on the way. Never delay the journey for honey.",
           "Take the package or a matching battery with you."
         ],
         "de": [
-          "Sofort 112 anrufen oder in die nächste Notaufnahme fahren, auch wenn es dem Kind gut geht. Eine in der Speiseröhre steckende Batterie kann innerhalb von 2 Stunden das Gewebe verätzen.",
+          "Sofort {emergency} anrufen oder in die nächste Notaufnahme fahren, auch wenn es dem Kind gut geht. Eine in der Speiseröhre steckende Batterie kann innerhalb von 2 Stunden das Gewebe verätzen.",
           "Deutlich sagen: „Verdacht auf Knopfbatterie“. Es ist eine Röntgenaufnahme nötig.",
           "Ist das Kind älter als 1 Jahr, liegt das Verschlucken höchstens 12 Stunden zurück und kann es schlucken: alle 10 Minuten 2 Teelöffel (10 ml) Honig geben, höchstens 6-mal, auf dem Weg. Die Fahrt niemals für den Honig verzögern.",
           "Verpackung oder eine gleiche Batterie mitnehmen."
@@ -316,13 +317,13 @@
         "en": [
           "Rinse the mouth with water and wipe out any remains.",
           "If the person is awake and can swallow: give a few sips of water (not more than half a glass for a child, one glass for an adult).",
-          "Call the poison centre now. Pain in the mouth, throat or chest, drooling, trouble swallowing, vomiting or a hoarse voice: call 112.",
+          "Call the poison centre now. Pain in the mouth, throat or chest, drooling, trouble swallowing, vomiting or a hoarse voice: call {emergency}.",
           "On the skin or in the eye: rinse with running water for at least 15 minutes; for the eye keep rinsing until help arrives."
         ],
         "de": [
           "Mund mit Wasser ausspülen und Reste auswischen.",
           "Ist die Person wach und kann schlucken: einige Schlucke Wasser geben (Kind höchstens ein halbes Glas, Erwachsene ein Glas).",
-          "Jetzt den Giftnotruf anrufen. Bei Schmerzen in Mund, Rachen oder Brust, Speichelfluss, Schluckbeschwerden, Erbrechen oder heiserer Stimme: 112 anrufen.",
+          "Jetzt den Giftnotruf anrufen. Bei Schmerzen in Mund, Rachen oder Brust, Speichelfluss, Schluckbeschwerden, Erbrechen oder heiserer Stimme: {emergency} anrufen.",
           "Auf der Haut oder im Auge: mindestens 15 Minuten unter fließendem Wasser spülen; das Auge weiter spülen, bis Hilfe da ist."
         ]
       },
@@ -378,12 +379,12 @@
         "en": [
           "Leave the room at once and breathe fresh air. Open windows from outside if possible; do not go back in to clean up.",
           "Rest sitting upright. Rinse irritated eyes with water.",
-          "Call the poison centre. Persistent cough, breathlessness, wheezing or chest tightness: call 112. Breathing problems can worsen over several hours."
+          "Call the poison centre. Persistent cough, breathlessness, wheezing or chest tightness: call {emergency}. Breathing problems can worsen over several hours."
         ],
         "de": [
           "Raum sofort verlassen und frische Luft atmen. Fenster möglichst von außen öffnen; nicht zum Aufräumen zurückgehen.",
           "Aufrecht sitzend ausruhen. Gereizte Augen mit Wasser spülen.",
-          "Giftnotruf anrufen. Bei anhaltendem Husten, Atemnot, pfeifender Atmung oder Engegefühl in der Brust: 112 anrufen. Atembeschwerden können sich über mehrere Stunden verschlimmern."
+          "Giftnotruf anrufen. Bei anhaltendem Husten, Atemnot, pfeifender Atmung oder Engegefühl in der Brust: {emergency} anrufen. Atembeschwerden können sich über mehrere Stunden verschlimmern."
         ]
       },
       "do_not": {
@@ -408,12 +409,12 @@
         "en": [
           "Wipe out the mouth and rinse it. Wash the liquid off the skin and rinse the eyes with water for 15 minutes if splashed.",
           "Give a few sips of water only.",
-          "Call the poison centre now. Repeated vomiting, cough, noisy breathing or unusual sleepiness: call 112."
+          "Call the poison centre now. Repeated vomiting, cough, noisy breathing or unusual sleepiness: call {emergency}."
         ],
         "de": [
           "Mund auswischen und ausspülen. Flüssigkeit von der Haut abwaschen; bei Spritzern ins Auge 15 Minuten mit Wasser spülen.",
           "Nur einige Schlucke Wasser geben.",
-          "Jetzt den Giftnotruf anrufen. Bei wiederholtem Erbrechen, Husten, pfeifender Atmung oder ungewöhnlicher Schläfrigkeit: 112 anrufen."
+          "Jetzt den Giftnotruf anrufen. Bei wiederholtem Erbrechen, Husten, pfeifender Atmung oder ungewöhnlicher Schläfrigkeit: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -438,12 +439,12 @@
         "en": [
           "Wipe out the mouth. Give a few sips of water or tea, not more.",
           "Call the poison centre; it may recommend an antifoaming medicine (simeticone).",
-          "Cough or breathing trouble after vomiting foam: call 112."
+          "Cough or breathing trouble after vomiting foam: call {emergency}."
         ],
         "de": [
           "Mund auswischen. Einige Schlucke Wasser oder Tee geben, nicht mehr.",
           "Giftnotruf anrufen; dort wird eventuell ein Entschäumer (Simeticon) empfohlen.",
-          "Husten oder Atembeschwerden nach schaumigem Erbrechen: 112 anrufen."
+          "Husten oder Atembeschwerden nach schaumigem Erbrechen: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -468,12 +469,12 @@
         "en": [
           "Wipe out the mouth. Take off clothing soaked with the product and wash the skin with soap and water.",
           "Call the poison centre now, even after a single sip.",
-          "Any cough, choking, fast breathing or fever, now or later: call 112. A small amount in the lungs can cause severe pneumonia."
+          "Any cough, choking, fast breathing or fever, now or later: call {emergency}. A small amount in the lungs can cause severe pneumonia."
         ],
         "de": [
           "Mund auswischen. Mit dem Produkt getränkte Kleidung ausziehen, Haut mit Wasser und Seife waschen.",
           "Jetzt den Giftnotruf anrufen, auch nach einem einzigen Schluck.",
-          "Bei Husten, Würgen, schneller Atmung oder Fieber, jetzt oder später: 112 anrufen. Schon eine kleine Menge in der Lunge kann eine schwere Lungenentzündung verursachen."
+          "Bei Husten, Würgen, schneller Atmung oder Fieber, jetzt oder später: {emergency} anrufen. Schon eine kleine Menge in der Lunge kann eine schwere Lungenentzündung verursachen."
         ]
       },
       "do_not": {
@@ -526,14 +527,14 @@
       },
       "do": {
         "en": [
-          "Call 112 now. For a child, a single tablet or a used patch can be fatal.",
+          "Call {emergency} now. For a child, a single tablet or a used patch can be fatal.",
           "Keep the person awake and talking. If they do not respond, check breathing.",
           "Breathing but unresponsive: recovery position. Not breathing normally: start chest compressions and rescue breaths.",
           "If naloxone (nasal spray) is available, give it and tell the ambulance crew. Its effect can wear off before the opioid's: stay with the person.",
           "Remove any medicine patch from the skin."
         ],
         "de": [
-          "Jetzt 112 anrufen. Für ein Kind kann schon eine einzige Tablette oder ein gebrauchtes Pflaster tödlich sein.",
+          "Jetzt {emergency} anrufen. Für ein Kind kann schon eine einzige Tablette oder ein gebrauchtes Pflaster tödlich sein.",
           "Person wach halten und ansprechen. Reagiert sie nicht, Atmung prüfen.",
           "Atmet, reagiert aber nicht: stabile Seitenlage. Keine normale Atmung: Herzdruckmassage und Beatmung beginnen.",
           "Ist Naloxon (Nasenspray) vorhanden, verabreichen und den Rettungsdienst informieren. Die Wirkung kann kürzer anhalten als die des Opioids: bei der Person bleiben.",
@@ -562,12 +563,12 @@
         "en": [
           "Call the poison centre now. Several of these medicines can be life-threatening for a small child in a dose of one or two tablets, and symptoms can start hours later (slow-release tablets even later).",
           "Count how many tablets are missing at most, read out the exact name and strength, and say the time of the first tablet, whether they were taken over several hours, and the person's weight.",
-          "Drowsiness, fainting, sweating and shakiness, a slow pulse or a seizure: call 112."
+          "Drowsiness, fainting, sweating and shakiness, a slow pulse or a seizure: call {emergency}."
         ],
         "de": [
           "Jetzt den Giftnotruf anrufen. Einige dieser Medikamente können für ein Kleinkind schon in einer Menge von ein bis zwei Tabletten lebensbedrohlich sein, und Beschwerden können erst Stunden später beginnen (bei Retardtabletten noch später).",
           "Nachzählen, wie viele Tabletten höchstens fehlen, genauen Namen und Stärke vorlesen, Uhrzeit der ersten Tablette, ob über mehrere Stunden eingenommen wurde, und Körpergewicht nennen.",
-          "Bei Schläfrigkeit, Ohnmacht, Schwitzen und Zittern, langsamem Puls oder Krampfanfall: 112 anrufen."
+          "Bei Schläfrigkeit, Ohnmacht, Schwitzen und Zittern, langsamem Puls oder Krampfanfall: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -621,11 +622,11 @@
       "do": {
         "en": [
           "Call the poison centre now with the package: the amount of iron per tablet (mg) and the child's weight decide the risk.",
-          "Vomiting, diarrhoea, belly pain or blood in vomit or stool: call 112."
+          "Vomiting, diarrhoea, belly pain or blood in vomit or stool: call {emergency}."
         ],
         "de": [
           "Jetzt den Giftnotruf anrufen, mit der Packung: Die Eisenmenge pro Tablette (mg) und das Gewicht des Kindes bestimmen das Risiko.",
-          "Bei Erbrechen, Durchfall, Bauchschmerzen oder Blut im Erbrochenen oder im Stuhl: 112 anrufen."
+          "Bei Erbrechen, Durchfall, Bauchschmerzen oder Blut im Erbrochenen oder im Stuhl: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -650,12 +651,12 @@
         "en": [
           "Child: call the poison centre now. Alcohol can drop a child's blood sugar dangerously; if the child is fully awake, give a sugary drink (juice) while you call.",
           "Adult who is very drunk: recovery position, keep warm, do not leave alone, check breathing regularly.",
-          "Cannot be woken, slow or irregular breathing, seizure, or cold pale skin: call 112."
+          "Cannot be woken, slow or irregular breathing, seizure, or cold pale skin: call {emergency}."
         ],
         "de": [
           "Kind: jetzt den Giftnotruf anrufen. Alkohol kann den Blutzucker eines Kindes gefährlich senken; ist das Kind ganz wach, während des Anrufs ein zuckerhaltiges Getränk (Saft) geben.",
           "Stark betrunkene Erwachsene: stabile Seitenlage, warm halten, nicht allein lassen, Atmung regelmäßig prüfen.",
-          "Nicht weckbar, langsame oder unregelmäßige Atmung, Krampfanfall oder kalte, blasse Haut: 112 anrufen."
+          "Nicht weckbar, langsame oder unregelmäßige Atmung, Krampfanfall oder kalte, blasse Haut: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -680,12 +681,12 @@
         "en": [
           "Call the poison centre now, even after a mouthful and even with no symptoms: expect to be sent to hospital. The damage (kidneys, eyesight) starts hours later and an antidote must be given early.",
           "Take the container with you.",
-          "Drowsiness, fast breathing, vomiting or blurred vision: call 112."
+          "Drowsiness, fast breathing, vomiting or blurred vision: call {emergency}."
         ],
         "de": [
           "Jetzt den Giftnotruf anrufen, auch nach einem einzigen Schluck und auch ohne Beschwerden: Mit einer Einweisung ins Krankenhaus ist zu rechnen. Die Schäden (Nieren, Sehvermögen) beginnen erst Stunden später, und ein Gegenmittel muss früh gegeben werden.",
           "Behälter mitnehmen.",
-          "Bei Schläfrigkeit, schneller Atmung, Erbrechen oder verschwommenem Sehen: 112 anrufen."
+          "Bei Schläfrigkeit, schneller Atmung, Erbrechen oder verschwommenem Sehen: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -710,12 +711,12 @@
         "en": [
           "Take remains out of the mouth and rinse it. Wash liquid off the skin with soap and water.",
           "Call the poison centre now. E-cigarette liquid and nicotine pouches are far more dangerous for a small child than a piece of cigarette.",
-          "Repeated vomiting, paleness, sweating, drowsiness, shaking or a seizure: call 112."
+          "Repeated vomiting, paleness, sweating, drowsiness, shaking or a seizure: call {emergency}."
         ],
         "de": [
           "Reste aus dem Mund entfernen und Mund ausspülen. Flüssigkeit auf der Haut mit Wasser und Seife abwaschen.",
           "Jetzt den Giftnotruf anrufen. E-Zigaretten-Liquid und Nikotinbeutel sind für ein Kleinkind weit gefährlicher als ein Stück Zigarette.",
-          "Bei wiederholtem Erbrechen, Blässe, Schwitzen, Schläfrigkeit, Zittern oder Krampfanfall: 112 anrufen."
+          "Bei wiederholtem Erbrechen, Blässe, Schwitzen, Schläfrigkeit, Zittern oder Krampfanfall: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -739,13 +740,13 @@
       "do": {
         "en": [
           "Get everyone out into fresh air at once, including pets. Leave doors open as you go.",
-          "Call 112 from outside. Say \"carbon monoxide\" so that the fire service comes with measuring equipment.",
+          "Call {emergency} from outside. Say \"carbon monoxide\" so that the fire service comes with measuring equipment.",
           "Everyone who was inside needs a medical check, above all pregnant women, children and anyone with headache, dizziness, nausea or fainting.",
           "Unconscious and breathing: recovery position in fresh air. Not breathing normally: chest compressions."
         ],
         "de": [
           "Alle sofort an die frische Luft bringen, auch Haustiere. Türen beim Hinausgehen offen lassen.",
-          "Von draußen 112 anrufen. „Kohlenmonoxid“ sagen, damit die Feuerwehr mit Messgeräten kommt.",
+          "Von draußen {emergency} anrufen. „Kohlenmonoxid“ sagen, damit die Feuerwehr mit Messgeräten kommt.",
           "Alle, die im Raum waren, müssen ärztlich untersucht werden, vor allem Schwangere, Kinder und alle mit Kopfschmerzen, Schwindel, Übelkeit oder Ohnmacht.",
           "Bewusstlos mit Atmung: stabile Seitenlage an der frischen Luft. Keine normale Atmung: Herzdruckmassage."
         ]
@@ -770,12 +771,12 @@
       },
       "do": {
         "en": [
-          "Get out and into fresh air. Call 112.",
+          "Get out and into fresh air. Call {emergency}.",
           "Sit upright and rest. Anyone with cough, hoarseness, soot around the nose or mouth, breathlessness, headache or dizziness needs a medical check.",
           "Symptoms can worsen over hours."
         ],
         "de": [
-          "Raum verlassen und an die frische Luft gehen. 112 anrufen.",
+          "Raum verlassen und an die frische Luft gehen. {emergency} anrufen.",
           "Aufrecht sitzen und ausruhen. Wer Husten, Heiserkeit, Ruß um Nase oder Mund, Atemnot, Kopfschmerzen oder Schwindel hat, muss ärztlich untersucht werden.",
           "Beschwerden können sich über Stunden verschlimmern."
         ]
@@ -835,13 +836,13 @@
           "Take plant parts out of the mouth and rinse it. Give a few sips of water.",
           "Call the poison centre now. Keep a piece of the plant with leaves and fruit, or photograph it.",
           "Self-picked 'wild garlic' followed by vomiting and diarrhoea hours later may have been autumn crocus or lily of the valley: this needs hospital.",
-          "Dizziness, slow or irregular pulse, numb or tingling mouth, wide pupils, confusion or a seizure: call 112."
+          "Dizziness, slow or irregular pulse, numb or tingling mouth, wide pupils, confusion or a seizure: call {emergency}."
         ],
         "de": [
           "Pflanzenteile aus dem Mund entfernen und Mund ausspülen. Einige Schlucke Wasser geben.",
           "Jetzt den Giftnotruf anrufen. Ein Stück der Pflanze mit Blättern und Früchten aufbewahren oder fotografieren.",
           "Selbst gesammelter „Bärlauch“ mit Erbrechen und Durchfall Stunden später kann Herbstzeitlose oder Maiglöckchen gewesen sein: Das gehört ins Krankenhaus.",
-          "Bei Schwindel, langsamem oder unregelmäßigem Puls, Taubheit oder Kribbeln im Mund, weiten Pupillen, Verwirrtheit oder Krampfanfall: 112 anrufen."
+          "Bei Schwindel, langsamem oder unregelmäßigem Puls, Taubheit oder Kribbeln im Mund, weiten Pupillen, Verwirrtheit oder Krampfanfall: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -894,13 +895,13 @@
       },
       "do": {
         "en": [
-          "Call 112: every venomous snake bite needs hospital observation.",
+          "Call {emergency}: every venomous snake bite needs hospital observation.",
           "Keep the person calm and still, lying or sitting. Keep the bitten limb still, like a broken limb, at about heart level.",
           "Remove rings, watches and tight clothing before swelling starts.",
           "Note the time of the bite. A photo of the snake from a safe distance helps; do not try to catch it."
         ],
         "de": [
-          "112 anrufen: Jeder Giftschlangenbiss muss im Krankenhaus überwacht werden.",
+          "{emergency} anrufen: Jeder Giftschlangenbiss muss im Krankenhaus überwacht werden.",
           "Person beruhigen und ruhig hinlegen oder hinsetzen. Betroffene Gliedmaße wie bei einem Knochenbruch ruhigstellen, etwa auf Herzhöhe.",
           "Ringe, Uhren und enge Kleidung entfernen, bevor die Schwellung beginnt.",
           "Zeitpunkt des Bisses notieren. Ein Foto der Schlange aus sicherer Entfernung hilft; nicht versuchen, sie zu fangen."
@@ -927,14 +928,14 @@
       "do": {
         "en": [
           "Bee sting: scrape the stinger off quickly. Cool the area.",
-          "Sting in the mouth or throat: suck ice and call 112.",
-          "Hives all over, swelling of face or tongue, breathing trouble, dizziness or collapse after a sting is a severe allergic reaction: call 112 and use the person's adrenaline auto-injector if they have one.",
+          "Sting in the mouth or throat: suck ice and call {emergency}.",
+          "Hives all over, swelling of face or tongue, breathing trouble, dizziness or collapse after a sting is a severe allergic reaction: call {emergency} and use the person's adrenaline auto-injector if they have one.",
           "Otherwise call the poison centre for advice, especially after many stings or a sting by an exotic animal."
         ],
         "de": [
           "Bienenstich: Stachel rasch wegkratzen. Stelle kühlen.",
-          "Stich in Mund oder Rachen: Eis lutschen und 112 anrufen.",
-          "Quaddeln am ganzen Körper, Schwellung von Gesicht oder Zunge, Atemnot, Schwindel oder Kollaps nach einem Stich bedeuten eine schwere allergische Reaktion: 112 anrufen und, falls vorhanden, den Adrenalin-Autoinjektor der Person anwenden.",
+          "Stich in Mund oder Rachen: Eis lutschen und {emergency} anrufen.",
+          "Quaddeln am ganzen Körper, Schwellung von Gesicht oder Zunge, Atemnot, Schwindel oder Kollaps nach einem Stich bedeuten eine schwere allergische Reaktion: {emergency} anrufen und, falls vorhanden, den Adrenalin-Autoinjektor der Person anwenden.",
           "Sonst den Giftnotruf um Rat fragen, besonders nach vielen Stichen oder dem Stich eines exotischen Tieres."
         ]
       },
@@ -961,13 +962,13 @@
           "Move away from the product into fresh air. Take off contaminated clothing and wash skin and hair with soap and plenty of water; helpers should wear gloves.",
           "Swallowed: rinse the mouth; do not give more than a few sips of water.",
           "Call the poison centre now and read out the product name and the active substance from the label.",
-          "Heavy sweating, drooling, watery eyes, small pupils, muscle twitching, breathing trouble or a seizure: call 112."
+          "Heavy sweating, drooling, watery eyes, small pupils, muscle twitching, breathing trouble or a seizure: call {emergency}."
         ],
         "de": [
           "Vom Produkt entfernen und an die frische Luft gehen. Verunreinigte Kleidung ausziehen, Haut und Haare mit Seife und reichlich Wasser waschen; Helfer sollten Handschuhe tragen.",
           "Verschluckt: Mund ausspülen; höchstens einige Schlucke Wasser geben.",
           "Jetzt den Giftnotruf anrufen und Produktnamen und Wirkstoff vom Etikett vorlesen.",
-          "Bei starkem Schwitzen, Speichelfluss, tränenden Augen, engen Pupillen, Muskelzuckungen, Atemnot oder Krampfanfall: 112 anrufen."
+          "Bei starkem Schwitzen, Speichelfluss, tränenden Augen, engen Pupillen, Muskelzuckungen, Atemnot oder Krampfanfall: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -992,12 +993,12 @@
         "en": [
           "Wipe out the mouth and rinse it. Wash the oil off the skin with soap and water.",
           "Call the poison centre now: a teaspoon of some essential oils can cause seizures in a small child within minutes to an hour.",
-          "Drowsiness, unsteadiness, cough, vomiting or a seizure: call 112."
+          "Drowsiness, unsteadiness, cough, vomiting or a seizure: call {emergency}."
         ],
         "de": [
           "Mund auswischen und ausspülen. Öl mit Wasser und Seife von der Haut abwaschen.",
           "Jetzt den Giftnotruf anrufen: Ein Teelöffel mancher ätherischer Öle kann bei einem Kleinkind innerhalb von Minuten bis zu einer Stunde Krampfanfälle auslösen.",
-          "Bei Schläfrigkeit, unsicherem Gang, Husten, Erbrechen oder Krampfanfall: 112 anrufen."
+          "Bei Schläfrigkeit, unsicherem Gang, Husten, Erbrechen oder Krampfanfall: {emergency} anrufen."
         ]
       },
       "do_not": {
@@ -1020,15 +1021,15 @@
       },
       "do": {
         "en": [
-          "A child who has taken any recreational drug, including a cannabis sweet: call the poison centre now; drowsiness or unsteadiness means 112.",
+          "A child who has taken any recreational drug, including a cannabis sweet: call the poison centre now; drowsiness or unsteadiness means {emergency}.",
           "Adult: stay with the person in a calm, cool place. Give water in small sips if fully awake.",
-          "Very hot skin, chest pain, severe agitation, a seizure, or cannot be woken: call 112. Tell the crew honestly what was taken; they are bound by medical confidentiality.",
+          "Very hot skin, chest pain, severe agitation, a seizure, or cannot be woken: call {emergency}. Tell the crew honestly what was taken; they are bound by medical confidentiality.",
           "Unresponsive but breathing: recovery position."
         ],
         "de": [
-          "Ein Kind, das irgendeine Droge aufgenommen hat, auch eine Cannabis-Süßigkeit: jetzt den Giftnotruf anrufen; bei Schläfrigkeit oder unsicherem Gang 112.",
+          "Ein Kind, das irgendeine Droge aufgenommen hat, auch eine Cannabis-Süßigkeit: jetzt den Giftnotruf anrufen; bei Schläfrigkeit oder unsicherem Gang {emergency}.",
           "Erwachsene: an einem ruhigen, kühlen Ort bei der Person bleiben. Ist sie ganz wach, Wasser in kleinen Schlucken geben.",
-          "Bei sehr heißer Haut, Brustschmerzen, starker Unruhe, Krampfanfall oder wenn die Person nicht weckbar ist: 112 anrufen. Dem Rettungsdienst ehrlich sagen, was genommen wurde; er unterliegt der ärztlichen Schweigepflicht.",
+          "Bei sehr heißer Haut, Brustschmerzen, starker Unruhe, Krampfanfall oder wenn die Person nicht weckbar ist: {emergency} anrufen. Dem Rettungsdienst ehrlich sagen, was genommen wurde; er unterliegt der ärztlichen Schweigepflicht.",
           "Reagiert nicht, atmet aber: stabile Seitenlage."
         ]
       },
@@ -1049,16 +1050,16 @@
       "keywords": {"en": [], "de": []},
       "do": {
         "en": [
-          "Call 112 now. Every intentional overdose needs medical assessment, whatever the amount and however well the person feels.",
+          "Call {emergency} now. Every intentional overdose needs medical assessment, whatever the amount and however well the person feels.",
           "Stay with the person. Speak calmly and without blame; say that help is coming.",
           "Remove remaining medicines and other dangerous items from reach. Collect the empty packages for the ambulance crew.",
-          "If this is you: you did the right thing by looking for help. Please call 112 now, unlock the door, and if you can, ask someone to come and stay with you."
+          "If this is you: you did the right thing by looking for help. Please call {emergency} now, unlock the door, and if you can, ask someone to come and stay with you."
         ],
         "de": [
-          "Jetzt 112 anrufen. Jede absichtliche Überdosis muss ärztlich beurteilt werden, unabhängig von der Menge und davon, wie gut sich die Person fühlt.",
+          "Jetzt {emergency} anrufen. Jede absichtliche Überdosis muss ärztlich beurteilt werden, unabhängig von der Menge und davon, wie gut sich die Person fühlt.",
           "Bei der Person bleiben. Ruhig und ohne Vorwürfe sprechen; sagen, dass Hilfe kommt.",
           "Restliche Medikamente und andere gefährliche Gegenstände außer Reichweite bringen. Leere Packungen für den Rettungsdienst sammeln.",
-          "Wenn es um Sie selbst geht: Es ist richtig, dass Sie Hilfe suchen. Bitte rufen Sie jetzt 112 an, schließen Sie die Tür auf und bitten Sie, wenn möglich, jemanden, zu Ihnen zu kommen und bei Ihnen zu bleiben."
+          "Wenn es um Sie selbst geht: Es ist richtig, dass Sie Hilfe suchen. Bitte rufen Sie jetzt {emergency} an, schließen Sie die Tür auf und bitten Sie, wenn möglich, jemanden, zu Ihnen zu kommen und bei Ihnen zu bleiben."
         ]
       },
       "do_not": {

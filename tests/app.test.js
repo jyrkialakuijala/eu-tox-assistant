@@ -61,6 +61,7 @@ test("chat: deterministic floor, country entry and counters", async () => {
   assert.equal(body.assistant_available, true);
   assert.equal(calls[0].countryEntry.country_code, "DE");
   assert.equal(calls[0].language, "de");
+  assert.equal(calls[0].nowSeconds, 1000);
   assert.deepEqual({ ...app.counters }, { chatRequests: 1, invalidRequests: 0, assistantCalls: 1, assistantUnavailable: 0, clientLimited: 0, serviceLimited: 0, inputTokens: 10, outputTokens: 5 });
 });
 

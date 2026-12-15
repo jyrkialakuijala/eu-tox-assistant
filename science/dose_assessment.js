@@ -10,19 +10,27 @@ import { interval, divideIntervals, scaleInterval } from "./units.js";
 import { exponentialLine } from "./toxicokinetics.js";
 
 // Age (s) -> { formula, estimate, range } in kg, or null outside the ages the
-// formulas cover (0 to 13 years). Formula, coefficients and the factors of the
-// range all come from body_mass_estimation in the reference data:
+// formulas cover (0 to 13 years). Formula, coefficients and the centile table
+// all come from body_mass_estimation in the reference data:
 //   estimate = slope x floor(age / age_unit) + intercept
-//   range = [range_factors.low, range_factors.high] x estimate
+//   range = hull of the 3rd to 97th weight-for-age centile of both sexes over
+//   the bracket of table ages around the age (weight_for_age_centiles.rule)
 // The range is what the worst-case dose per body mass rests on when no weight
-// is known; its factors are an uncited assumption (see the reference data).
+// is known. It is a reference interval (3 % of children lie below it), and it
+// does not hold for preterm infants.
 export function estimateBodyMassFromAge(reference, age) {
   if (!(age >= 0)) throw new RangeError("age must be non-negative");
-  const { formulas, range_factors: factors } = reference.body_mass_estimation;
+  const { formulas, weight_for_age_centiles: centiles } = reference.body_mass_estimation;
   const formula = formulas.find((f) => age >= f.age_from && age < f.age_until);
   if (!formula) return null;
   const estimate = formula.slope * Math.floor(age / formula.age_unit.seconds) + formula.intercept;
-  return { formula: formula.id, estimate, range: interval(estimate * factors.low, estimate * factors.high) };
+  // Bracket of table ages around the age: rows[lower].age <= age < rows[lower + 1].age.
+  const rows = centiles.rows;
+  const lower = rows.findLastIndex((row) => row.age <= age);
+  if (lower < 0 || lower + 1 >= rows.length) throw new RangeError("the centile table does not cover the age range of the formulas");
+  const low = Math.min(rows[lower].female.p3, rows[lower].male.p3, estimate);
+  const high = Math.max(rows[lower + 1].female.p97, rows[lower + 1].male.p97, estimate);
+  return { formula: formula.id, estimate, range: interval(low, high), rangeSource: centiles.verified_source };
 }
 
 // bands: ascending list of { id, upper: { value } | null }; a dose belongs to

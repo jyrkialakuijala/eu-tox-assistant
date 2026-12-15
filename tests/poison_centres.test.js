@@ -4,16 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  validateDirectory, directoryAgeDays, findCountry, callableLines, poisonLines, dialNumber, lineForRegion,
+  validateDirectory, overdueLines, isLineOpen, findCountry, callableLines, poisonLines, dialNumber, lineForRegion,
   allowedNumberDigits, verifiedCrisisLines, digitsOf, GERMAN_FEDERAL_STATES,
 } from "../web/poison_centres.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const directory = JSON.parse(fs.readFileSync(path.join(here, "../data/poison_centres.json"), "utf8"));
 const clone = () => structuredClone(directory);
-
-// The directory must be re-verified against live pages at least this often.
-const REVIEW_INTERVAL_DAYS = 183;
 
 const EXPECTED_COUNTRIES = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
@@ -28,9 +25,24 @@ test("every EU and EEA country, the United Kingdom and Switzerland is present", 
   assert.deepEqual(directory.countries.map((country) => country.country_code).sort(), [...EXPECTED_COUNTRIES].sort());
 });
 
-test("the telephone numbers are not overdue for re-verification", () => {
-  const age = directoryAgeDays(directory, Date.now() / 1000);
-  assert.ok(age <= REVIEW_INTERVAL_DAYS, `verified_on ${directory.verified_on} is ${Math.floor(age)} days old: re-verify every number against live pages`);
+test("no verified line is past its next_review date", () => {
+  assert.deepEqual(overdueLines(directory, Date.now() / 1000), [], "re-verify these numbers against live pages and update checked_on and next_review");
+  const late = Date.parse("2027-04-01T00:00:00Z") / 1000;
+  assert.ok(overdueLines(directory, late).some((entry) => entry.startsWith("DE:")), "German lines are on the 92-day cycle");
+  assert.ok(!overdueLines(directory, late).some((entry) => entry.startsWith("FR:")), "other lines are on the 183-day cycle");
+});
+
+test("opening hours: around the clock, limited, unknown", () => {
+  const at = (iso) => Date.parse(iso) / 1000;
+  const irish = poisonLines(findCountry(directory, "IE"))[0];
+  assert.equal(isLineOpen(irish, at("2027-01-15T07:59:00Z")), false);
+  assert.equal(isLineOpen(irish, at("2027-01-15T08:00:00Z")), true);
+  assert.equal(isLineOpen(irish, at("2027-01-15T21:59:00Z")), true);
+  assert.equal(isLineOpen(irish, at("2027-01-15T22:00:00Z")), false);
+  assert.equal(isLineOpen(irish, at("2027-07-15T07:30:00Z")), true, "Irish summer time: 08:30 local");
+  assert.equal(isLineOpen(poisonLines(findCountry(directory, "AT"))[0], at("2027-01-15T03:00:00Z")), true);
+  const unknown = findCountry(directory, "IT").lines.find((line) => line.is_24h === null);
+  assert.equal(isLineOpen(unknown, at("2027-01-15T03:00:00Z")), null);
 });
 
 test("every country gives the caller something to do", () => {
@@ -93,6 +105,9 @@ test("the validator catches the defects it exists for", () => {
   expectError((copy) => { country(copy, "DE").lines[1].kind = "hotline"; }, /kind/);
   expectError((copy) => { country(copy, "FR").lines[0].source_url = "http://example.org"; }, /https source_url/);
   expectError((copy) => { copy.verified_on = "yesterday"; }, /verified_on/);
+  expectError((copy) => { delete country(copy, "MT").lines[0].open_hours; }, /open_hours/);
+  expectError((copy) => { country(copy, "IE").lines[0].open_hours.time_zone = "Europe/Atlantis"; }, /open_hours/);
+  expectError((copy) => { delete country(copy, "DE").lines[0].next_review; }, /next_review/);
   assert.deepEqual(validateDirectory({}), ["verified_on must be an ISO date", "countries must be a non-empty array"]);
 });
 
