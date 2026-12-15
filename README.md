@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of all **32 European countries** (416 theorems across 33 modules, 27 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of **105 EMEA countries** (all 48 UN/observer Europe + all 20 MENA + 37 Sub-Saharan Africa; 631 theorems across 107 modules, 52 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
 | [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
@@ -364,6 +364,65 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   if impaired), Bulgaria Pirogov (`0800 114 66` unverified crisis line excluded)
   & *пепелянка* / *плоска батерия*, plus Croatian `"još"`, Slovenian `"še"`,
   Romanian `"încă"`, and Bulgarian `"още"` negation safety (**27 languages**).
+- **Africa & Middle East (`ToxRules.AfricaMiddleEastCore`, `SouthAfrica`,
+  `Egypt`, `Morocco`, `Israel`, `SaudiArabia`, `UAE`)**: WHO AFRO / ANPCC /
+  MENATOX high-mortality clinical protocols — organophosphate doubling
+  atropinization (`2 → 4 → 8 → 16 mg`) with dry-lungs endpoint dominating
+  mydriasis, aluminium phosphide (*"habbet el-ghalla"*) strict NO-WATER rule,
+  WHO 3-syndrome snakebite + **20-Minute Whole Blood Clotting Test (20WBCT)**,
+  scorpion **prazosin** + early `< 3 h` SAV window, paraffin/kerosene
+  anti-emesis/lavage/charcoal ban, PPD (*"black stone"*) early-airway &
+  rhabdomyolysis/AKI invariants, and paraquat oxygen-avoidance (`SpO₂ ≥ 90%`).
+  Includes verified routing for **South Africa** (`0861 555 777` / `10177`),
+  **Egypt** (`123` / Ain Shams & Cairo PCCs), **Morocco** (CAPM `0801 000 180`
+  / *Atractylis gummifera*), **Israel** (Rambam `04 777 1900` / MDA `101` /
+  *Daboia palaestinae*), **Saudi Arabia** (`997` ambulance / MOH `937`), and
+  **UAE** (`998` ambulance — proving the `997`/`998` GCC swap and excluding
+  clinicians-only DoH PDIS `800 424`), **Turkey** (UZEM `114` / `112`),
+  **Jordan** (JNDPIC `109` / `911`), **Qatar** (Sidra `4003 1111`, **overnight
+  midnight-wrapping `09:00–01:00` hours** / `999`), **Oman** (`9999` / MOH
+  `2444 1999`), **Tunisia** (CAMU `71 335 500` / SAMU `190`), **Algeria**
+  (CAP Bab El Oued `021 97 98 98` / `14`), **Kenya** (KNH `0800 720021` /
+  `999`), **Ghana** (`193` / `020 222 2174`), **Nigeria** (`112` / NAFDAC
+  `0700 162 3322`), **Ethiopia** (`907` / `911` / AaBET), **Kuwait**
+  (`1804774` / `112`), **Bahrain** (`999`), **Lebanon** (Red Cross `140` / USJ
+  & AUBMC), **Iran** (EMS `115` / DPIC `190` & `1490` / rice-tablet AlP),
+  **Senegal** (SAMU `1515` / CAP Dakar), **Zimbabwe** (`994` / DaTIS),
+  **Tanzania** (`112`), **Sudan** (`999` / PPD hair dye epicentre), **Serbia**
+  (VMA `011 3608 440` / `194`), **Ukraine** (`103` / `112`), **Albania** (`127`
+  / `112`), **Georgia** (`112`), **Bosnia & Herzegovina** (`124`), **North
+  Macedonia** (`194`), **Montenegro** (`124`), **Moldova** (`112`), **Armenia**
+  (`103` / `911`), **Azerbaijan** (`103` / `112`), **Iraq** (`122`),
+  **Palestine** (An-Najah PCDIC `1800 500 000` / PRCS `101`), **Uganda**
+  (`999` / `112`), **Rwanda** (SAMU `912`), **Cameroon** (SAMU `119`), **Côte
+  d'Ivoire** (SAMU `185`), **Namibia** (`112`), **Botswana** (`997` / `911`),
+  and **Mauritius** (SAMU `114` — contrasted formally with Turkey's UZEM `114`
+  poison line via `tr_114_is_poison_centre_while_mu_114_is_ambulance`),
+  **Andorra** (SUM `116`), **Monaco** (`18` / `112` — explicitly excluding
+  French SAMU `15`), **San Marino** (`118`), **Belarus** (`103`), **Libya**
+  (`193` / `1515` / EMSC `1412`), **Syria** (Ambulance `110` — proving `112`
+  Police & `113` Fire are excluded from medical routing), **Yemen** (`191` /
+  Aden `195`), **Zambia** (`992`), **Mozambique** (`198`), **Angola** (`112` +
+  WHO-listed **CIMETOX** Malanje `+244 912 225 301` & `+244 943 002 006`),
+  **Madagascar** (`118`), **Malawi** (`998`), **Mali** (`15`), **Benin** (SAMU
+  `112`), **Cabo Verde** (`130`), **Russia** (`103` / `112`), **Vatican City**
+  (`118` — completing **100% of UN/observer Europe**), **DR Congo** (`112`),
+  **Republic of the Congo** (`118`), **Burkina Faso** (`18`), **Niger** (`15`),
+  **Chad** (`2251-4242`), **Togo** (`8200`), **Sierra Leone** (NEMS `117` —
+  contrasted with `117` Police in CG/CH), **Liberia** (`911` / MOH `5888`),
+  **Guinea** (`442 020`), **The Gambia** (`116` / `117`), **Mauritania**
+  (`118`), **Gabon** (SAMU `1300` / `1488`), and **Somalia** (`999` / `446`) —
+  unified under `all_105_emea_countries_valid_and_unique`, plus **Afrikaans**
+  (`"nog"`), **Arabic** (`"lissa"`/`"mazal"`), **Hebrew** (`"adayin"`),
+  **Turkish** (`"hâlâ"`), **Swahili** (`"bado"`), **Hausa** (`"har yanzu"`),
+  **Amharic** (`"ahunim"`), **Persian/Farsi** (`"hanuz"`), **Wolof** (`"ba
+  tey"`), **Shona** (`"achiri"`), **Ukrainian** (`"shche"`), **Albanian**
+  (`"ende"`), **Georgian** (`"kidev"`), **Macedonian** (`"ushte"`),
+  **Armenian** (`"der"`), **Azerbaijani** (`"hele"`), **Luganda** (`"akyali"`),
+  **Kinyarwanda** (`"aracyari"`), **Setswana** (`"santse"`), **Catalan**
+  (`"encara"`), **Belarusian** (`"yashche"`), **Malagasy** (`"mbola"`),
+  **Chichewa** (`"akali"`), **Russian** (`"eshche"`), and **Somali** (`"weli"`)
+  negation safety (**52 languages** total).
 
 ```sh
 # Build and kernel-check all Lean proofs

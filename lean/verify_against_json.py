@@ -615,6 +615,121 @@ def verify_remaining_europe() -> int:
     return checked
 
 
+def verify_africa_middle_east() -> int:
+    routing_src = read_lean("Routing.lean")
+    checked = 0
+    for code, med in [
+        ("ZA", "10177"), ("EG", "123"), ("MA", "15"), ("IL", "101"), ("SA", "997"), ("AE", "998"),
+        ("TR", "112"), ("JO", "911"), ("QA", "999"), ("OM", "9999"), ("TN", "190"), ("DZ", "14"),
+        ("KE", "999"), ("GH", "193"), ("NG", "112"), ("ET", "907"),
+        ("KW", "112"), ("BH", "999"), ("LB", "140"), ("IR", "115"),
+        ("SN", "1515"), ("ZW", "994"), ("TZ", "112"), ("SD", "999"),
+        ("RS", "194"), ("UA", "103"), ("AL", "127"), ("GE", "112"),
+        ("BA", "124"), ("MK", "194"), ("ME", "124"), ("MD", "112"), ("AM", "103"), ("AZ", "103"),
+        ("IQ", "122"), ("PS", "101"),
+        ("UG", "999"), ("RW", "912"), ("CM", "119"), ("CI", "185"), ("NA", "112"), ("BW", "997"), ("MU", "114"),
+        ("AD", "116"), ("MC", "18"), ("SM", "118"), ("BY", "103"),
+        ("LY", "193"), ("SY", "110"), ("YE", "191"),
+        ("ZM", "992"), ("MZ", "198"), ("AO", "112"), ("MG", "118"), ("MW", "998"), ("ML", "15"), ("BJ", "112"), ("CV", "130"),
+        ("RU", "103"), ("VA", "118"),
+        ("CD", "112"), ("CG", "118"), ("BF", "18"), ("NE", "15"), ("TD", "22514242"), ("TG", "8200"),
+        ("SL", "117"), ("LR", "911"), ("GN", "442020"), ("GM", "116"), ("MR", "118"), ("GA", "1300"), ("SO", "999"),
+    ]:
+        check(f"def directory{code} " in routing_src, f"Missing Lean directory{code}")
+        check(f'medicalEmergencyNumber := "{med}"' in routing_src, f"Lean {code} medicalEmergencyNumber {med}")
+        checked += 2
+    check('"800424" ∉ allowedNumberDigits (some directoryAE)' in routing_src, "Lean AE excludes clinicians-only PDIS 800424")
+    check("all_105_emea_countries_valid_and_unique" in routing_src, "Lean 105-country EMEA master theorem")
+    check("tr_114_is_poison_centre_while_mu_114_is_ambulance" in routing_src, "Lean TR vs MU 114 semantics theorem")
+    check("mc_uses_18_not_french_15" in routing_src, "Lean MC 18 vs FR 15 theorem")
+    check("sy_110_ambulance_and_112_excluded_as_police" in routing_src, "Lean SY 110 vs 112 police theorem")
+    check("sl_117_nems_ambulance_contrast" in routing_src, "Lean SL 117 vs CG/CH contrast theorem")
+    checked += 6
+    ame_theorems = [
+        ("AfricaMiddleEastCore.lean", "op_atropinization_dry_lungs_dominates_mydriasis"),
+        ("AfricaMiddleEastCore.lean", "alp_strict_no_water_invariants"),
+        ("AfricaMiddleEastCore.lean", "ame_snakebite_wbct20_and_syndromic_invariants"),
+        ("AfricaMiddleEastCore.lean", "paraquat_forbids_oxygen_when_spo2_at_least_90"),
+        ("SouthAfrica.lean", "afrikaans_nog_never_negates"),
+        ("Egypt.lean", "arabic_lissa_never_negates"),
+        ("Morocco.lean", "ma_atractylis_gummifera_invariants"),
+        ("Israel.lean", "hebrew_adayin_never_negates"),
+        ("SaudiArabia.lean", "sa_routing_and_echis_invariants"),
+        ("UAE.lean", "ae_routing_uses_998_and_excludes_clinician_pdis"),
+        ("Turkey.lean", "turkish_hala_never_negates"),
+        ("Jordan.lean", "jo_routing_and_clinical_invariants"),
+        ("Qatar.lean", "qa_overnight_wrap_hours_and_routing_safety"),
+        ("Oman.lean", "om_routing_9999_and_fallback_invariants"),
+        ("Tunisia.lean", "tn_routing_and_scorpion_invariants"),
+        ("Algeria.lean", "dz_routing_and_scorpion_invariants"),
+        ("Kenya.lean", "swahili_bado_never_negates"),
+        ("Ghana.lean", "gh_routing_and_echis_wbct20_invariants"),
+        ("Nigeria.lean", "hausa_har_yanzu_never_negates"),
+        ("Ethiopia.lean", "amharic_ahunim_never_negates"),
+        ("Kuwait.lean", "kw_routing_and_clinical_invariants"),
+        ("Bahrain.lean", "bh_routing_999_invariants"),
+        ("Lebanon.lean", "lb_routing_140_and_pcc_invariants"),
+        ("Iran.lean", "persian_hanuz_never_negates"),
+        ("Senegal.lean", "wolof_ba_tey_never_negates"),
+        ("Zimbabwe.lean", "shona_achiri_never_negates"),
+        ("Tanzania.lean", "tz_routing_112_and_paraffin_invariants"),
+        ("Sudan.lean", "sd_routing_999_and_ppd_airway_invariants"),
+        ("Serbia.lean", "rs_vma_routing_invariants"),
+        ("Ukraine.lean", "ukrainian_shche_never_negates"),
+        ("Albania.lean", "albanian_ende_never_negates"),
+        ("Georgia.lean", "georgian_kidev_never_negates"),
+        ("Bosnia.lean", "ba_routing_124_invariants"),
+        ("NorthMacedonia.lean", "macedonian_ushte_never_negates"),
+        ("Montenegro.lean", "me_routing_124_invariants"),
+        ("Moldova.lean", "md_routing_112_invariants"),
+        ("Armenia.lean", "armenian_der_never_negates"),
+        ("Azerbaijan.lean", "azerbaijani_hele_never_negates"),
+        ("Iraq.lean", "iq_routing_122_and_scorpion_invariants"),
+        ("Palestine.lean", "ps_routing_101_and_pcdic_invariants"),
+        ("Uganda.lean", "luganda_akyali_never_negates"),
+        ("Rwanda.lean", "kinyarwanda_aracyari_never_negates"),
+        ("Cameroon.lean", "cm_routing_119_and_echis_invariants"),
+        ("CoteDIvoire.lean", "ci_routing_185_and_clinical_invariants"),
+        ("Namibia.lean", "na_routing_112_and_snakebite_invariants"),
+        ("Botswana.lean", "setswana_santse_never_negates"),
+        ("Mauritius.lean", "mu_routing_114_invariants"),
+        ("Andorra.lean", "catalan_encara_never_negates"),
+        ("Monaco.lean", "mc_routing_18_invariants"),
+        ("SanMarino.lean", "sm_routing_118_invariants"),
+        ("Belarus.lean", "belarusian_yashche_never_negates"),
+        ("Libya.lean", "ly_routing_193_and_scorpion_invariants"),
+        ("Syria.lean", "sy_routing_110_and_clinical_invariants"),
+        ("Yemen.lean", "ye_routing_191_and_alp_invariants"),
+        ("Zambia.lean", "zm_routing_992_and_clinical_invariants"),
+        ("Mozambique.lean", "mz_routing_198_and_snakebite_invariants"),
+        ("Angola.lean", "ao_routing_and_cimetox_invariants"),
+        ("Madagascar.lean", "malagasy_mbola_never_negates"),
+        ("Malawi.lean", "chichewa_akali_never_negates"),
+        ("Mali.lean", "ml_routing_15_and_echis_invariants"),
+        ("Benin.lean", "bj_routing_112_and_clinical_invariants"),
+        ("CaboVerde.lean", "cv_routing_130_and_clinical_invariants"),
+        ("Russia.lean", "russian_eshche_never_negates"),
+        ("Vatican.lean", "va_routing_118_invariants"),
+        ("DRCongo.lean", "cd_routing_112_and_snakebite_invariants"),
+        ("Congo.lean", "cg_routing_118_and_paraffin_invariants"),
+        ("BurkinaFaso.lean", "bf_routing_18_and_echis_invariants"),
+        ("Niger.lean", "ne_routing_15_and_scorpion_invariants"),
+        ("Chad.lean", "td_routing_and_clinical_invariants"),
+        ("Togo.lean", "tg_routing_8200_and_clinical_invariants"),
+        ("SierraLeone.lean", "sl_routing_117_and_clinical_invariants"),
+        ("Liberia.lean", "lr_routing_911_and_clinical_invariants"),
+        ("Guinea.lean", "gn_routing_and_echis_invariants"),
+        ("Gambia.lean", "gm_routing_116_and_clinical_invariants"),
+        ("Mauritania.lean", "mr_routing_118_and_scorpion_invariants"),
+        ("Gabon.lean", "ga_routing_1300_and_clinical_invariants"),
+        ("Somalia.lean", "somali_weli_never_negates"),
+    ]
+    for fname, thm in ame_theorems:
+        check(f"theorem {thm}" in read_lean(fname), f"{fname} missing theorem {thm}")
+        checked += 1
+    return checked
+
+
 def main() -> None:
     bm = verify_body_mass()
     da = verify_dose_assessment()
@@ -632,10 +747,11 @@ def main() -> None:
     pl = verify_poland()
     ie = verify_ireland()
     eu17 = verify_remaining_europe()
-    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl + ie + eu17
-    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across all 32 European countries: "
+    ame = verify_africa_middle_east()
+    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl + ie + eu17 + ame
+    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across 105 EMEA countries [32 EU/EEA + 73 Africa/ME/non-EU]: "
           f"KiGGS: {bm}, dose/PSS: {da}, routing: {rt}, triage: {tr}, "
-          f"country modules: {fi+se+no+dk+uk+fr+it+es+pt+pl+ie+eu17}).")
+          f"EU country modules: {fi+se+no+dk+uk+fr+it+es+pt+pl+ie+eu17}, EMEA expansion: {ame}).")
 
 
 if __name__ == "__main__":

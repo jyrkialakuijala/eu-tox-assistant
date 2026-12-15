@@ -31,32 +31,86 @@ import ToxRules.Croatia
 import ToxRules.Slovenia
 import ToxRules.Romania
 import ToxRules.Bulgaria
+import ToxRules.AfricaMiddleEastCore
+import ToxRules.SouthAfrica
+import ToxRules.Egypt
+import ToxRules.Morocco
+import ToxRules.Israel
+import ToxRules.SaudiArabia
+import ToxRules.UAE
+import ToxRules.Turkey
+import ToxRules.Jordan
+import ToxRules.Qatar
+import ToxRules.Oman
+import ToxRules.Tunisia
+import ToxRules.Algeria
+import ToxRules.Kenya
+import ToxRules.Ghana
+import ToxRules.Nigeria
+import ToxRules.Ethiopia
+import ToxRules.Kuwait
+import ToxRules.Bahrain
+import ToxRules.Lebanon
+import ToxRules.Iran
+import ToxRules.Senegal
+import ToxRules.Zimbabwe
+import ToxRules.Tanzania
+import ToxRules.Sudan
+import ToxRules.Serbia
+import ToxRules.Ukraine
+import ToxRules.Albania
+import ToxRules.Georgia
+import ToxRules.Bosnia
+import ToxRules.NorthMacedonia
+import ToxRules.Montenegro
+import ToxRules.Moldova
+import ToxRules.Armenia
+import ToxRules.Azerbaijan
+import ToxRules.Iraq
+import ToxRules.Palestine
+import ToxRules.Uganda
+import ToxRules.Rwanda
+import ToxRules.Cameroon
+import ToxRules.CoteDIvoire
+import ToxRules.Namibia
+import ToxRules.Botswana
+import ToxRules.Mauritius
+import ToxRules.Andorra
+import ToxRules.Monaco
+import ToxRules.SanMarino
+import ToxRules.Belarus
+import ToxRules.Libya
+import ToxRules.Syria
+import ToxRules.Yemen
+import ToxRules.Zambia
+import ToxRules.Mozambique
+import ToxRules.Angola
+import ToxRules.Madagascar
+import ToxRules.Malawi
+import ToxRules.Mali
+import ToxRules.Benin
+import ToxRules.CaboVerde
+import ToxRules.Russia
+import ToxRules.Vatican
+import ToxRules.DRCongo
+import ToxRules.Congo
+import ToxRules.BurkinaFaso
+import ToxRules.Niger
+import ToxRules.Chad
+import ToxRules.Togo
+import ToxRules.SierraLeone
+import ToxRules.Liberia
+import ToxRules.Guinea
+import ToxRules.Gambia
+import ToxRules.Mauritania
+import ToxRules.Gabon
+import ToxRules.Somalia
 
 /-!
-# ToxRules — Formal Verification of European Clinical Emergency Toxicology Rules
+# ToxRules — Formal Verification of EMEA Clinical Emergency Toxicology Rules
 
 Root library module for the Lean 4 formalization of `european-toxicology-assistant`,
-covering **ALL 32 European countries** in `data/poison_centres.json` (all 27 EU
-member states plus Switzerland, Liechtenstein, Norway, Iceland, and the United
-Kingdom) and **27 European languages** of `"still" ≠ "not"` negation safety:
-
-- `ToxRules.Basic`: Exact rational arithmetic `Q`, closed intervals with worst-case
-  propagation soundness, the clinical `Urgency` lattice, and all 32 European
-  jurisdictions.
-- `ToxRules.Routing`: Complete verified routing records for all 32 countries
-  (`all_32_european_countries_valid`, `all_32_european_countries_always_actionable`),
-  covering every routing model (24/7 national, multi-centre partitions DE/FR/IT/PL,
-  limited-hours IE 08:00–22:00 & MT 08:00–20:00, international-only LT, fallback
-  services GB/NL, and professionals-only/unverified exclusions BG/CY/LV/SI/ES/PT/DE).
-- `ToxRules.Triage`: Deterministic triage invariants, clause-bounded negation, and
-  the language-model safety floor (`assistant_never_lowers_urgency`).
-- `ToxRules.BodyMass`: APLS formulas and all 17 German RKI KiGGS centile rows.
-- `ToxRules.DoseAssessment`: Worst-case interval dose banding, unknown-age referral
-  dominance, Rumack–Matthew nomogram, osmolal/anion gaps, and the 12-organ PSS.
-- Country modules (`Finland`, `Sweden`, `Norway`, `Denmark`, `Iceland`, `UK`,
-  `Ireland`, `France`, `Italy`, `Spain`, `Portugal`, `Belgium`, `Netherlands`,
-  `Luxembourg`, `Poland`, `Czechia`, `Slovakia`, `Hungary`, `Estonia`, `Latvia`,
-  `Lithuania`, `Greece`, `Cyprus`, `Malta`, `Croatia`, `Slovenia`, `Romania`,
-  `Bulgaria`): Country-specific clinical emergency toxicology rules, cross-European
-  comparison theorems, and 27-language negation safety.
+covering **105 EMEA countries** (**all 48 UN/observer European countries**, **all 20 MENA
+countries**, plus **37 Sub-Saharan African countries**) and **52 languages** of
+`"still" ≠ "not"` negation safety across **107 Lean 4 modules**.
 -/
