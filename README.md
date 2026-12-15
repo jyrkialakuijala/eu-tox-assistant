@@ -59,7 +59,7 @@ urgency:
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
 | `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, European routing (14 countries), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
-| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 10-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
+| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
 ## Run

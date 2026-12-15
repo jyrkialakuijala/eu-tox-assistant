@@ -216,31 +216,50 @@
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 14px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 16px;
     }
 
     .metric {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px 10px;
       text-align: center;
       background: #fbfcfd;
     }
 
     .metric .num {
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 800;
       color: var(--blue);
       line-height: 1.1;
     }
 
     .metric .lbl {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       margin-top: 4px;
     }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f0f4f8;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .pill strong { color: var(--blue); }
 
     .slide-footer {
       display: flex;
@@ -326,25 +345,35 @@
         <div class="metrics">
           <div class="metric">
             <div class="num">14</div>
-            <div class="lbl">Formalized countries<br>(DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, PL)</div>
+            <div class="lbl">Formalized countries<br>across Europe</div>
           </div>
           <div class="metric">
-            <div class="num">15</div>
-            <div class="lbl">Lean 4 modules<br>(<code>ToxRules.*</code>)</div>
+            <div class="num">305</div>
+            <div class="lbl">Kernel-checked theorems<br>(15 <code>ToxRules</code> modules)</div>
+          </div>
+          <div class="metric">
+            <div class="num">11</div>
+            <div class="lbl">Languages verified<br>(<code>"still" ≠ "not"</code>)</div>
           </div>
           <div class="metric">
             <div class="num">0</div>
-            <div class="lbl"><code>sorry</code>s or custom axioms<br>(kernel-checked)</div>
+            <div class="lbl"><code>sorry</code>s or custom axioms<br>(standard Lean core)</div>
           </div>
           <div class="metric">
             <div class="num">224</div>
             <div class="lbl">Live JSON/JS exact-rational<br>cross-checks</div>
           </div>
         </div>
+        <div class="pills" aria-label="Formalized countries">
+          <span class="pill"><strong>DACH+LI:</strong> DE · AT · CH · LI</span>
+          <span class="pill"><strong>Nordics:</strong> FI · SE · NO · DK</span>
+          <span class="pill"><strong>West &amp; South:</strong> GB · FR · IT · ES · PT</span>
+          <span class="pill"><strong>Central:</strong> PL</span>
+        </div>
       </div>
       <div class="slide-footer">
         <span>Use ← / → or Space to navigate · Print to PDF supported</span>
-        <span>1 / 10</span>
+        <span>1 / 11</span>
       </div>
     </section>
 
@@ -357,7 +386,7 @@
           <div class="card blue">
             <h3>Why we actually want an LLM/agent</h3>
             <ul>
-              <li>Callers write messy, frightened, multilingual free text (<em>"2-v nielaisi pariston"</em>, <em>"Kind hat Rohrreiniger getrunken"</em>).</li>
+              <li>Callers write messy, frightened, multilingual free text (<em>"2-v nielaisi pariston"</em>, <em>"Kind hat Rohrreiniger getrunken"</em>, <em>"dziecko zjadło muchomora"</em>).</li>
               <li>Can ask for the <strong>one missing fact</strong> that changes action now (age, label, time).</li>
               <li>Translates structured clinical advice into calm, short, plain-language sentences.</li>
               <li>Recognizes colloquial product names and mixed languages.</li>
@@ -367,16 +396,16 @@
             <h3>Why a bare LLM is unacceptable here</h3>
             <ul>
               <li><strong>Silent de-escalation:</strong> polite reassurance when a red flag is present.</li>
-              <li><strong>Hallucinated or stale phone numbers:</strong> recalling a poison centre closed in 2021.</li>
+              <li><strong>Stale or restricted numbers:</strong> recalling Homburg (closed 2021), Portugal's superseded WHO line <code>808 250 143</code>, or Spain's doctors-only <code>91 411 26 76</code>.</li>
               <li><strong>Arithmetic &amp; unit drift:</strong> mixing <code>mg/L</code>, <code>mg/dL</code>, <code>µmol/L</code>, and unknown child weights.</li>
-              <li><strong>Policy amnesia:</strong> inventing home remedies (milk, salt water, inducing vomiting, unsolicited charcoal).</li>
+              <li><strong>Policy amnesia:</strong> inventing folk remedies (milk, honey for mushrooms/infants, inducing vomiting, unsolicited charcoal).</li>
             </ul>
           </div>
         </div>
       </div>
       <div class="slide-footer">
         <span>Prompting is a suggestion; a safety boundary should be a theorem.</span>
-        <span>2 / 10</span>
+        <span>2 / 11</span>
       </div>
     </section>
 
@@ -439,7 +468,7 @@
       </div>
       <div class="slide-footer">
         <span>Lean 4 is the specification and proof engine; JS/server executes the verified contract.</span>
-        <span>3 / 10</span>
+        <span>3 / 11</span>
       </div>
     </section>
 
@@ -474,7 +503,7 @@
       </div>
       <div class="slide-footer">
         <span><code>ToxRules.Basic</code> · <code>ToxRules.BodyMass</code> · <code>ToxRules.DoseAssessment</code></span>
-        <span>4 / 10</span>
+        <span>4 / 11</span>
       </div>
     </section>
 
@@ -514,41 +543,41 @@
       </div>
       <div class="slide-footer">
         <span><code>ToxRules.Triage</code> · <code>Finland</code> · <code>Sweden</code> · <code>Norway</code> · <code>Denmark</code> · <code>UK</code> · <code>France</code> · <code>Italy</code> · <code>Spain</code> · <code>Portugal</code> · <code>Poland</code></span>
-        <span>5 / 10</span>
+        <span>5 / 11</span>
       </div>
     </section>
 
     <!-- SLIDE 6 -->
-    <section class="slide" data-title="Routing & Telephone Allowlists">
+    <section class="slide" data-title="Routing & Provenance Isolation">
       <div>
         <div class="kicker">5 · Reason 3 — Telephone Routing &amp; Provenance Isolation</div>
-        <h2>A wrong emergency number loses minutes when minutes matter</h2>
+        <h2>Four real European routing architectures — one verified safety model</h2>
         <div class="grid-2">
-          <div class="card">
-            <h3>What went wrong before formalizing</h3>
-            <ul>
-              <li>Free-text <code>notes</code> quoted a German poison centre closed in 2021 (Homburg <code>06841 19240</code>) and a doctors-only Spanish number — and accidentally admitted them into the LLM allowlist!</li>
-              <li>Switzerland &amp; Liechtenstein had <code>112</code> (police) instead of <code>144</code> (ambulance) for red flags.</li>
-              <li>Cyprus &amp; Latvia had <code>public_line_available: true</code> with no dialable number.</li>
-            </ul>
-          </div>
           <div class="card blue">
-            <h3>What Lean 4 proves now</h3>
-            <ul>
-              <li><strong>Exact multi-centre partitions:</strong> DE 16 states → 7 centres; FR 9 CAPTVs; IT 10 CAVs (5 confirmed 24 h + 5 unknown); PL 9 centres (4 verified callable + 5 unverified filtered, <code>alsoShowEmergencyNumber = true</code>).</li>
-              <li><strong>Strict allowlist &amp; exclusion:</strong> <code>professionalOnly</code> / unverified lines contribute <code>[]</code> digits (ES doctors-only <code>91 411 26 76</code>, PT superseded <code>808 250 143</code>, LI unverified <code>143</code> excluded; DK typo rejected).</li>
-              <li><strong>Public-line &amp; fallback models:</strong> UK's <code>NHS 111</code> fallback (<code>publicLineAvailable = false</code>) and Norway's <code>113</code> both satisfy <code>valid_country_always_actionable</code>.</li>
-            </ul>
+            <h3>1. Single National 24/7 Line</h3>
+            <p style="margin-bottom: 6px;">AT (<code>144</code>), CH/LI (<code>144</code>/<code>145</code>), FI, SE, NO (<code>113</code>), DK, ES (SIT <code>91 562 04 20</code>), PT (CIAV <code>800 250 250</code>).</p>
+            <p style="margin: 0;"><strong>Proven exclusions:</strong> ES doctors-only <code>91 411 26 76</code>, PT superseded WHO <code>808 250 143</code>, LI unverified <code>143</code>, DK typo <code>82 11 12 12</code>.</p>
+          </div>
+          <div class="card green">
+            <h3>2. Multi-Centre Verified Partitions</h3>
+            <p style="margin-bottom: 6px;"><strong>DE:</strong> exact 16-state partition → 7 centres (Saarland → Mainz; closed Homburg <code>06841 19240</code> absent).</p>
+            <p style="margin: 0;"><strong>FR:</strong> 9 verified 24/7 CAPTV/ORFILA lines + <code>15</code> SAMU + <code>3114</code>.</p>
+          </div>
+          <div class="card amber">
+            <h3>3. Partial Hours &amp; Mixed Verification</h3>
+            <p style="margin-bottom: 6px;"><strong>IT:</strong> 10 ISS CAVs — 5 confirmed 24 h + 5 unknown hours (<code>isLineOpen = none</code>, never guessed open).</p>
+            <p style="margin: 0;"><strong>PL:</strong> 9 wards — exactly 4 verified callable + 5 unverified filtered to <code>[]</code> digits, with <code>alsoShowEmergencyNumber = true</code>.</p>
+          </div>
+          <div class="card red">
+            <h3>4. Professionals-Only + Fallback Service</h3>
+            <p style="margin-bottom: 6px;"><strong>UK (GB):</strong> NPIS/TOXBASE is clinicians-only (<code>publicLineAvailable = false</code>) → routes public callers to <code>NHS 111</code> + <code>999</code>.</p>
+            <p style="margin: 0;">All four architectures satisfy <code>valid_country_always_actionable</code>.</p>
           </div>
         </div>
-        <pre><code><span class="kw">theorem</span> <span class="fn">saarland_routed_to_mainz_not_homburg</span> :
-  centreForGermanState .saarland = .mainz ∧
-  (centreForGermanState .saarland).nationalDigits = <span class="str">"0613119240"</span> ∧
-  ∀ c : <span class="ty">GermanPoisonCentre</span>, c.nationalDigits ≠ <span class="str">"0684119240"</span></code></pre>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.Routing</code> — 14 countries verified (DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, PL)</span>
-        <span>6 / 10</span>
+        <span><code>ToxRules.Routing</code> — 60 routing theorems across 14 countries</span>
+        <span>6 / 11</span>
       </div>
     </section>
 
@@ -556,73 +585,115 @@
     <section class="slide" data-title="Cross-European Policy Divergences">
       <div>
         <div class="kicker">6 · Reason 4 — Explicit Cross-Country Clinical Semantics</div>
-        <h2>Europe has no single toxicology guideline — Lean makes differences auditable</h2>
+        <h2>Europe has no single guideline — Lean makes divergences auditable</h2>
         <table style="font-size: 13.5px;">
           <thead>
             <tr>
               <th>Clinical Rule</th>
               <th>DACH + LI</th>
               <th>Nordics (FI · SE · NO · DK)</th>
-              <th>UK · FR · IT · ES · PT · PL</th>
-              <th>Lean Proof</th>
+              <th>West &amp; South (UK · FR · IT · ES · PT)</th>
+              <th>Central (PL)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Emergency &amp; routing</strong></td>
-              <td>DE <code>112</code> · AT/CH/LI <code>144</code></td>
-              <td>FI/SE/DK <code>112</code> · NO <code>113</code></td>
-              <td>UK <code>999</code> · FR <code>15</code> · IT 10 · ES SIT · PT CIAV · PL 4/9 + <code>112</code></td>
-              <td><code>Routing.lean</code></td>
-            </tr>
-            <tr>
               <td><strong>Paracetamol &amp; NAC</strong></td>
               <td><code>140 mg/kg</code> · <code>7.5 g</code> · 2-bag 20 h</td>
-              <td>DK <code>125/6 g</code> (110 kg cap) · FI/SE/NO <code>150</code> · FI <code>450</code> massive</td>
-              <td>UK SNAP <code>12 h</code> · FR/IT/ES <code>150/10 g</code> · PL <code>6 g</code> high-risk + suicide override</td>
-              <td><code>pl_paracetamol_...</code></td>
+              <td>DK <code>125/6 g</code> (110 kg cap) · FI <code>450</code> massive</td>
+              <td>UK SNAP <code>12 h</code> · FR/IT/ES <code>150/10 g</code> · ES Prescott <code>21 h</code></td>
+              <td><code>150/10 g</code> · <code>6 g</code> high-risk · <strong>suicide override</strong></td>
             </tr>
             <tr>
               <td><strong>Iron (elemental)</strong></td>
               <td><code>20 / 40 / 60 mg/kg</code></td>
-              <td>NO deferoxamine <code>&gt;50</code> · FI/SE/DK <code>&gt;60 mg/kg</code></td>
-              <td>UK <code>20 / 60 / 120 mg/kg</code> lethal</td>
-              <td><code>quad_region_...</code></td>
+              <td>NO deferoxamine <code>&gt;50</code> · FI/SE/DK <code>&gt;60</code></td>
+              <td>UK TOXBASE <code>20 / 60 / 120 mg/kg</code> lethal</td>
+              <td>Core worst-case bands</td>
             </tr>
             <tr>
               <td><strong>Viper bite</strong></td>
               <td>Cautious referral</td>
-              <td>FI/SE/NO/DK steroid invariance · NO ACE-inhibitor risk</td>
-              <td>FR <code>≥6 h</code> &lt; IT <code>≥8 h</code> &lt; PL <code>≥24 h</code> · PT wrapped cold only · ES Viperfav</td>
-              <td><code>pl_viper_24h_...</code></td>
+              <td>Steroid invariance · NO ACE-inhibitor risk</td>
+              <td>FR <code>≥6 h</code> · IT <code>≥8 h</code> hospital-only · ES Viperfav · PT wrapped cold</td>
+              <td>Mandatory <strong><code>≥24 h</code></strong> obs · no folk honey</td>
             </tr>
             <tr>
               <td><strong>Button battery (&lt;12 m)</strong></td>
               <td>&gt;1 y cautious reading</td>
-              <td><span class="badge red">FI/NO/DK forbidden</span> · <span class="badge blue">SE permitted (VGR)</span></td>
-              <td><span class="badge red">UK/FR/IT/ES/PT/PL forbidden &lt;12 m</span> (ES + <code>3 g</code> sucralfate)</td>
-              <td><code>ten_country_...</code></td>
+              <td><span class="badge red">FI/NO/DK ban</span> · <span class="badge blue">SE VGR allows</span></td>
+              <td><span class="badge red">UK/FR/IT/ES/PT ban &lt;12 m</span> · ES + <code>3 g</code> sucralfate</td>
+              <td><span class="badge red">Banned &lt;12 m</span> · removal <code>≤2 h</code></td>
             </tr>
             <tr>
               <td><strong>Wild mushrooms</strong></td>
               <td>6 h amatoxin warning</td>
-              <td><em>Cortinarius</em> latency 2–20 d (never cleared early)</td>
-              <td>FR <strong>6 h</strong>+co-diners · IT/ES/PT <strong>&gt;6 h</strong> · PL <em>muchomor</em> thermostable</td>
-              <td><code>fr_</code>/<code>it_</code>/<code>es_</code>/<code>pl_...</code></td>
+              <td><em>Cortinarius</em> latency 2–20 d</td>
+              <td>FR <strong>6 h</strong> + co-diners · IT/ES/PT <strong>&gt;6 h</strong> (no home tests)</td>
+              <td><em>Muchomor</em> survives cooking/frying/drying</td>
+            </tr>
+            <tr>
+              <td><strong>Activated charcoal</strong></td>
+              <td>Call centre first</td>
+              <td>DK <code>200 g/12 h</code> cap · NO liquid suspension</td>
+              <td>FR <code>10:1</code> ratio · ES charcoal → prefer <strong>i.v. NAC</strong> · PT Golden Rule</td>
+              <td><code>1 g/kg</code> · never delays NAC</td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="slide-footer">
         <span>Instead of silently averaging incompatible guidelines, Lean makes every regional choice explicit.</span>
-        <span>7 / 10</span>
+        <span>7 / 11</span>
       </div>
     </section>
 
     <!-- SLIDE 8 -->
+    <section class="slide" data-title="Cross-European Theorems in Action">
+      <div>
+        <div class="kicker">7 · Cross-Border Proof Examples</div>
+        <h2>Machine-checked theorems that compare guidelines across Europe</h2>
+        <div class="grid-2">
+          <div>
+            <h3>1. 10-country infant button-battery comparison</h3>
+            <pre><code><span class="kw">theorem</span> <span class="fn">ten_country_button_battery_comparison</span> :
+  <span class="cm">-- 6-month-old, 1 h post-ingestion, honey on hand:</span>
+  (triagePlButtonBattery c).urgency = .emergency ∧
+  (triagePlButtonBattery c).allowHoney... = false ∧
+  (triagePtButtonBattery c).allowHoney... = false ∧
+  (triageEsButtonBattery c).allowPreHospitalHoney = false ∧
+  <span class="cm">-- IT, FR, UK, DK, NO, FI all = false (botulism)</span>
+  (triageSeButtonBattery c).allowHoneyEnRoute = true :=
+  <span class="kw">by</span> decide</code></pre>
+            <p style="font-size: 14.5px; margin-top: 8px;">A single kernel proof audits 9 countries banning infant honey vs. Sweden's VGR regional protocol.</p>
+          </div>
+          <div>
+            <h3>2. Strict viper observation &amp; exclusion proofs</h3>
+            <pre><code><span class="cm">-- Strict cross-European dry-bite observation ordering</span>
+<span class="kw">theorem</span> <span class="fn">pl_viper_24h_obs_and_cross_european_ordering</span> :
+  (manageFrViperEnvenomation .grade0DryBite).minObs &lt;
+  (manageItViperEnvenomation .grade0DryBite).minObs ∧
+  (manageItViperEnvenomation .grade0DryBite).minObs &lt;
+  (managePlViperBite sys).minHospitalObsHours
+  <span class="cm">-- Proves 6 h (FR) &lt; 8 h (IT) &lt; 24 h (PL)!</span>
+
+<span class="cm">-- Real directory traps excluded from lay allowlists</span>
+<span class="str">"0684119240"</span> ∉ allowlist DE  <span class="cm">-- closed Homburg</span>
+<span class="str">"914112676"</span>  ∉ allowlist ES  <span class="cm">-- doctors-only SIT</span>
+<span class="str">"808250143"</span>  ∉ allowlist PT  <span class="cm">-- superseded WHO</span></code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span><code>ToxRules.Poland</code> · <code>Portugal</code> · <code>Spain</code> · <code>Italy</code> · <code>France</code> · <code>Routing</code></span>
+        <span>8 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
     <section class="slide" data-title="Closing the Spec-to-Data Gap">
       <div>
-        <div class="kicker">7 · Reason 5 — Avoiding "Formal Verification Theatre"</div>
+        <div class="kicker">8 · Reason 5 — Avoiding "Formal Verification Theatre"</div>
         <h2>A proof about drifted constants is worthless — bind Lean to live data</h2>
         <div class="grid-2">
           <div class="card green">
@@ -630,8 +701,8 @@
             <pre><code>$ (cd lean &amp;&amp; lake build)
 Build completed successfully (35 jobs).</code></pre>
             <ul>
-              <li>Zero <code>sorry</code>, zero custom axioms, zero <code>Lean.ofReduceBool</code>.</li>
-              <li>Every theorem audited via <code>#print axioms</code> against only Lean's standard core (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
+              <li><strong>305 theorems</strong> across 15 modules; zero <code>sorry</code>, zero custom axioms, zero <code>Lean.ofReduceBool</code>.</li>
+              <li>Audited via <code>#print axioms</code> against only Lean's standard core (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
             </ul>
           </div>
           <div class="card blue">
@@ -649,14 +720,14 @@ OK: Cross-verified Lean formalization (224 checks)
       </div>
       <div class="slide-footer">
         <span><code>lean/verify_against_json.py</code> closes the gap between the theorem prover and production data.</span>
-        <span>8 / 10</span>
+        <span>9 / 11</span>
       </div>
     </section>
 
-    <!-- SLIDE 9 -->
+    <!-- SLIDE 10 -->
     <section class="slide" data-title="Honest Boundaries">
       <div>
-        <div class="kicker">8 · Reality Check</div>
+        <div class="kicker">9 · Reality Check</div>
         <h2>What Lean 4 does <em>not</em> solve (and shouldn't pretend to)</h2>
         <div class="grid-2">
           <div class="card amber">
@@ -679,14 +750,14 @@ OK: Cross-verified Lean formalization (224 checks)
       </div>
       <div class="slide-footer">
         <span>Formal verification shrinks the trusted computing base — it does not abolish clinical governance.</span>
-        <span>9 / 10</span>
+        <span>10 / 11</span>
       </div>
     </section>
 
-    <!-- SLIDE 10 -->
+    <!-- SLIDE 11 -->
     <section class="slide" data-title="Takeaway">
       <div>
-        <div class="kicker">9 · Summary</div>
+        <div class="kicker">10 · Summary</div>
         <h2>Use LLMs for fluency. Use Lean 4 for the lines that must never move.</h2>
         <div class="grid-3">
           <div class="card green">
@@ -699,16 +770,16 @@ OK: Cross-verified Lean formalization (224 checks)
           </div>
           <div class="card amber">
             <h3>Auditable Europe</h3>
-            <p>Regional divergences across 14 countries (DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, PL) become inspectable theorems instead of prompt guesswork.</p>
+            <p>305 theorems across 14 countries and 11 languages turn regional clinical divergences into inspectable proofs instead of prompt guesswork.</p>
           </div>
         </div>
         <pre style="margin-top: 20px;"><code><span class="cm"># Try it in this repository</span>
-(cd lean &amp;&amp; lake build)               <span class="cm"># 35 Lean 4 jobs, 0 sorry</span>
+(cd lean &amp;&amp; lake build)               <span class="cm"># 35 Lean 4 jobs, 305 theorems, 0 sorry</span>
 python3 lean/verify_against_json.py   <span class="cm"># 224 exact JSON/JS cross-checks</span></code></pre>
       </div>
       <div class="slide-footer">
         <span>european-toxicology-assistant · Apache 2.0 · research prototype (in an emergency call 112 / 15 / 113 / 144 / 999 or your poison centre)</span>
-        <span>10 / 10</span>
+        <span>11 / 11</span>
       </div>
     </section>
 
@@ -716,7 +787,7 @@ python3 lean/verify_against_json.py   <span class="cm"># 224 exact JSON/JS cross
 
   <nav class="controls" aria-label="Slide navigation">
     <button id="prev" type="button">← Prev</button>
-    <span id="counter">1 / 10</span>
+    <span id="counter">1 / 11</span>
     <button id="next" type="button">Next →</button>
   </nav>
 
