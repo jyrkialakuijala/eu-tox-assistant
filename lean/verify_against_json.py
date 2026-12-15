@@ -136,7 +136,7 @@ def verify_routing() -> int:
     checked = 0
 
     # Medical emergency numbers
-    expected_med = {"DE": "112", "AT": "144", "CH": "144", "LI": "144", "FI": "112", "SE": "112", "DK": "112", "GB": "999", "IT": "112", "ES": "112"}
+    expected_med = {"DE": "112", "AT": "144", "CH": "144", "LI": "144", "FI": "112", "SE": "112", "DK": "112", "GB": "999", "IT": "112", "ES": "112", "PT": "112", "PL": "112"}
     for code, num in expected_med.items():
         actual = by_code[code]["medical_emergency_number"]
         check(actual == num, f"{code} medical_emergency_number: expected {num}, JSON={actual}")
@@ -195,7 +195,7 @@ def verify_routing() -> int:
         check(f'some "{expected_nat}"' in lean_src and f'some "{expected_intl}"' in lean_src, f"Lean {code} digits")
         checked += 2
 
-    # Crisis lines verification flags in DACH+LI, FI, SE, NO, DK, GB, FR, IT, and ES
+    # Crisis lines verification flags in DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, and PL
     for code, num, ver in [("DE", "08001110111", True), ("DE", "08001110222", True), ("DE", "116123", True),
                            ("AT", "142", True), ("CH", "143", True), ("LI", "143", False),
                            ("FI", "0925250111", True), ("FI", "0925250112", True), ("FI", "0925250116", True),
@@ -205,7 +205,9 @@ def verify_routing() -> int:
                            ("GB", "116123", True),
                            ("FR", "3114", True),
                            ("IT", "0223272327", True),
-                           ("ES", "024", True)]:
+                           ("ES", "024", True),
+                           ("PT", "808242424", True), ("PT", "213544545", True),
+                           ("PL", "116123", True)]:
         matches = [cl for cl in by_code[code].get("crisis_lines", []) if digits_of(cl["number_national"]) == num]
         check(len(matches) == 1 and matches[0]["verified"] is ver, f"{code} crisis line {num} verified={ver}")
         checked += 1
@@ -296,6 +298,33 @@ def verify_routing() -> int:
     check("914 112 676" in es["provenance"], "ES provenance documents doctors-only 914 112 676")
     check('some "915620420"' in lean_src and 'some "34915620420"' in lean_src and 'numberNationalDigits := "024"' in lean_src and '"914112676" ∉' in lean_src, "Lean ES digits & exclusion")
     checked += 5
+
+    # Portugal (PT) CIAV 800 250 250, crisis lines & superseded 808 250 143 exclusion
+    pt = by_code["PT"]
+    pt_lines = pt["lines"]
+    check(len(pt_lines) == 1, "PT has 1 national CIAV line")
+    check(digits_of(pt_lines[0]["number_national"]) == "800250250" and pt_lines[0]["number_international"] is None, "PT CIAV toll-free digits")
+    check(pt_lines[0]["is_24h"] is True and pt_lines[0]["verified"] is True and pt_lines[0]["source_tier"] == "own_site", "PT CIAV 24h own_site verified")
+    check("808 250 143" in pt["provenance"], "PT provenance documents superseded 808 250 143")
+    check('some "800250250"' in lean_src and '"808250143" ∉' in lean_src, "Lean PT digits & superseded exclusion")
+    checked += 5
+
+    # Poland (PL) 9 regional centres (4 verified 24h + 5 unverified) & also_show_emergency_number=true
+    pl = by_code["PL"]
+    pl_lines = pl["lines"]
+    check(len(pl_lines) == 9, f"PL has 9 regional centres, found {len(pl_lines)}")
+    check(pl["also_show_emergency_number"] is True, "PL also_show_emergency_number is true")
+    pl_ver = [l for l in pl_lines if l["verified"] is True]
+    pl_unver = [l for l in pl_lines if l["verified"] is False]
+    check(len(pl_ver) == 4 and len(pl_unver) == 5, "PL 4 verified + 5 unverified split")
+    for line in pl_ver:
+        nat = digits_of(line["number_national"])
+        intl = digits_of(line["number_international"])
+        check(line["is_24h"] is True and line["source_tier"] == "own_site", f"PL {line['region']} 24h own_site")
+        check(f'some "{nat}"' in lean_src and f'some "{intl}"' in lean_src, f"Lean PL {line['region']} digits")
+        checked += 1
+    check(all(l["number_national"] is None and l["number_international"] is None for l in pl_unver), "PL unverified lines have null numbers")
+    checked += 4
 
     return checked
 
@@ -454,6 +483,29 @@ def verify_spain() -> int:
     return checked
 
 
+def verify_portugal() -> int:
+    lean_src = read_lean("Portugal.lean")
+    checked = 0
+    check("allowDirectIceOnSkin := false" in lean_src and "allowWrappedColdCompress := true" in lean_src, "Lean PT wrapped cold compress rule")
+    check("trustHomeMushroomTests := false" in lean_src, "Lean PT never trust home mushroom tests")
+    check("portuguese_ainda_never_negates" in lean_src, "Lean PT ainda negation safety")
+    checked += 3
+    return checked
+
+
+def verify_poland() -> int:
+    ref = json.loads((DATA / "toxicology_reference.json").read_text(encoding="utf-8"))
+    lean_src = read_lean("Poland.lean")
+    checked = 0
+    p_abs = ref["substances"]["paracetamol"]["dose_bands"]["absolute_referral_masses"]
+    check(Fraction(str(p_abs[0]["value"])) == Fraction(10, 1000), "JSON paracetamol 10 g")
+    check("def plParacetamolStandardAbsKg : Q := grams 10" in lean_src, "Lean PL paracetamol 10 g")
+    check("def plParacetamolHighRiskAbsKg : Q := grams 6" in lean_src, "Lean PL high-risk paracetamol 6 g")
+    check("polish_wciaz_never_negates" in lean_src and "polish_nadal_never_negates" in lean_src, "Lean PL wciaz/nadal negation safety")
+    checked += 4
+    return checked
+
+
 def main() -> None:
     bm = verify_body_mass()
     da = verify_dose_assessment()
@@ -467,10 +519,12 @@ def main() -> None:
     fr = verify_france()
     it = verify_italy()
     es = verify_spain()
-    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es
+    pt = verify_portugal()
+    pl = verify_poland()
+    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl
     print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks: "
           f"KiGGS rows: {bm}, dose/nomogram/PSS checks: {da}, routing checks: {rt}, triage checks: {tr}, "
-          f"FI: {fi}, SE: {se}, NO: {no}, DK: {dk}, UK: {uk}, FR: {fr}, IT: {it}, ES: {es}).")
+          f"FI: {fi}, SE: {se}, NO: {no}, DK: {dk}, UK: {uk}, FR: {fr}, IT: {it}, ES: {es}, PT: {pt}, PL: {pl}).")
 
 
 if __name__ == "__main__":

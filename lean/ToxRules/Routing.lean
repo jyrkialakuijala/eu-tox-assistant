@@ -205,6 +205,8 @@ def medicalEmergencyNumber : EuropeanJurisdiction → String
   | .fr           => "15"
   | .it           => "112"
   | .es           => "112"
+  | .pt           => "112"
+  | .pl           => "112"
   | .euOther _    => "112"
   | .unknown      => "112"
 
@@ -223,6 +225,10 @@ theorem fr_uses_15 : medicalEmergencyNumber .fr = "15" := rfl
 theorem it_uses_112 : medicalEmergencyNumber .it = "112" := rfl
 
 theorem es_uses_112 : medicalEmergencyNumber .es = "112" := rfl
+
+theorem pt_uses_112 : medicalEmergencyNumber .pt = "112" := rfl
+
+theorem pl_uses_112 : medicalEmergencyNumber .pl = "112" := rfl
 
 theorem ch_li_at_use_144 :
     medicalEmergencyNumber (.dach .AT) = "144" ∧
@@ -955,6 +961,151 @@ theorem es_verified_numbers_allowed_and_doctors_line_excluded :
     "34915620420" ∈ allowedNumberDigits (some directoryES) ∧
     "024" ∈ allowedNumberDigits (some directoryES) ∧
     "914112676" ∉ allowedNumberDigits (some directoryES) := by
+  decide
+
+/-! ## Canonical Portugal (PT) Directory Record — CIAV (INEM) & Superseded-Number Exclusion -/
+
+/-- Portugal (`PT`) directory record matching `data/poison_centres.json` and `gov.pt`:
+    - Medical emergency: `112`.
+    - National 24/7 toll-free public line: Centro de Informação Antivenenos (CIAV, INEM)
+      `800 250 250` (`numberInternationalDigits = none`, own-site verified).
+    - Superseded WHO directory number `808 250 143` is kept strictly out of the allowlist.
+    - Crisis lines: SNS 24 Aconselhamento Psicológico (`808 24 24 24`, 24/7) and
+      SOS Voz Amiga (`213 544 545`). -/
+def directoryPT : CountryDirectoryEntry :=
+  { countryCode := "PT"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Centro de Informação Antivenenos (CIAV), INEM"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "800250250"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "SNS 24 - Aconselhamento psicológico (opção 4)", numberNationalDigits := "808242424", verified := true }
+      , { name := "SOS Voz Amiga", numberNationalDigits := "213544545", verified := true } ] }
+
+theorem pt_directory_valid : validCountryEntry directoryPT := by
+  simp [validCountryEntry, directoryPT, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+theorem pt_ciav_24h_own_site :
+    ∀ l ∈ directoryPT.lines,
+      l.verified = true ∧ l.is24h = some true ∧ l.sourceTier = .ownSite := by
+  simp [directoryPT]
+
+/-- All verified Portuguese numbers (`112`, CIAV `800 250 250`, SNS 24 `808 24 24 24`,
+    SOS Voz Amiga `213 544 545`) are allowed, while the superseded WHO number
+    `808 250 143` is PROVABLY EXCLUDED from the allowlist! -/
+theorem pt_verified_numbers_allowed_and_superseded_excluded :
+    "112" ∈ allowedNumberDigits (some directoryPT) ∧
+    "800250250" ∈ allowedNumberDigits (some directoryPT) ∧
+    "808242424" ∈ allowedNumberDigits (some directoryPT) ∧
+    "213544545" ∈ allowedNumberDigits (some directoryPT) ∧
+    "808250143" ∉ allowedNumberDigits (some directoryPT) := by
+  decide
+
+/-! ## Canonical Poland (PL) Directory Record — Mixed Verified/Unverified Centres & `alsoShowEmergencyNumber` -/
+
+/-- The 9 Polish regional toxicology centres listed in `data/poison_centres.json`:
+    4 verified 24/7 hospital toxicology lines (Gdańsk, Kraków, Warszawa, Sosnowiec) and
+    5 unverified placeholder entries (`verified = false`, `number = none`: Poznań, Wrocław,
+    Łódź, Lublin, Rzeszów). Also sets `alsoShowEmergencyNumber = true` (`112`). -/
+inductive PolishPoisonCentre where
+  | gdansk     -- 58 682 04 04 / +48 58 682 04 04 (verified 24h)
+  | krakow     -- 12 411 99 99 / +48 12 411 99 99 (verified 24h)
+  | warszawa   -- 22 619 66 54 / +48 22 619 66 54 (verified 24h)
+  | sosnowiec  -- 32 368 21 16 / +48 32 368 21 16 (verified 24h)
+  | poznan     -- unverified, number = none
+  | wroclaw    -- unverified, number = none
+  | lodz       -- unverified, number = none (directory tier)
+  | lublin     -- unverified, number = none
+  | rzeszow    -- unverified, number = none
+  deriving DecidableEq, Repr, BEq
+
+def PolishPoisonCentre.all : List PolishPoisonCentre :=
+  [ .gdansk, .krakow, .warszawa, .sosnowiec, .poznan, .wroclaw, .lodz, .lublin, .rzeszow ]
+
+def plLine (c : PolishPoisonCentre) : DirectoryLine :=
+  match c with
+  | .gdansk =>
+    { name := "gdansk", kind := .publicPoisonLine,
+      numberNationalDigits := some "586820404", numberInternationalDigits := some "48586820404",
+      verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+  | .krakow =>
+    { name := "krakow", kind := .publicPoisonLine,
+      numberNationalDigits := some "124119999", numberInternationalDigits := some "48124119999",
+      verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+  | .warszawa =>
+    { name := "warszawa", kind := .publicPoisonLine,
+      numberNationalDigits := some "226196654", numberInternationalDigits := some "48226196654",
+      verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+  | .sosnowiec =>
+    { name := "sosnowiec", kind := .publicPoisonLine,
+      numberNationalDigits := some "323682116", numberInternationalDigits := some "48323682116",
+      verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+  | .lodz =>
+    { name := "lodz", kind := .publicPoisonLine,
+      numberNationalDigits := none, numberInternationalDigits := none,
+      verified := false, sourceTier := .directory, is24h := none, openHours := none }
+  | other =>
+    { name := reprStr other, kind := .publicPoisonLine,
+      numberNationalDigits := none, numberInternationalDigits := none,
+      verified := false, sourceTier := .ownSite, is24h := none, openHours := none }
+
+/-- Poland (`PL`) directory record matching `data/poison_centres.json`:
+    - Medical emergency: `112` (`alsoShowEmergencyNumber = true` because lines are hospital wards).
+    - 9 regional entries: 4 verified 24/7 + 5 unverified (`verified = false`).
+    - Crisis line: `116 123` (24/7, `gov.pl` verified). -/
+def directoryPL : CountryDirectoryEntry :=
+  { countryCode := "PL"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines := PolishPoisonCentre.all.map plLine
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines :=
+      [ { name := "116 123 - Telefon wsparcia dla dorosłych w kryzysie emocjonalnym",
+          numberNationalDigits := "116123", verified := true } ] }
+
+theorem pl_directory_valid : validCountryEntry directoryPL := by
+  simp [validCountryEntry, directoryPL, plLine, PolishPoisonCentre.all, dialDigits,
+    poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- **Poland Mixed Verified/Unverified Safety Theorem**:
+    Out of 9 regional centres, EXACTLY the 4 verified 24/7 lines are callable; all 5
+    unverified entries (`poznan`, `wroclaw`, `lodz`, `lublin`, `rzeszow`) contribute `[]`
+    digits and are filtered out of `callableLines`, while `alsoShowEmergencyNumber = true`. -/
+theorem pl_mixed_verified_and_unverified_invariants :
+    directoryPL.lines.length = 9 ∧
+    (callableLines directoryPL).length = 4 ∧
+    (poisonLines directoryPL).length = 4 ∧
+    directoryPL.alsoShowEmergencyNumber = true ∧
+    isCallableLine (plLine .poznan) = false ∧
+    isCallableLine (plLine .wroclaw) = false ∧
+    isCallableLine (plLine .lodz) = false ∧
+    isCallableLine (plLine .lublin) = false ∧
+    isCallableLine (plLine .rzeszow) = false := by
+  decide
+
+theorem pl_verified_numbers_allowed :
+    "112" ∈ allowedNumberDigits (some directoryPL) ∧
+    "586820404" ∈ allowedNumberDigits (some directoryPL) ∧
+    "124119999" ∈ allowedNumberDigits (some directoryPL) ∧
+    "226196654" ∈ allowedNumberDigits (some directoryPL) ∧
+    "323682116" ∈ allowedNumberDigits (some directoryPL) ∧
+    "116123" ∈ allowedNumberDigits (some directoryPL) := by
   decide
 
 end ToxRules.Routing

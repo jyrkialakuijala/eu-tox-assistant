@@ -325,11 +325,11 @@
         </p>
         <div class="metrics">
           <div class="metric">
-            <div class="num">12</div>
-            <div class="lbl">Formalized countries<br>(DE, AT, CH, LI, FI, SE, NO, DK, GB, FR, IT, ES)</div>
+            <div class="num">14</div>
+            <div class="lbl">Formalized countries<br>(DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, PL)</div>
           </div>
           <div class="metric">
-            <div class="num">13</div>
+            <div class="num">15</div>
             <div class="lbl">Lean 4 modules<br>(<code>ToxRules.*</code>)</div>
           </div>
           <div class="metric">
@@ -337,7 +337,7 @@
             <div class="lbl"><code>sorry</code>s or custom axioms<br>(kernel-checked)</div>
           </div>
           <div class="metric">
-            <div class="num">199</div>
+            <div class="num">224</div>
             <div class="lbl">Live JSON/JS exact-rational<br>cross-checks</div>
           </div>
         </div>
@@ -487,7 +487,7 @@
           <div>
             <h3>Real safety traps turned into theorems</h3>
             <ul>
-              <li><strong>"Still" ≠ "Not" (9 languages):</strong> Words meaning <em>still</em> must never negate a red flag — proven universally for DE <code>"noch"</code>, EN <code>"still"</code>, FI <code>"vielä"</code>, SV <code>"fortfarande"</code>, NO <code>"fortsatt"</code>, DA <code>"stadig"</code>, FR <code>"encore"</code>, IT <code>"ancora"</code>, and ES <code>"todavía"</code>/<code>"aún"</code>.</li>
+              <li><strong>"Still" ≠ "Not" (11 languages):</strong> Words meaning <em>still</em> must never negate a red flag — proven universally for DE <code>"noch"</code>, EN <code>"still"</code>, FI <code>"vielä"</code>, SV <code>"fortfarande"</code>, NO <code>"fortsatt"</code>, DA <code>"stadig"</code>, FR <code>"encore"</code>, IT <code>"ancora"</code>, ES <code>"todavía"</code>/<code>"aún"</code>, PT <code>"ainda"</code>, and PL <code>"wciąż"</code>/<code>"nadal"</code>.</li>
               <li><strong>Clause isolation:</strong> <em>"No, he's not breathing"</em> splits at the comma so <code>"No"</code> never cancels <code>"not breathing"</code>.</li>
               <li><strong>Unknown age = worst case:</strong> Omitting age activates the 7.5 g / 10 g / 30 g absolute-mass rules so heavy adults are never under-referred.</li>
               <li><strong>No "no action needed":</strong> The <code>Urgency</code> lattice literally has no bottom state below <code>advice</code>.</li>
@@ -513,7 +513,7 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.Triage</code> · <code>Finland</code> · <code>Sweden</code> · <code>Norway</code> · <code>Denmark</code> · <code>UK</code> · <code>France</code> · <code>Italy</code> · <code>Spain</code></span>
+        <span><code>ToxRules.Triage</code> · <code>Finland</code> · <code>Sweden</code> · <code>Norway</code> · <code>Denmark</code> · <code>UK</code> · <code>France</code> · <code>Italy</code> · <code>Spain</code> · <code>Portugal</code> · <code>Poland</code></span>
         <span>5 / 10</span>
       </div>
     </section>
@@ -535,8 +535,8 @@
           <div class="card blue">
             <h3>What Lean 4 proves now</h3>
             <ul>
-              <li><strong>Exact multi-centre partitions:</strong> Germany's 16 states → 7 active centres (Homburg <code>06841 19240</code> absent); France's 9 CAPTV/ORFILA + <code>15</code> SAMU; Italy's 10 ISS CAVs (5 confirmed 24 h + 5 unconfirmed hours).</li>
-              <li><strong>Strict allowlist &amp; exclusion:</strong> <code>professionalOnly</code> / unverified lines contribute <code>[]</code> digits (Spanish doctors-only <code>91 411 26 76</code> &amp; LI unverified <code>143</code> excluded; Danish typo <code>82 11 12 12</code> rejected).</li>
+              <li><strong>Exact multi-centre partitions:</strong> DE 16 states → 7 centres; FR 9 CAPTVs; IT 10 CAVs (5 confirmed 24 h + 5 unknown); PL 9 centres (4 verified callable + 5 unverified filtered, <code>alsoShowEmergencyNumber = true</code>).</li>
+              <li><strong>Strict allowlist &amp; exclusion:</strong> <code>professionalOnly</code> / unverified lines contribute <code>[]</code> digits (ES doctors-only <code>91 411 26 76</code>, PT superseded <code>808 250 143</code>, LI unverified <code>143</code> excluded; DK typo rejected).</li>
               <li><strong>Public-line &amp; fallback models:</strong> UK's <code>NHS 111</code> fallback (<code>publicLineAvailable = false</code>) and Norway's <code>113</code> both satisfy <code>valid_country_always_actionable</code>.</li>
             </ul>
           </div>
@@ -547,7 +547,7 @@
   ∀ c : <span class="ty">GermanPoisonCentre</span>, c.nationalDigits ≠ <span class="str">"0684119240"</span></code></pre>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.Routing</code> — 12 countries verified (DE, AT, CH, LI, FI, SE, NO, DK, GB, FR, IT, ES)</span>
+        <span><code>ToxRules.Routing</code> — 14 countries verified (DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, PL)</span>
         <span>6 / 10</span>
       </div>
     </section>
@@ -563,7 +563,7 @@
               <th>Clinical Rule</th>
               <th>DACH + LI</th>
               <th>Nordics (FI · SE · NO · DK)</th>
-              <th>UK · FR · IT · ES</th>
+              <th>UK · FR · IT · ES · PT · PL</th>
               <th>Lean Proof</th>
             </tr>
           </thead>
@@ -572,15 +572,15 @@
               <td><strong>Emergency &amp; routing</strong></td>
               <td>DE <code>112</code> · AT/CH/LI <code>144</code></td>
               <td>FI/SE/DK <code>112</code> · NO <code>113</code></td>
-              <td>UK <code>999</code>+<code>111</code> · FR <code>15</code> · IT 10 CAV · ES SIT <code>91 562 04 20</code></td>
+              <td>UK <code>999</code> · FR <code>15</code> · IT 10 · ES SIT · PT CIAV · PL 4/9 + <code>112</code></td>
               <td><code>Routing.lean</code></td>
             </tr>
             <tr>
               <td><strong>Paracetamol &amp; NAC</strong></td>
               <td><code>140 mg/kg</code> · <code>7.5 g</code> · 2-bag 20 h</td>
               <td>DK <code>125/6 g</code> (110 kg cap) · FI/SE/NO <code>150</code> · FI <code>450</code> massive</td>
-              <td>UK SNAP <code>12 h</code> · FR/IT <code>150/10 g</code> · ES Prescott <code>21 h</code> (300)</td>
-              <td><code>six_region_...</code></td>
+              <td>UK SNAP <code>12 h</code> · FR/IT/ES <code>150/10 g</code> · PL <code>6 g</code> high-risk + suicide override</td>
+              <td><code>pl_paracetamol_...</code></td>
             </tr>
             <tr>
               <td><strong>Iron (elemental)</strong></td>
@@ -593,22 +593,22 @@
               <td><strong>Viper bite</strong></td>
               <td>Cautious referral</td>
               <td>FI/SE/NO/DK steroid invariance · NO ACE-inhibitor risk</td>
-              <td>FR <code>≥6 h</code> · IT <code>≥8 h</code> hospital-only · ES Viperfav <code>4 mL×3</code></td>
-              <td><code>it_...</code> / <code>es_...</code></td>
+              <td>FR <code>≥6 h</code> &lt; IT <code>≥8 h</code> &lt; PL <code>≥24 h</code> · PT wrapped cold only · ES Viperfav</td>
+              <td><code>pl_viper_24h_...</code></td>
             </tr>
             <tr>
               <td><strong>Button battery (&lt;12 m)</strong></td>
               <td>&gt;1 y cautious reading</td>
               <td><span class="badge red">FI/NO/DK forbidden</span> · <span class="badge blue">SE permitted (VGR)</span></td>
-              <td><span class="badge red">UK/FR/IT/ES forbidden &lt;12 m</span> (ES + <code>3 g</code> sucralfate)</td>
-              <td><code>eight_country_...</code></td>
+              <td><span class="badge red">UK/FR/IT/ES/PT/PL forbidden &lt;12 m</span> (ES + <code>3 g</code> sucralfate)</td>
+              <td><code>ten_country_...</code></td>
             </tr>
             <tr>
               <td><strong>Wild mushrooms</strong></td>
               <td>6 h amatoxin warning</td>
               <td><em>Cortinarius</em> latency 2–20 d (never cleared early)</td>
-              <td>FR <strong>6 h</strong> + co-diners · IT &amp; ES <strong>&gt;6 h</strong> <em>faloidiano</em></td>
-              <td><code>fr_</code>/<code>it_</code>/<code>es_...</code></td>
+              <td>FR <strong>6 h</strong>+co-diners · IT/ES/PT <strong>&gt;6 h</strong> · PL <em>muchomor</em> thermostable</td>
+              <td><code>fr_</code>/<code>it_</code>/<code>es_</code>/<code>pl_...</code></td>
             </tr>
           </tbody>
         </table>
@@ -628,7 +628,7 @@
           <div class="card green">
             <h3>1. Kernel-checked Lean 4 build</h3>
             <pre><code>$ (cd lean &amp;&amp; lake build)
-Build completed successfully (31 jobs).</code></pre>
+Build completed successfully (35 jobs).</code></pre>
             <ul>
               <li>Zero <code>sorry</code>, zero custom axioms, zero <code>Lean.ofReduceBool</code>.</li>
               <li>Every theorem audited via <code>#print axioms</code> against only Lean's standard core (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
@@ -637,9 +637,9 @@ Build completed successfully (31 jobs).</code></pre>
           <div class="card blue">
             <h3>2. Automated JSON/JS cross-check</h3>
             <pre><code>$ python3 lean/verify_against_json.py
-OK: Cross-verified Lean formalization (199 checks)
-  KiGGS: 17 | dose/PSS: 25 | routing: 108 | triage: 17
-  FI: 6 | SE: 4 | NO: 4 | DK: 4 | UK: 4 | FR: 3 | IT: 4 | ES: 3</code></pre>
+OK: Cross-verified Lean formalization (224 checks)
+  KiGGS: 17 | dose/PSS: 25 | routing: 126 | triage: 17
+  FI:6 SE:4 NO:4 DK:4 UK:4 FR:3 IT:4 ES:3 PT:3 PL:4</code></pre>
             <ul>
               <li>Uses exact <code>fractions.Fraction</code> to verify every KiGGS cell, molar mass, dose band, and phone number in <code>data/*.json</code> matches <code>lean/ToxRules/*.lean</code>.</li>
               <li>Any edit to a JSON threshold without updating the proof breaks CI immediately.</li>
@@ -699,12 +699,12 @@ OK: Cross-verified Lean formalization (199 checks)
           </div>
           <div class="card amber">
             <h3>Auditable Europe</h3>
-            <p>Regional divergences across 12 countries (DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES) become inspectable theorems instead of prompt guesswork.</p>
+            <p>Regional divergences across 14 countries (DACH+LI, FI, SE, NO, DK, GB, FR, IT, ES, PT, PL) become inspectable theorems instead of prompt guesswork.</p>
           </div>
         </div>
         <pre style="margin-top: 20px;"><code><span class="cm"># Try it in this repository</span>
-(cd lean &amp;&amp; lake build)               <span class="cm"># 31 Lean 4 jobs, 0 sorry</span>
-python3 lean/verify_against_json.py   <span class="cm"># 199 exact JSON/JS cross-checks</span></code></pre>
+(cd lean &amp;&amp; lake build)               <span class="cm"># 35 Lean 4 jobs, 0 sorry</span>
+python3 lean/verify_against_json.py   <span class="cm"># 224 exact JSON/JS cross-checks</span></code></pre>
       </div>
       <div class="slide-footer">
         <span>european-toxicology-assistant · Apache 2.0 · research prototype (in an emergency call 112 / 15 / 113 / 144 / 999 or your poison centre)</span>

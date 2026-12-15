@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, European routing (12 countries), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of the safety invariants, European routing (14 countries), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
 | [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 10-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
@@ -192,8 +192,9 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
 - **`ToxRules.Basic`**: exact rational arithmetic, closed-interval worst-case
   propagation soundness, the `Urgency` lattice, and DACH+LI, Finland (`FI`),
   Sweden (`SE`), Norway (`NO`), Denmark (`DK`), United Kingdom (`GB`), France
-  (`FR`), Italy (`IT`), Spain (`ES`), and European jurisdictions.
-- **`ToxRules.Routing`**: medical emergency numbers (15 FR, 112 DE/FI/SE/DK/IT/ES,
+  (`FR`), Italy (`IT`), Spain (`ES`), Portugal (`PT`), Poland (`PL`), and
+  European jurisdictions.
+- **`ToxRules.Routing`**: medical emergency numbers (15 FR, 112 DE/FI/SE/DK/IT/ES/PT/PL,
   113 NO, 144 AT/CH/LI, 999 UK), exact partition of all 16 German federal
   states across the 7 active poison centres (Saarland routed to Mainz, closed
   Homburg excluded from the allowlist), Finland's HUS Myrkytystietokeskus,
@@ -201,8 +202,11 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   Giftlinjen, the UK's fallback-service routing (`999` / `NHS 111`), France's
   9 CAPTV/ORFILA lines and `3114`, Italy's 10 ISS Centri Antiveleni (5
   confirmed 24 h + 5 unknown hours) and Telefono Amico Italia, Spain's national
-  SIT `91 562 04 20` and `024` (with doctors-only `91 411 26 76` excluded), and
-  verified-only / provenance-isolated telephone allowlists.
+  SIT `91 562 04 20` and `024` (doctors-only `91 411 26 76` excluded),
+  Portugal's CIAV `800 250 250` (superseded `808 250 143` excluded), Poland's
+  9 regional toxicology centres (4 verified callable + 5 unverified filtered
+  out, `alsoShowEmergencyNumber = true`), and verified-only / provenance-isolated
+  telephone allowlists.
 - **`ToxRules.Triage`**: red-flag dominance, unknown-substance `urgent`
   fallback, clause-bounded negation (standalone German `"noch"` never suppresses
   a red flag; negation never crosses clause boundaries), and the language-model
@@ -303,6 +307,25 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   with oral-NAC adsorption interaction (prioritizing i.v. NAC), Prescott 21 h
   3-phase i.v. NAC (`150 + 50 + 100 = 300 mg/kg`, `INR > 1.3` trigger), and
   Spanish `"todavía"` / `"aún"` negation safety.
+- **`ToxRules.Portugal`**: Portuguese clinical emergency toxicology rules
+  (CIAV / INEM, Ministério da Saúde, SNS 24): CIAV Golden Rule (*Regra de Ouro*
+  — no lay emesis/milk/water/charcoal without CIAV order), viper bite
+  (*mordedura de víbora* — wrapped cold compress allowed, direct ice forbidden,
+  hospital-only *soro antiviperino*), button battery (*pilha-botão*) and
+  9-country European infant-honey comparison, wild mushroom `> 6 h` rule
+  (never trust home tests), activated charcoal safety, and Portuguese `"ainda"`
+  negation safety.
+- **`ToxRules.Poland`**: Polish clinical emergency toxicology rules (PTTK,
+  Ośrodki Informacji Toksykologicznej, Przegląd Pediatryczny, Podyplomie):
+  risk-stratified paracetamol (`> 150 mg/kg` / `10 g` standard, `6 g` high-risk
+  matching Denmark, mandatory hospital override on suicide attempt, `300 mg/kg`
+  3-phase i.v. NAC), adder bite (*żmija zygzakowata* — mandatory `≥ 24 h`
+  hospital observation stricter than France `6 h` and Italy `8 h`, no
+  incision/suction/cautery/tourniquet/folk honey), death cap (*muchomor
+  sromotnikowy* — thermostable amatoxins surviving cooking/frying/drying),
+  button battery (*bateria guzikowa*) and 10-country European infant-honey
+  comparison, activated charcoal never delaying NAC, and Polish `"wciąż"` /
+  `"nadal"` negation safety.
 
 ```sh
 # Build and kernel-check all Lean proofs
