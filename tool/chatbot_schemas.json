@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Drop-in tool declarations and system prompt contract for integrating the Lean 4 ToxRules proof-carrying toxicology engine into Google Gemini, Anthropic Claude, OpenAI ChatGPT, and xAI Grok.",
+  "system_prompt_contract": "For ANY suspected poisoning, overdose, bite, sting, or toxic exposure, you MUST call `tox_evaluate_case` (or `tox_compile_case_proof` for kernel-certified proof output) BEFORE giving clinical triage advice. NEVER downgrade the returned `disposition` (`call_ambulance` > `go_to_emergency_dept` > `call_poison_center` > `probe_and_advise` > `monitor_at_home`). NEVER cite any telephone number outside `chatbot_contract.allowed_phone_numbers_only`. ALWAYS obey every item in `forbidden_actions` and include `return_precautions`. If `disposition` is `probe_and_advise`, ask ONLY the concise questions listed in `probe_questions` while still displaying the verified emergency/poison-center phone numbers.",
+  "mcp_config_example": {
+    "mcpServers": {
+      "toxrules-lean4": {
+        "command": "node",
+        "args": ["tool/mcp_server.js"]
+      }
+    }
+  },
+  "openai_and_grok_tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "tox_evaluate_case",
+        "description": "Evaluate and probe a poisoning/toxicology case using the formally verified 198-jurisdiction Lean 4 ToxRules database. Optionally compiles a per-case Lean 4 proof certificate (`certify_with_lean_kernel: true`). Returns call_ambulance, go_to_emergency_dept, call_poison_center, monitor_at_home, or probe_and_advise.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "country_code": { "type": ["string", "null"], "description": "ISO alpha-2 code (e.g. 'FI', 'US', 'CA', 'AU', 'BR', 'JP', 'IN') or null if unknown." },
+            "active_red_flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["unresponsive", "breathing", "seizure", "airway_swelling", "chest_or_heart", "severe_bleeding_or_vomiting", "confusion", "intentional"]
+              }
+            },
+            "intentional_self_harm": { "type": "boolean" },
+            "has_any_symptoms": { "type": ["boolean", "null"] },
+            "hazard": {
+              "type": "string",
+              "enum": [
+                "benign_verified_household", "paracetamol_acute", "paracetamol_modified_release",
+                "general_medication_or_chemical", "unknown_substance", "button_battery",
+                "caustic_or_corrosive", "hydrocarbon", "snakebite",
+                "scorpion_or_spider_envenomation", "marine_envenomation",
+                "organophosphate_or_carbamate", "aluminium_phosphide", "paraquat",
+                "toxic_alcohol", "carbon_monoxide", "opioid_overdose", "anticholinergic_burundanga"
+              ]
+            },
+            "max_possible_dose_mg": { "type": ["integer", "null"], "minimum": 0 },
+            "min_patient_weight_kg": { "type": ["integer", "null"], "minimum": 1 },
+            "patient_age_months": { "type": ["integer", "null"], "minimum": 0 },
+            "hours_since_exposure": { "type": ["integer", "null"], "minimum": 0 },
+            "can_swallow_safely": { "type": ["boolean", "null"] },
+            "spo2_percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+            "local_minute_of_day": { "type": ["integer", "null"], "minimum": 0, "maximum": 1439 },
+            "is_australian_or_png_elapid": { "type": "boolean" },
+            "is_box_jellyfish": { "type": "boolean" },
+            "qrs_widened": { "type": "boolean" },
+            "certify_with_lean_kernel": { "type": "boolean" }
+          },
+          "required": ["hazard"]
+        }
+      }
+    }
+  ],
+  "gemini_function_declarations": [
+    {
+      "name": "tox_evaluate_case",
+      "description": "Evaluate and probe a poisoning/toxicology case using the formally verified 198-jurisdiction Lean 4 ToxRules database (with optional per-case Lean 4 kernel proof compilation). Returns call_ambulance, go_to_emergency_dept, call_poison_center, monitor_at_home, or probe_and_advise.",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "country_code": { "type": "STRING", "description": "ISO alpha-2 code (e.g. 'FI', 'US', 'AU', 'BR'). Omit if unknown." },
+          "active_red_flags": { "type": "ARRAY", "items": { "type": "STRING" } },
+          "intentional_self_harm": { "type": "BOOLEAN" },
+          "has_any_symptoms": { "type": "BOOLEAN" },
+          "hazard": { "type": "STRING", "description": "Closed enum hazard class (default 'unknown_substance')." },
+          "max_possible_dose_mg": { "type": "INTEGER" },
+          "min_patient_weight_kg": { "type": "INTEGER" },
+          "patient_age_months": { "type": "INTEGER" },
+          "hours_since_exposure": { "type": "INTEGER" },
+          "can_swallow_safely": { "type": "BOOLEAN" },
+          "spo2_percent": { "type": "INTEGER" },
+          "local_minute_of_day": { "type": "INTEGER" },
+          "is_australian_or_png_elapid": { "type": "BOOLEAN" },
+          "is_box_jellyfish": { "type": "BOOLEAN" },
+          "qrs_widened": { "type": "BOOLEAN" },
+          "certify_with_lean_kernel": { "type": "BOOLEAN" }
+        },
+        "required": ["hazard"]
+      }
+    }
+  ],
+  "claude_tools": [
+    {
+      "name": "tox_evaluate_case",
+      "description": "Evaluate and probe a poisoning/toxicology case using the formally verified 198-jurisdiction Lean 4 ToxRules database (with optional per-case Lean 4 kernel proof compilation). Returns call_ambulance, go_to_emergency_dept, call_poison_center, monitor_at_home, or probe_and_advise.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "country_code": { "type": ["string", "null"] },
+          "active_red_flags": { "type": "array", "items": { "type": "string" } },
+          "intentional_self_harm": { "type": "boolean" },
+          "has_any_symptoms": { "type": ["boolean", "null"] },
+          "hazard": { "type": "string" },
+          "max_possible_dose_mg": { "type": ["integer", "null"] },
+          "min_patient_weight_kg": { "type": ["integer", "null"] },
+          "patient_age_months": { "type": ["integer", "null"] },
+          "hours_since_exposure": { "type": ["integer", "null"] },
+          "can_swallow_safely": { "type": ["boolean", "null"] },
+          "spo2_percent": { "type": ["integer", "null"] },
+          "local_minute_of_day": { "type": ["integer", "null"] },
+          "is_australian_or_png_elapid": { "type": "boolean" },
+          "is_box_jellyfish": { "type": "boolean" },
+          "qrs_widened": { "type": "boolean" },
+          "certify_with_lean_kernel": { "type": "boolean" }
+        },
+        "required": ["hazard"]
+      }
+    }
+  ]
+}

@@ -625,4 +625,32 @@ inductive ApacJurisdiction where
   | apacOther (isoAlpha2 : String)
   deriving DecidableEq, Repr, BEq
 
+/-- Americas (`AMER` / WHO PAHO) jurisdictions formalized carefully country-by-country
+    with deep national clinical toxicology protocols (starting with United States `US`). -/
+inductive AmerJurisdiction where
+  | us   -- United States (Emergency 911 / Poison Help 1-800-222-1222 / Battery 1-800-498-8666 / 988)
+  | ca   -- Canada (Emergency 911 / 1-844-POISON-X 1-844-764-7669 / Québec CAPQ 1-800-463-5060 / 988)
+  | mx   -- Mexico (Emergency 911 / SINTOX 800 009 2800 / Línea de la Vida 800 911 2000)
+  | cr   -- Costa Rica (Emergency 911 / CNCI 800-INTOXICA 800-4686-9422)
+  | pa   -- Panama (Emergency 911 / CIIMET-CIAT +507 523-4948)
+  | gt   -- Guatemala (Bomberos 123 / 122 / Cruz Roja 125 / CIAT-USAC 1-801-0029-832)
+  | sv   -- El Salvador (SEM Ambulance 132 / 911)
+  | hn   -- Honduras (Emergency 911 / Cruz Roja 195)
+  | ni   -- Nicaragua (Cruz Roja Ambulance 128; 118 Police, 115 Fire!)
+  | cu   -- Cuba (Ambulance 104 / CENATOX 7260-1230; 106 Police, 105 Fire!)
+  | do_  -- Dominican Republic (Emergency 911)
+  | ht   -- Haiti (Ambulance 116 / 118; 114 Police!)
+  | br   -- Brazil (SAMU 192 / ANVISA Disque-Intoxicação 0800 722 6001 / CVV 188; 190 Police!)
+  | ar   -- Argentina (SAME 107 / 911 / CNI Hospital Posadas 0800-333-0160)
+  | cl   -- Chile (SAMU 131 / CITUC 22 635 3800; 133 Carabineros Police, 132 Fire!)
+  | uy   -- Uruguay (Emergency 911 / CIAT 1722)
+  | py   -- Paraguay (SEME 141 / 911 / CNTOX 021 220 418)
+  | co   -- Colombia (Unified 123 / Ambulance 125 / Línea Nacional de Toxicología 018000 916012)
+  | pe   -- Peru (SAMU 106 / CICOTOX 0800-1-3040; 105 Police, 116 Fire!)
+  | ec   -- Ecuador (ECU 911 / CIATOX 1800 836 366)
+  | bo   -- Bolivia (Ambulance 118 / 165; 110 Police, 119 Fire!)
+  | ve   -- Venezuela (VEN 911 / CIATOX UCV 0212 605 2686)
+  | amerOther (isoAlpha2 : String)
+  deriving DecidableEq, Repr, BEq
+
 end ToxRules

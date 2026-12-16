@@ -4816,4 +4816,513 @@ theorem all_176_emea_and_apac_jurisdictions_valid_and_unique :
   · exact all_137_emea_who_jurisdictions_valid_and_unique.2.2 c hEmea
   · exact (all_39_apac_countries_valid_and_actionable.2.2 c hApac).1
 
+/-! ## Americas (`AMER` / WHO PAHO) Country Directories -/
+
+/-- United States (`US` — America's Poison Centers `poisonhelp.org` / NCPC `poison.org` / SAMHSA `988`):
+    - Medical Emergency: **`911`**
+    - National 24/7 Poison Help Line (55 US poison centers, free, 150+ languages): **`1-800-222-1222`**
+    - National 24/7 Battery Ingestion Hotline (National Capital Poison Center): **`1-800-498-8666`**
+    - 24/7 Suicide & Crisis Lifeline: **`988`** -/
+def directoryUS : CountryDirectoryEntry :=
+  { countryCode := "US", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "America's Poison Centers — Poison Help", kind := .publicPoisonLine,
+        numberNationalDigits := some "18002221222",
+        numberInternationalDigits := some "18002221222",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none },
+      { name := "National Battery Ingestion Hotline (NCPC)", kind := .publicPoisonLine,
+        numberNationalDigits := some "18004988666",
+        numberInternationalDigits := some "18004988666",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true,
+    crisisLines := [
+      { name := "988 Suicide & Crisis Lifeline", numberNationalDigits := "988", verified := true }
+    ] }
+
+theorem us_directory_valid : validCountryEntry directoryUS := by
+  simp [validCountryEntry, directoryUS, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Canada (`CA` — Health Canada `canada.ca` / CAPCC / CAPQ `infopoison.ca` / `988.ca`):
+    - Medical Emergency: **`911`**
+    - Pan-Canadian 24/7 Toll-Free Poison Line (`1-844-POISON-X`): **`1-844-764-7669`**
+      (routes automatically to regional centres across BC, YT, AB, SK, NT, MB, ON, NB, NS, PE, NL;
+      excludes Québec and Nunavut)
+    - Dedicated Québec 24/7 Poison Line (*Centre antipoison du Québec* — CAPQ): **`1-800-463-5060`**
+    - Bilingual 24/7 Suicide Crisis Helpline: **`988`** -/
+def directoryCA : CountryDirectoryEntry :=
+  { countryCode := "CA", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "Canada Pan-Canadian Poison Control (1-844-POISON-X)", kind := .publicPoisonLine,
+        numberNationalDigits := some "18447647669",
+        numberInternationalDigits := some "18447647669",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none },
+      { name := "Centre antipoison du Québec (CAPQ)", kind := .publicPoisonLine,
+        numberNationalDigits := some "18004635060",
+        numberInternationalDigits := some "18004635060",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true,
+    crisisLines := [
+      { name := "988 Suicide Crisis Helpline (Canada)", numberNationalDigits := "988", verified := true }
+    ] }
+
+theorem ca_directory_valid : validCountryEntry directoryCA := by
+  simp [validCountryEntry, directoryCA, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Mexico (`MX` — SINTOX `who.int` / CONASAMA `gob.mx`):
+    - Emergency: **`911`**
+    - 24/7 SINTOX (Servicio de Información Toxicológica): **`800 009 2800`** (`+52 55 5611 2634`)
+    - 24/7 Línea de la Vida (Mental Health & Crisis): **`800 911 2000`** -/
+def directoryMX : CountryDirectoryEntry :=
+  { countryCode := "MX", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "SINTOX — Servicio de Información Toxicológica (México)", kind := .publicPoisonLine,
+        numberNationalDigits := some "8000092800",
+        numberInternationalDigits := some "525556112634",
+        verified := true, sourceTier := .directory, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true,
+    crisisLines := [
+      { name := "Línea de la Vida (CONASAMA México)", numberNationalDigits := "8009112000", verified := true }
+    ] }
+
+theorem mx_directory_valid : validCountryEntry directoryMX := by
+  simp [validCountryEntry, directoryMX, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Costa Rica (`CR` — CNCI `paho.org` / `retoxlac.org`):
+    - Emergency: **`911`**
+    - 24/7 Centro Nacional de Control de Intoxicaciones (CNCI): **`800-4686-9422`** (`800-INTOXICA`)
+      / `+506 2223-1028` -/
+def directoryCR : CountryDirectoryEntry :=
+  { countryCode := "CR", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "Centro Nacional de Control de Intoxicaciones (CNCI Costa Rica)",
+        kind := .publicPoisonLine,
+        numberNationalDigits := some "80046869422",
+        numberInternationalDigits := some "50622231028",
+        verified := true, sourceTier := .directory, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem cr_directory_valid : validCountryEntry directoryCR := by
+  simp [validCountryEntry, directoryCR, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Panama (`PA` — CIIMET/CIAT Universidad de Panamá `ciimet.org` / `retoxlac.org`):
+    - Emergency: **`911`**
+    - CIIMET / CIAT Panama: **`523-4948`** (`+507 523-4948`, regular hours `07:00–18:00`) -/
+def directoryPA : CountryDirectoryEntry :=
+  { countryCode := "PA", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "CIIMET / CIAT (Universidad de Panamá)", kind := .publicPoisonLine,
+        numberNationalDigits := some "5234948",
+        numberInternationalDigits := some "5075234948",
+        verified := true, sourceTier := .directory, is24h := some false,
+        openHours := some ⟨420, 1080, by omega⟩ }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none,
+    outOfHoursInstruction := some "Outside CIIMET hours (07:00–18:00) or in any severe emergency, call 911 or go immediately to the nearest hospital emergency department.",
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem pa_directory_valid : validCountryEntry directoryPA := by
+  simp [validCountryEntry, directoryPA, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Guatemala (`GT` — CIAT-USAC `paho.org` / `redciatox.org`):
+    - Ambulance: **`123`** (Bomberos Municipales) / **`122`** (Bomberos Voluntarios) / **`125`** (Cruz Roja)
+    - CIAT (Universidad de San Carlos de Guatemala): **`1-801-0029-832`** (`+502 2251-3560`) -/
+def directoryGT : CountryDirectoryEntry :=
+  { countryCode := "GT", emergencyNumbers := ["123", "122", "125"], medicalEmergencyNumber := "123",
+    lines := [
+      { name := "CIAT — Universidad de San Carlos de Guatemala", kind := .publicPoisonLine,
+        numberNationalDigits := some "18010029832",
+        numberInternationalDigits := some "50222513560",
+        verified := true, sourceTier := .directory, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem gt_directory_valid : validCountryEntry directoryGT := by
+  simp [validCountryEntry, directoryGT, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- El Salvador (`SV` — SEM `132` / `911`; `913` is Fire):
+    - Medical Emergency (SEM): **`132`**; unified emergency **`911`**. -/
+def directorySV : CountryDirectoryEntry :=
+  { countryCode := "SV", emergencyNumbers := ["132", "911"], medicalEmergencyNumber := "132",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 132 (SEM medical emergencies) or 911, or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem sv_directory_valid : validCountryEntry directorySV := by
+  simp [validCountryEntry, directorySV, poisonLines]
+
+/-- Honduras (`HN` — National Emergency **`911`** / Cruz Roja **`195`**). -/
+def directoryHN : CountryDirectoryEntry :=
+  { countryCode := "HN", emergencyNumbers := ["911", "195"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 or 195 (Cruz Roja), or go immediately to Hospital Escuela / the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem hn_directory_valid : validCountryEntry directoryHN := by
+  simp [validCountryEntry, directoryHN, poisonLines]
+
+/-- Nicaragua (`NI` — Cruz Roja Ambulance **`128`**; **`118`** is Police and **`115`** is Fire!). -/
+def directoryNI : CountryDirectoryEntry :=
+  { countryCode := "NI", emergencyNumbers := ["128"], medicalEmergencyNumber := "128",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 128 (Cruz Roja ambulance) or go immediately to the nearest MINSA hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem ni_directory_valid : validCountryEntry directoryNI := by
+  simp [validCountryEntry, directoryNI, poisonLines]
+
+theorem ni_128_ambulance_while_118_is_police :
+    directoryNI.medicalEmergencyNumber = "128" ∧
+    "118" ∉ directoryNI.emergencyNumbers ∧
+    "115" ∉ directoryNI.emergencyNumbers := by
+  decide
+
+/-- Cuba (`CU` — CENATOX `sld.cu` / `who.int`):
+    - Medical Emergency / Ambulance: **`104`** (excluding **`106`** Police and **`105`** Fire!)
+    - 24/7 CENATOX (Centro Nacional de Toxicología): **`7260-1230`** (`+53 7260-1230`) -/
+def directoryCU : CountryDirectoryEntry :=
+  { countryCode := "CU", emergencyNumbers := ["104"], medicalEmergencyNumber := "104",
+    lines := [
+      { name := "CENATOX — Centro Nacional de Toxicología (Cuba)", kind := .publicPoisonLine,
+        numberNationalDigits := some "72601230",
+        numberInternationalDigits := some "5372601230",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem cu_directory_valid : validCountryEntry directoryCU := by
+  simp [validCountryEntry, directoryCU, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+theorem cu_104_ambulance_while_106_is_police :
+    directoryCU.medicalEmergencyNumber = "104" ∧
+    "106" ∉ directoryCU.emergencyNumbers ∧
+    "105" ∉ directoryCU.emergencyNumbers := by
+  decide
+
+/-- Dominican Republic (`DO` — Sistema Nacional de Atención a Emergencias y Seguridad **`911`**). -/
+def directoryDO : CountryDirectoryEntry :=
+  { countryCode := "DO", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem do_directory_valid : validCountryEntry directoryDO := by
+  simp [validCountryEntry, directoryDO, poisonLines]
+
+/-- Haiti (`HT` — Ambulance **`116`** / **`118`**; **`114`** is Police!). -/
+def directoryHT : CountryDirectoryEntry :=
+  { countryCode := "HT", emergencyNumbers := ["116", "118"], medicalEmergencyNumber := "116",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 116 / 118 (Ambulance) or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem ht_directory_valid : validCountryEntry directoryHT := by
+  simp [validCountryEntry, directoryHT, poisonLines]
+
+theorem ht_116_118_ambulance_while_114_is_police :
+    directoryHT.medicalEmergencyNumber = "116" ∧
+    "114" ∉ directoryHT.emergencyNumbers := by
+  decide
+
+/-- Brazil (`BR` — ANVISA `gov.br` / Ministério da Saúde / SAMU `192` / CVV `188`):
+    - Medical Emergency (SAMU): **`192`** (excluding **`190`** Polícia Militar and **`193`** Bombeiros!)
+    - 24/7 ANVISA Disque-Intoxicação (CIATox network): **`0800 722 6001`**
+    - 24/7 CVV (*Centro de Valorização da Vida*): **`188`** -/
+def directoryBR : CountryDirectoryEntry :=
+  { countryCode := "BR", emergencyNumbers := ["192"], medicalEmergencyNumber := "192",
+    lines := [
+      { name := "Disque-Intoxicação ANVISA / Rede CIATox (Brasil)", kind := .publicPoisonLine,
+        numberNationalDigits := some "08007226001",
+        numberInternationalDigits := some "558007226001",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true,
+    crisisLines := [
+      { name := "CVV — Centro de Valorização da Vida (Brasil)", numberNationalDigits := "188", verified := true }
+    ] }
+
+theorem br_directory_valid : validCountryEntry directoryBR := by
+  simp [validCountryEntry, directoryBR, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+theorem br_192_samu_while_190_is_police :
+    directoryBR.medicalEmergencyNumber = "192" ∧
+    "190" ∉ directoryBR.emergencyNumbers ∧
+    "193" ∉ directoryBR.emergencyNumbers := by
+  decide
+
+/-- Argentina (`AR` — `argentina.gob.ar` Hospital Nacional Posadas / SAME `107`):
+    - Medical Emergency (SAME): **`107`** / unified **`911`**
+    - 24/7 Centro Nacional de Intoxicaciones (CNI Hospital Posadas): **`0800-333-0160`** -/
+def directoryAR : CountryDirectoryEntry :=
+  { countryCode := "AR", emergencyNumbers := ["107", "911"], medicalEmergencyNumber := "107",
+    lines := [
+      { name := "Centro Nacional de Intoxicaciones — Hospital Posadas (Argentina)",
+        kind := .publicPoisonLine,
+        numberNationalDigits := some "08003330160",
+        numberInternationalDigits := some "548003330160",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem ar_directory_valid : validCountryEntry directoryAR := by
+  simp [validCountryEntry, directoryAR, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Chile (`CL` — CITUC `uc.cl` / SAMU `131`):
+    - Medical Emergency (SAMU Ambulance): **`131`** (excluding **`133`** Carabineros Police and **`132`** Bomberos!)
+    - 24/7 CITUC (Pontificia Universidad Católica de Chile): **`22 635 3800`** (`+56 2 2635 3800`) -/
+def directoryCL : CountryDirectoryEntry :=
+  { countryCode := "CL", emergencyNumbers := ["131"], medicalEmergencyNumber := "131",
+    lines := [
+      { name := "CITUC — Centro de Información Toxicológica UC (Chile)", kind := .publicPoisonLine,
+        numberNationalDigits := some "226353800",
+        numberInternationalDigits := some "56226353800",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem cl_directory_valid : validCountryEntry directoryCL := by
+  simp [validCountryEntry, directoryCL, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+theorem cl_131_samu_while_133_is_police :
+    directoryCL.medicalEmergencyNumber = "131" ∧
+    "133" ∉ directoryCL.emergencyNumbers ∧
+    "132" ∉ directoryCL.emergencyNumbers := by
+  decide
+
+/-- Uruguay (`UY` — CIAT Hospital de Clínicas `hc.edu.uy`):
+    - Emergency: **`911`**
+    - 24/7 CIAT (Centro de Información y Asesoramiento Toxicológico): **`1722`** -/
+def directoryUY : CountryDirectoryEntry :=
+  { countryCode := "UY", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "CIAT — Hospital de Clínicas UdelaR (Uruguay)", kind := .publicPoisonLine,
+        numberNationalDigits := some "1722",
+        numberInternationalDigits := some "5981722",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem uy_directory_valid : validCountryEntry directoryUY := by
+  simp [validCountryEntry, directoryUY, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Paraguay (`PY` — CNTOX `mspbs.gov.py` / SEME `141`):
+    - Medical Emergency (SEME): **`141`** / unified **`911`**
+    - CNTOX (Centro Nacional de Toxicología, MSPBS): **`021 220 418`** (`+595 21 220 418`) -/
+def directoryPY : CountryDirectoryEntry :=
+  { countryCode := "PY", emergencyNumbers := ["141", "911"], medicalEmergencyNumber := "141",
+    lines := [
+      { name := "CNTOX — Centro Nacional de Toxicología (Paraguay)", kind := .publicPoisonLine,
+        numberNationalDigits := some "021220418",
+        numberInternationalDigits := some "59521220418",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem py_directory_valid : validCountryEntry directoryPY := by
+  simp [validCountryEntry, directoryPY, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Colombia (`CO` — Minsalud `minsalud.gov.co` / CISPROQUIM `ccs.org.co`):
+    - Unified Emergency: **`123`** / Direct Medical Ambulance **`125`** / Cruz Roja **`132`**
+      (excluding **`119`** Fire!)
+    - 24/7 Línea Nacional de Toxicología / CISPROQUIM: **`018000916012`** (`+57 601 2886012`) -/
+def directoryCO : CountryDirectoryEntry :=
+  { countryCode := "CO", emergencyNumbers := ["123", "125", "132"], medicalEmergencyNumber := "123",
+    lines := [
+      { name := "Línea Nacional de Toxicología / CISPROQUIM (Colombia)", kind := .publicPoisonLine,
+        numberNationalDigits := some "018000916012",
+        numberInternationalDigits := some "576012886012",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem co_directory_valid : validCountryEntry directoryCO := by
+  simp [validCountryEntry, directoryCO, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Peru (`PE` — CICOTOX UNMSM `unmsm.edu.pe` / SAMU `106`):
+    - Medical Emergency (SAMU Ambulance): **`106`** (excluding **`105`** National Police and **`116`** Fire!)
+    - CICOTOX (Universidad Nacional Mayor de San Marcos): **`0800-1-3040`** (`080013040`) -/
+def directoryPE : CountryDirectoryEntry :=
+  { countryCode := "PE", emergencyNumbers := ["106"], medicalEmergencyNumber := "106",
+    lines := [
+      { name := "CICOTOX — Universidad Nacional Mayor de San Marcos (Perú)",
+        kind := .publicPoisonLine,
+        numberNationalDigits := some "080013040",
+        numberInternationalDigits := some "5180013040",
+        verified := true, sourceTier := .ownSite, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem pe_directory_valid : validCountryEntry directoryPE := by
+  simp [validCountryEntry, directoryPE, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+theorem pe_106_samu_while_105_is_police :
+    directoryPE.medicalEmergencyNumber = "106" ∧
+    "105" ∉ directoryPE.emergencyNumbers ∧
+    "116" ∉ directoryPE.emergencyNumbers := by
+  decide
+
+/-- Ecuador (`EC` — CIATOX MSP / ECU `911`):
+    - Emergency (ECU 911): **`911`**
+    - 24/7 CIATOX (Centro de Información y Asesoramiento Toxicológico): **`1800 836 366`** -/
+def directoryEC : CountryDirectoryEntry :=
+  { countryCode := "EC", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "CIATOX — Ministerio de Salud Pública (Ecuador)", kind := .publicPoisonLine,
+        numberNationalDigits := some "1800836366",
+        numberInternationalDigits := some "5931800836366",
+        verified := true, sourceTier := .directory, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem ec_directory_valid : validCountryEntry directoryEC := by
+  simp [validCountryEntry, directoryEC, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- Bolivia (`BO` — Medical Ambulance **`118`** / **`165`**; **`110`** is Police and **`119`** is Fire!). -/
+def directoryBO : CountryDirectoryEntry :=
+  { countryCode := "BO", emergencyNumbers := ["118", "165"], medicalEmergencyNumber := "118",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 118 or 165 (medical ambulance) or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem bo_directory_valid : validCountryEntry directoryBO := by
+  simp [validCountryEntry, directoryBO, poisonLines]
+
+theorem bo_118_ambulance_while_110_is_police :
+    directoryBO.medicalEmergencyNumber = "118" ∧
+    "110" ∉ directoryBO.emergencyNumbers ∧
+    "119" ∉ directoryBO.emergencyNumbers := by
+  decide
+
+/-- Venezuela (`VE` — CIATOX UCV / VEN `911`):
+    - Emergency (VEN 911): **`911`**
+    - CIATOX UCV (Universidad Central de Venezuela): **`0212 605 2686`** (`+58 212 605 2686`) -/
+def directoryVE : CountryDirectoryEntry :=
+  { countryCode := "VE", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [
+      { name := "CIATOX — Universidad Central de Venezuela (Venezuela)", kind := .publicPoisonLine,
+        numberNationalDigits := some "02126052686",
+        numberInternationalDigits := some "582126052686",
+        verified := true, sourceTier := .directory, is24h := some true, openHours := none }
+    ],
+    publicLineAvailable := true, ifNoPublicLine := none, outOfHoursInstruction := none,
+    alsoShowEmergencyNumber := true, crisisLines := [] }
+
+theorem ve_directory_valid : validCountryEntry directoryVE := by
+  simp [validCountryEntry, directoryVE, poisonLines, isPublicPoisonLine, isCallableLine, dialDigits]
+  decide
+
+/-- All 22 formalized Americas (`AMER` / WHO PAHO) jurisdictions:
+    North America (`US`, `CA`) + 100% of all 20 sovereign Latin American countries
+    (`MX`, `CR`, `PA`, `GT`, `SV`, `HN`, `NI`, `CU`, `DO`, `HT`,
+     `BR`, `AR`, `CL`, `UY`, `PY`, `CO`, `PE`, `EC`, `BO`, `VE`). -/
+def allAmerDirectories : List CountryDirectoryEntry :=
+  [ directoryUS, directoryCA
+  , directoryMX, directoryCR, directoryPA, directoryGT, directorySV, directoryHN, directoryNI
+  , directoryCU, directoryDO, directoryHT
+  , directoryBR, directoryAR, directoryCL, directoryUY, directoryPY
+  , directoryCO, directoryPE, directoryEC, directoryBO, directoryVE ]
+
+theorem all_amer_countries_valid_and_actionable :
+    allAmerDirectories.length = 22 ∧
+    (allAmerDirectories.map (·.countryCode)).Nodup ∧
+    ∀ c ∈ allAmerDirectories,
+      validCountryEntry c ∧
+      ((poisonLines c).isEmpty = false ∨ c.ifNoPublicLine.isSome = true) ∧
+      c.medicalEmergencyNumber ∈ allowedNumberDigits (some c) := by
+  have hNodup : (allAmerDirectories.map (·.countryCode)).Nodup :=
+    listNoDupBool_sound _ (by decide)
+  refine ⟨rfl, hNodup, ?_⟩
+  intro c hc
+  simp only [allAmerDirectories, List.mem_cons, List.not_mem_nil, or_false] at hc
+  have hv : validCountryEntry c := by
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact us_directory_valid
+    · exact ca_directory_valid
+    · exact mx_directory_valid
+    · exact cr_directory_valid
+    · exact pa_directory_valid
+    · exact gt_directory_valid
+    · exact sv_directory_valid
+    · exact hn_directory_valid
+    · exact ni_directory_valid
+    · exact cu_directory_valid
+    · exact do_directory_valid
+    · exact ht_directory_valid
+    · exact br_directory_valid
+    · exact ar_directory_valid
+    · exact cl_directory_valid
+    · exact uy_directory_valid
+    · exact py_directory_valid
+    · exact co_directory_valid
+    · exact pe_directory_valid
+    · exact ec_directory_valid
+    · exact bo_directory_valid
+    · exact ve_directory_valid
+  exact ⟨hv, valid_country_always_actionable c hv, medical_emergency_always_allowed c⟩
+
+/-- Complete list of all 198 formalized jurisdictions across EMEA+WHO (`137`), APAC (`39`),
+    and AMER (`22`: North America + 100% Latin America). -/
+def allWorldDirectories : List CountryDirectoryEntry :=
+  allGlobalDirectories ++ allAmerDirectories
+
+theorem all_198_world_jurisdictions_valid_and_unique :
+    allWorldDirectories.length = 198 ∧
+    (allWorldDirectories.map (·.countryCode)).Nodup ∧
+    ∀ c ∈ allWorldDirectories, validCountryEntry c := by
+  have hGlobalNodup : (allGlobalDirectories.map (·.countryCode)).Nodup :=
+    all_176_emea_and_apac_jurisdictions_valid_and_unique.2.1
+  have hAmerNodup : (allAmerDirectories.map (·.countryCode)).Nodup :=
+    all_amer_countries_valid_and_actionable.2.1
+  have hDisjBool : (allGlobalDirectories.map (·.countryCode)).all
+      (fun a => (allAmerDirectories.map (·.countryCode)).all (fun b => a != b)) = true := by
+    decide
+  have hDisj : ∀ a ∈ allGlobalDirectories.map (·.countryCode),
+      ∀ b ∈ allAmerDirectories.map (·.countryCode), a ≠ b := by
+    intro a ha b hb
+    have h1 := List.all_eq_true.mp hDisjBool a ha
+    have h2 := List.all_eq_true.mp h1 b hb
+    exact bne_iff_ne.mp h2
+  have hNodup : (allWorldDirectories.map (·.countryCode)).Nodup := by
+    rw [allWorldDirectories, List.map_append, List.nodup_append]
+    exact ⟨hGlobalNodup, hAmerNodup, hDisj⟩
+  refine ⟨rfl, hNodup, ?_⟩
+  intro c hc
+  rw [allWorldDirectories, List.mem_append] at hc
+  rcases hc with hG | hA
+  · exact all_176_emea_and_apac_jurisdictions_valid_and_unique.2.2 c hG
+  · exact (all_amer_countries_valid_and_actionable.2.2 c hA).1
+
 end ToxRules.Routing

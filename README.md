@@ -58,9 +58,38 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of **176 jurisdictions** (**100% of EMEA & APAC** — all 5 Eastern-Hemisphere WHO regions: EURO, EMRO, AFRO, SEARO, WPRO; 864 theorems across 178 modules, 84 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of **198 jurisdictions** (`137` EMEA+WHO + `39` APAC + `22` AMER [`US`, `CA`, and all `20` sovereign Latin American countries]; **949 theorems** across 202 files, **87 languages**), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram, PSS, the AI-chatbot `DecisionEngine`, native `toxrules-cli` binary, and `verify_against_json.py`. |
+| `tool/` | **AI Chatbot Proof-Carrying Tool Layer** for Gemini, Claude, Grok, and ChatGPT: MCP `stdio` servers (`mcp_server.js` / `mcp_server.py`), per-case Lean 4 kernel proof compilers (`lean_verifier.js` / `lean_verifier.py`), and provider function-calling schemas (`chatbot_schemas.json`). |
+| [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md) | Scoping & architecture spec for embedding the probing + Lean 4-compiled decision tool inside Gemini, Claude, Grok, and ChatGPT (`call_ambulance`, `go_to_emergency_dept`, `call_poison_center`, 7-gate `monitor_at_home`, `probe_and_advise`). |
 | [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
-| `tests/` | 195 tests, among them 110 German and English triage scenarios. |
+| `tests/` | JS & Python test suites covering triage, science, routing, MCP stdio protocol, and live per-case Lean 4 kernel proof certification. |
+
+## AI Chatbot Integration (Gemini, Claude, Grok, ChatGPT)
+
+A core scope of this project is serving as a **proof-carrying clinical toxicology tool inside
+general-purpose AI chatbots** (Gemini, Claude, Grok, ChatGPT). Instead of letting an LLM guess
+whether a user should call an ambulance, call a poison center, relax at home, or answer a
+clarifying question, the chatbot calls our tool, which evaluates or **compiles a per-case Lean 4
+theorem live against the precompiled `ToxRules` `.olean` database** (~44 ms native Lean binary;
+~467 ms full live Lean 4 kernel proof + `#print axioms` audit):
+
+- **5 certified dispositions**: `call_ambulance`, `go_to_emergency_dept`, `call_poison_center`,
+  `monitor_at_home` (mathematically gated behind 7 safety preconditions, e.g. asymptomatic, zero
+  red flags, bounded worst-case dose `< 75 mg/kg` and `< 4 g`), and `probe_and_advise` (minimal
+  decision-relevant questions, never delaying active red flags).
+- **MCP servers**: `python3 tool/mcp_server.py` (zero dependencies) or `node tool/mcp_server.js`.
+- **Provider schemas**: Drop-in JSON tool declarations for Gemini, Claude, ChatGPT, and Grok in
+  [`tool/chatbot_schemas.json`](tool/chatbot_schemas.json).
+- **Full scoping & safety theorems**: See
+  [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md).
+
+```sh
+# Build the Lean 4 database and native CLI evaluator
+(cd lean && lake build && lake build toxrules-cli)
+
+# Run end-to-end chatbot, MCP, and live per-case Lean 4 proof certification tests
+python3 -m unittest tests/test_lean_chatbot_tool.py -v
+```
 
 ## Run
 

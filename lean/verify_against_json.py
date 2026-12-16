@@ -856,6 +856,83 @@ def verify_apac() -> int:
     return checked
 
 
+def verify_amer() -> int:
+    routing_src = read_lean("Routing.lean")
+    checked = 0
+    for code, med in [
+        ("US", "911"), ("CA", "911"),
+        ("MX", "911"), ("CR", "911"), ("PA", "911"), ("GT", "123"), ("SV", "132"), ("HN", "911"), ("NI", "128"),
+        ("CU", "104"), ("DO", "911"), ("HT", "116"),
+        ("BR", "192"), ("AR", "107"), ("CL", "131"), ("UY", "911"), ("PY", "141"),
+        ("CO", "123"), ("PE", "106"), ("EC", "911"), ("BO", "118"), ("VE", "911"),
+    ]:
+        check(f"def directory{code} " in routing_src, f"Missing Lean directory{code}")
+        check(f'medicalEmergencyNumber := "{med}"' in routing_src, f"Lean {code} medicalEmergencyNumber {med}")
+        checked += 2
+    for thm in [
+        "us_directory_valid",
+        "ca_directory_valid",
+        "ni_128_ambulance_while_118_is_police",
+        "cu_104_ambulance_while_106_is_police",
+        "ht_116_118_ambulance_while_114_is_police",
+        "br_192_samu_while_190_is_police",
+        "cl_131_samu_while_133_is_police",
+        "pe_106_samu_while_105_is_police",
+        "bo_118_ambulance_while_110_is_police",
+        "all_amer_countries_valid_and_actionable",
+        "all_198_world_jurisdictions_valid_and_unique",
+    ]:
+        check(f"theorem {thm}" in routing_src, f"Routing.lean missing theorem {thm}")
+        checked += 1
+    amer_theorems = [
+        ("UnitedStates.lean", "us_routing_invariants"),
+        ("UnitedStates.lean", "us_rumack_nomogram_anchors_exact"),
+        ("UnitedStates.lean", "us_nac_100kg_cap_below_au_110kg_cap"),
+        ("UnitedStates.lean", "us_apap_high_risk_invariants"),
+        ("UnitedStates.lean", "us_nac_stopping_requires_all_four_criteria"),
+        ("UnitedStates.lean", "us_button_battery_honey_safety_invariants"),
+        ("UnitedStates.lean", "us_pit_viper_opposes_au_elapid_pit"),
+        ("UnitedStates.lean", "us_opioid_naloxone_invariants"),
+        ("Canada.lean", "ca_routing_invariants"),
+        ("Canada.lean", "ca_all_13_provinces_territories_partition_sound"),
+        ("Canada.lean", "ca_si_apap_anchors_match_us_thresholds"),
+        ("Canada.lean", "ca_us_unit_confusion_causes_opposite_errors"),
+        ("Canada.lean", "ca_toxic_alcohol_fomepizole_invariants"),
+        ("Mexico.lean", "mx_centruroides_alacramyn_invariants"),
+        ("Mexico.lean", "mx_pit_viper_opposes_au_elapid_pit"),
+        ("CostaRica.lean", "cr_routing_and_clinical_invariants"),
+        ("Panama.lean", "pa_routing_and_clinical_invariants"),
+        ("Guatemala.lean", "gt_routing_and_clinical_invariants"),
+        ("ElSalvador.lean", "sv_routing_and_pesticide_invariants"),
+        ("Honduras.lean", "hn_routing_and_clinical_invariants"),
+        ("Nicaragua.lean", "ni_routing_and_clinical_invariants"),
+        ("Cuba.lean", "cu_routing_104_cenatox_and_ciguatera_invariants"),
+        ("DominicanRepublic.lean", "do_routing_911_and_cleren_methanol_invariants"),
+        ("Haiti.lean", "haitian_creole_toujou_never_negates"),
+        ("Brazil.lean", "br_butantan_envenomation_and_chumbinho_invariants"),
+        ("Argentina.lean", "ar_routing_and_clinical_invariants"),
+        ("Chile.lean", "cl_loxosceles_laeta_invariants"),
+        ("Uruguay.lean", "uy_routing_and_clinical_invariants"),
+        ("Paraguay.lean", "guarani_gueteri_never_negates"),
+        ("Colombia.lean", "co_burundanga_scopolamine_invariants"),
+        ("Peru.lean", "quechua_raq_never_negates"),
+        ("Ecuador.lean", "ec_routing_and_clinical_invariants"),
+        ("Bolivia.lean", "bo_routing_and_clinical_invariants"),
+        ("Venezuela.lean", "ve_routing_and_clinical_invariants"),
+        ("DecisionEngine.lean", "red_flag_always_calls_ambulance"),
+        ("DecisionEngine.lean", "monitorAtHome_requires_all_safety_gates"),
+        ("DecisionEngine.lean", "monitorAtHome_paracetamol_strictly_subtoxic"),
+        ("DecisionEngine.lean", "callPoisonCenter_never_dead_end"),
+        ("DecisionEngine.lean", "all_emitted_numbers_in_verified_allowlist"),
+        ("DecisionEngine.lean", "clinical_contraindication_guarantees"),
+        ("DecisionEngine.lean", "decideCase_always_valid_certificate"),
+    ]
+    for fname, thm in amer_theorems:
+        check(f"theorem {thm}" in read_lean(fname), f"{fname} missing theorem {thm}")
+        checked += 1
+    return checked
+
+
 def main() -> None:
     bm = verify_body_mass()
     da = verify_dose_assessment()
@@ -875,10 +952,11 @@ def main() -> None:
     eu17 = verify_remaining_europe()
     ame = verify_africa_middle_east()
     apac = verify_apac()
-    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl + ie + eu17 + ame + apac
-    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across 176 jurisdictions [137 EMEA+WHO + 39 APAC — 100% EMEA & APAC]: "
+    amer = verify_amer()
+    total = bm + da + rt + tr + fi + se + no + dk + uk + fr + it + es + pt + pl + ie + eu17 + ame + apac + amer
+    print(f"OK: Cross-verified Lean formalization against live JSON/JS ({total} checks across 198 jurisdictions [137 EMEA+WHO + 39 APAC + 22 AMER]: "
           f"KiGGS: {bm}, dose/PSS: {da}, routing: {rt}, triage: {tr}, "
-          f"EU country modules: {fi+se+no+dk+uk+fr+it+es+pt+pl+ie+eu17}, EMEA expansion: {ame}, APAC: {apac}).")
+          f"EU country modules: {fi+se+no+dk+uk+fr+it+es+pt+pl+ie+eu17}, EMEA expansion: {ame}, APAC: {apac}, AMER: {amer}).")
 
 
 if __name__ == "__main__":

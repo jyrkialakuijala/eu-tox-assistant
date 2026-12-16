@@ -176,12 +176,35 @@ import ToxRules.MarshallIslands
 import ToxRules.Palau
 import ToxRules.Nauru
 import ToxRules.Tuvalu
+import ToxRules.UnitedStates
+import ToxRules.Canada
+import ToxRules.Mexico
+import ToxRules.CostaRica
+import ToxRules.Panama
+import ToxRules.Guatemala
+import ToxRules.ElSalvador
+import ToxRules.Honduras
+import ToxRules.Nicaragua
+import ToxRules.Cuba
+import ToxRules.DominicanRepublic
+import ToxRules.Haiti
+import ToxRules.Brazil
+import ToxRules.Argentina
+import ToxRules.Chile
+import ToxRules.Uruguay
+import ToxRules.Paraguay
+import ToxRules.Colombia
+import ToxRules.Peru
+import ToxRules.Ecuador
+import ToxRules.Bolivia
+import ToxRules.Venezuela
+import ToxRules.DecisionEngine
 
 /-!
-# ToxRules — Formal Verification of EMEA + WHO + APAC Clinical Emergency Toxicology Rules
+# ToxRules — Formal Verification of EMEA + WHO + APAC + AMER Clinical Emergency Toxicology Rules
 
 Root library module for the Lean 4 formalization of `european-toxicology-assistant`,
-covering **176 jurisdictions** (**100% of EMEA + WHO/Europe [53/53] + WHO/EMRO [22/22]
-+ WHO/AFRO [47/47] + WHO/SEARO [11/11] + WHO/WPRO [27/27]**: `137` EMEA+WHO + `39` APAC)
-and **84 languages** of `"still" ≠ "not"` negation safety across **178 Lean 4 modules**.
+covering **198 jurisdictions** (`137` EMEA+WHO + `39` APAC + `22` AMER: `US`, `CA`, and all `20`
+sovereign Latin American countries) and **87 languages** of `"still" ≠ "not"` negation safety
+across **200 Lean 4 modules**.
 -/

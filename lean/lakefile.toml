@@ -4,3 +4,7 @@ defaultTargets = ["ToxRules"]
 
 [[lean_lib]]
 name = "ToxRules"
+
+[[lean_exe]]
+name = "toxrules-cli"
+root = "ToxRulesCli"
