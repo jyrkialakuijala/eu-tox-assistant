@@ -117,12 +117,71 @@ import ToxRules.Eswatini
 import ToxRules.Seychelles
 import ToxRules.Comoros
 import ToxRules.SaoTome
+import ToxRules.Kazakhstan
+import ToxRules.Kosovo
+import ToxRules.FaroeIslands
+import ToxRules.Greenland
+import ToxRules.Gibraltar
+import ToxRules.Jersey
+import ToxRules.Guernsey
+import ToxRules.IsleOfMan
+import ToxRules.AlandIslands
+import ToxRules.Svalbard
+import ToxRules.Reunion
+import ToxRules.Mayotte
+import ToxRules.SaintHelena
+import ToxRules.WesternSahara
+import ToxRules.Uzbekistan
+import ToxRules.Kyrgyzstan
+import ToxRules.Tajikistan
+import ToxRules.Turkmenistan
+import ToxRules.Afghanistan
+import ToxRules.Pakistan
+import ToxRules.Australia
+import ToxRules.NewZealand
+import ToxRules.Japan
+import ToxRules.SouthKorea
+import ToxRules.China
+import ToxRules.Taiwan
+import ToxRules.HongKong
+import ToxRules.Macao
+import ToxRules.Mongolia
+import ToxRules.NorthKorea
+import ToxRules.India
+import ToxRules.SriLanka
+import ToxRules.Bangladesh
+import ToxRules.Nepal
+import ToxRules.Bhutan
+import ToxRules.Maldives
+import ToxRules.Singapore
+import ToxRules.Malaysia
+import ToxRules.Thailand
+import ToxRules.Vietnam
+import ToxRules.Philippines
+import ToxRules.Indonesia
+import ToxRules.Myanmar
+import ToxRules.Cambodia
+import ToxRules.Laos
+import ToxRules.Brunei
+import ToxRules.TimorLeste
+import ToxRules.PapuaNewGuinea
+import ToxRules.Fiji
+import ToxRules.SolomonIslands
+import ToxRules.Vanuatu
+import ToxRules.Samoa
+import ToxRules.Tonga
+import ToxRules.Kiribati
+import ToxRules.Micronesia
+import ToxRules.MarshallIslands
+import ToxRules.Palau
+import ToxRules.Nauru
+import ToxRules.Tuvalu
 
 /-!
-# ToxRules — Formal Verification of EMEA Clinical Emergency Toxicology Rules
+# ToxRules — Formal Verification of EMEA + WHO + APAC Clinical Emergency Toxicology Rules
 
 Root library module for the Lean 4 formalization of `european-toxicology-assistant`,
-covering **117 EMEA countries (100% of all UN/observer sovereign states across Europe [48],
-MENA [20], and Sub-Saharan Africa [49] — 54/54 Africa!)** and **56 languages** of
-`"still" ≠ "not"` negation safety across **119 Lean 4 modules**.
+covering **176 jurisdictions** (**100% of EMEA + WHO/Europe [53/53] + WHO/EMRO [22/22]
++ WHO/AFRO [47/47] + WHO/SEARO [11/11] + WHO/WPRO [27/27]**: `137` EMEA+WHO + `39` APAC)
+and **84 languages** of `"still" ≠ "not"` negation safety across **178 Lean 4 modules**.
 -/

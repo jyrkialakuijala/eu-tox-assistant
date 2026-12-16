@@ -467,9 +467,10 @@ inductive EuropeanJurisdiction where
   | unknown
   deriving DecidableEq, Repr, BEq
 
-/-- Africa, Middle East & non-EU EMEA jurisdictions formalized as first-class clinical
-    rule sets alongside the 32 EU/EEA+CH+UK jurisdictions (85 countries, **117 EMEA total** —
-    100% of all UN/observer sovereign states in Europe [48], MENA [20], and Sub-Saharan Africa [49]!). -/
+/-- Africa, Middle East, WHO/Europe, WHO/EMRO & EMEA territories formalized as first-class clinical
+    rule sets alongside the 32 EU/EEA+CH+UK jurisdictions (105 jurisdictions, **137 total** —
+    **100% of WHO/Europe [53/53], WHO/EMRO [22/22], and WHO/AFRO [47/47]** plus `LI`, `VA`, and
+    13 EMEA territories & dependencies!). -/
 inductive AmeJurisdiction where
   | za   -- South Africa (Poisons Information Helpline / AfriTox)
   | eg   -- Egypt (Ain Shams PCCAS / Cairo University PCC)
@@ -556,7 +557,72 @@ inductive AmeJurisdiction where
   | sc   -- Seychelles (Ambulance 151 / 999)
   | km   -- Comoros (Dispatch 17 / Ambulance 772-03-73)
   | st   -- São Tomé and Príncipe (Universal Emergency 112)
+  | kz   -- Kazakhstan (WHO/Europe: Ambulance 103 / Unified 112)
+  | xk   -- Kosovo (Ambulance 194 / Unified 112)
+  | fo   -- Faroe Islands (Emergency 112 / On-call 1870 / Danish Giftlinjen +45 82 12 12 12)
+  | gl   -- Greenland (Universal Emergency 112)
+  | gi   -- Gibraltar (Emergency 999 / 112 + GHA 111)
+  | je   -- Jersey (Emergency 999 / 112; NO UK NHS 111!)
+  | gg   -- Guernsey (Emergency 999 / 112; NO UK NHS 111!)
+  | im   -- Isle of Man (Emergency 999 / 112; NO UK NHS 111!)
+  | ax   -- Åland Islands (Emergency 112 + HUS Myrkytystietokeskus)
+  | sj   -- Svalbard and Jan Mayen (Medical 113 / Police 112 + Norwegian Giftinformasjonen)
+  | re   -- Réunion (SAMU 15 / 112 + CAPTV Marseille +33 4 91 75 25 25)
+  | yt   -- Mayotte (SAMU 15 / 112 + CAPTV Marseille +33 4 91 75 25 25)
+  | sh   -- Saint Helena, Ascension & Tristan da Cunha (Ambulance 911 / Police & Fire 999)
+  | eh   -- Western Sahara (Civil Protection 15 / 150 / 112)
+  | uz   -- Uzbekistan (WHO/Europe: Ambulance 103 / Unified 112)
+  | kg   -- Kyrgyzstan (WHO/Europe: Ambulance 103 / Unified 112)
+  | tj   -- Tajikistan (WHO/Europe: Ambulance 103 / Unified 112)
+  | tm   -- Turkmenistan (WHO/Europe: Ambulance 103 / Unified 112)
+  | af   -- Afghanistan (WHO/EMRO: Ambulance 102 / 112)
+  | pk   -- Pakistan (WHO/EMRO: Rescue 1122 / Edhi 115; 15 is Police!)
   | ameOther (isoAlpha2 : String)
+  deriving DecidableEq, Repr, BEq
+
+/-- Asia-Pacific (`APAC`) jurisdictions formalized one-by-one with deep national clinical
+    toxicology protocols (starting with Australia `AU`). -/
+inductive ApacJurisdiction where
+  | au   -- Australia (Poisons Information Centre 13 11 26 / Triple Zero 000 / ANZCOR / MJA 2020)
+  | nz   -- New Zealand (National Poisons Centre 0800 764 766 / Emergency 111 / TOXINZ)
+  | jp   -- Japan (JPIC Osaka 072-727-2499 24/7 & Tsukuba 029-852-9999 09:00–21:00 / Ambulance 119)
+  | kr   -- South Korea (Ambulance/Fire 119 / SeoulPCC 1855-2221 09:00–17:00)
+  | cn   -- China (Ambulance 120 / China CDC National Poison Control Center 010-83132345)
+  | tw   -- Taiwan (Ambulance/Fire 119 / PCC-Taiwan Taipei VGH 02-2871-7121 24/7)
+  | hk   -- Hong Kong (Emergency 999 / HKPIC clinicians-only)
+  | mo   -- Macao (Emergency 999)
+  | mn   -- Mongolia (Ambulance 103)
+  | kp   -- North Korea (Emergency 119)
+  | in_  -- India (Ambulance 108 / 112 / AIIMS NPIC 1800-116-117 24/7)
+  | lk   -- Sri Lanka (Suwa Seriya 1990 / Colombo NPIC 011-2686143)
+  | bd   -- Bangladesh (Emergency 999 / Shastho Batayon 16263)
+  | np   -- Nepal (Ambulance 102)
+  | bt   -- Bhutan (Ambulance 112; 113 Police, 110 Fire)
+  | mv   -- Maldives (Ambulance 102; 119 Police!)
+  | sg   -- Singapore (SCDF Ambulance/Fire 995; 999 is Police!)
+  | my   -- Malaysia (Emergency 999 / USM Pusat Racun Negara 1-800-88-8099)
+  | th   -- Thailand (EMS 1669 / Ramathibodi Poison Center 1367 24/7)
+  | vn   -- Vietnam (Ambulance 115 / Bach Mai PCC Hanoi +84 243 869 7501 24/7)
+  | ph   -- Philippines (Emergency 911 / UP-PGH NPMCC +63 2 8524-1078)
+  | id_  -- Indonesia (Ambulance 119 / 112 / BPOM SIKerNas 1500 533)
+  | mm   -- Myanmar (Ambulance 192)
+  | kh   -- Cambodia (Ambulance 119)
+  | la   -- Laos (Ambulance 1195)
+  | bn   -- Brunei (Ambulance 991; 993 Police)
+  | tl   -- Timor-Leste (Medical/Ambulance 110 / 112)
+  | pg   -- Papua New Guinea (St John Ambulance 111)
+  | fj   -- Fiji (Ambulance 911 / NFA 910)
+  | sb   -- Solomon Islands (Emergency 911 / 999)
+  | vu   -- Vanuatu (Vila Central Hospital 112 / ProMedical 115)
+  | ws   -- Samoa (SFESA 911)
+  | to_  -- Tonga (Medical/Ambulance 933 / 911)
+  | ki   -- Kiribati (Ambulance 994; 992 Police, 993 Fire)
+  | fm   -- Federated States of Micronesia (Emergency 911)
+  | mh   -- Marshall Islands (Emergency 911 / Majuro Ambulance 625-4142)
+  | pw   -- Palau (Emergency 911)
+  | nr   -- Nauru (Ambulance 111; 110 Police, 112 Fire)
+  | tv   -- Tuvalu (Emergency 911)
+  | apacOther (isoAlpha2 : String)
   deriving DecidableEq, Repr, BEq
 
 end ToxRules

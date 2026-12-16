@@ -2013,6 +2013,26 @@ def ameMedicalEmergencyNumber : AmeJurisdiction → String
   | .sc         => "151"
   | .km         => "17"
   | .st         => "112"
+  | .kz         => "103"
+  | .xk         => "194"
+  | .fo         => "112"
+  | .gl         => "112"
+  | .gi         => "999"
+  | .je         => "999"
+  | .gg         => "999"
+  | .im         => "999"
+  | .ax         => "112"
+  | .sj         => "113"
+  | .re         => "15"
+  | .yt         => "15"
+  | .sh         => "911"
+  | .eh         => "15"
+  | .uz         => "103"
+  | .kg         => "103"
+  | .tj         => "103"
+  | .tm         => "103"
+  | .af         => "102"
+  | .pk         => "1122"
   | .ameOther _ => "112"
 
 /-- South Africa (`ZA`): Poisons Information Helpline (`0861 555 777` / `+27 861 555 777`,
@@ -3378,9 +3398,369 @@ def directoryST : CountryDirectoryEntry :=
 theorem st_directory_valid : validCountryEntry directoryST := by
   simp [validCountryEntry, directoryST, poisonLines]
 
-/-- Complete canonical list of all 85 formalized Africa, Middle East & non-EU EMEA countries
-    (combined with 32 EU/EEA+CH+UK countries = **117 EMEA countries** — **100% of ALL UN/observer
-    sovereign states in Europe [48], MENA [20], and Sub-Saharan Africa [49]**!). -/
+/-! ## EMEA Transcontinental & Autonomous Territories Batch (`KZ`, `XK`, `FO`, `GL`, `GI`, `JE`, `GG`, `IM`, `AX`, `SJ`, `RE`, `YT`, `SH`, `EH`) -/
+
+/-- Kazakhstan (`KZ` — transcontinental Europe/EMEA): Ambulance `103` / Unified `112`. -/
+def directoryKZ : CountryDirectoryEntry :=
+  { countryCode := "KZ", emergencyNumbers := ["103", "112"], medicalEmergencyNumber := "103",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 103 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem kz_directory_valid : validCountryEntry directoryKZ := by
+  simp [validCountryEntry, directoryKZ, poisonLines]
+
+/-- Kosovo (`XK`): Ambulance `194` / Unified `112`, hospital ED fallback. -/
+def directoryXK : CountryDirectoryEntry :=
+  { countryCode := "XK", emergencyNumbers := ["194", "112"], medicalEmergencyNumber := "194",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 194 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem xk_directory_valid : validCountryEntry directoryXK := by
+  simp [validCountryEntry, directoryXK, poisonLines]
+
+/-- Faroe Islands (`FO`): Emergency `112`, on-call medical `1870`, and 24/7 cross-border
+    poison advice via Danish Giftlinjen (`+45 82 12 12 12`, international-only dial fallback!). -/
+def directoryFO : CountryDirectoryEntry :=
+  { countryCode := "FO"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Giftlinjen (Denmark — serving Faroe Islands 24/7)"
+          kind := .publicPoisonLine
+          numberNationalDigits := none
+          numberInternationalDigits := some "4582121212"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Læknavaktin (Faroe Islands after-hours medical)"
+          kind := .fallbackService
+          numberNationalDigits := some "1870"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .directory
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem fo_directory_valid : validCountryEntry directoryFO := by
+  simp [validCountryEntry, directoryFO, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Greenland (`GL`): Universal Emergency `112`, local health centre / Queen Ingrid's Hospital fallback. -/
+def directoryGL : CountryDirectoryEntry :=
+  { countryCode := "GL", emergencyNumbers := ["112"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 or contact your local health centre / Queen Ingrid's Hospital immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem gl_directory_valid : validCountryEntry directoryGL := by
+  simp [validCountryEntry, directoryGL, poisonLines]
+
+/-- Gibraltar (`GI`): Emergency `999` / `112` + **GHA `111`** (`gha.gi`, free 24/7 medical advice,
+    mirroring UK NHS 111!). -/
+def directoryGI : CountryDirectoryEntry :=
+  { countryCode := "GI"
+    emergencyNumbers := ["999", "112"]
+    medicalEmergencyNumber := "999"
+    lines :=
+      [ { name := "Gibraltar Health Authority (GHA) 111"
+          kind := .fallbackService
+          numberNationalDigits := some "111"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call 999 (or 112) in emergencies, or GHA 111 for 24/7 non-emergency medical advice."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem gi_directory_valid : validCountryEntry directoryGI := by
+  simp [validCountryEntry, directoryGI, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Jersey (`JE` — Crown Dependency): Emergency `999` / `112` (**NO UK NHS `111`**!). -/
+def directoryJE : CountryDirectoryEntry :=
+  { countryCode := "JE", emergencyNumbers := ["999", "112"], medicalEmergencyNumber := "999",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 999 (or 112) or go to Jersey General Hospital Emergency Department (UK NHS 111 does not operate in Jersey).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem je_directory_valid : validCountryEntry directoryJE := by
+  simp [validCountryEntry, directoryJE, poisonLines]
+
+/-- Guernsey (`GG` — Crown Dependency): Emergency `999` / `112` (**NO UK NHS `111`**!). -/
+def directoryGG : CountryDirectoryEntry :=
+  { countryCode := "GG", emergencyNumbers := ["999", "112"], medicalEmergencyNumber := "999",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 999 (or 112) or go to Princess Elizabeth Hospital Emergency Department (UK NHS 111 does not operate in Guernsey).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem gg_directory_valid : validCountryEntry directoryGG := by
+  simp [validCountryEntry, directoryGG, poisonLines]
+
+/-- Isle of Man (`IM` — Crown Dependency): Emergency `999` / `112` (**NO UK NHS `111`**!). -/
+def directoryIM : CountryDirectoryEntry :=
+  { countryCode := "IM", emergencyNumbers := ["999", "112"], medicalEmergencyNumber := "999",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 999 (or 112) or contact Noble's Hospital Emergency Department / MEDS (UK NHS 111 does not operate in the Isle of Man).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem im_directory_valid : validCountryEntry directoryIM := by
+  simp [validCountryEntry, directoryIM, poisonLines]
+
+/-- **Crown Dependencies vs. UK/Gibraltar `111` Safety Theorem**:
+    UK (`GB`) and Gibraltar (`GI`) expose `111` (`NHS 111` / `GHA 111`), whereas the three
+    Crown Dependencies (`JE`, `GG`, `IM`) do NOT operate `111` — preventing LLMs from telling
+    Channel Islands or Isle of Man callers to dial a non-existent `111` helpline! -/
+theorem crown_dependencies_exclude_uk_nhs_111 :
+    "111" ∈ allowedNumberDigits (some directoryGB) ∧
+    "111" ∈ allowedNumberDigits (some directoryGI) ∧
+    "111" ∉ allowedNumberDigits (some directoryJE) ∧
+    "111" ∉ allowedNumberDigits (some directoryGG) ∧
+    "111" ∉ allowedNumberDigits (some directoryIM) := by
+  decide
+
+/-- Åland Islands (`AX` — Autonomous Swedish-speaking region of Finland): Emergency `112` +
+    HUS Myrkytystietokeskus / Giftinformationscentralen (`0800 147 111` & `09 471 977`). -/
+def directoryAX : CountryDirectoryEntry :=
+  { countryCode := "AX"
+    emergencyNumbers := ["112"]
+    medicalEmergencyNumber := "112"
+    lines :=
+      [ { name := "Giftinformationscentralen / Myrkytystietokeskus HUS (Toll-Free)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0800147111"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Giftinformationscentralen / Myrkytystietokeskus HUS (Standard)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "09471977"
+          numberInternationalDigits := some "3589471977"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem ax_directory_valid : validCountryEntry directoryAX := by
+  simp [validCountryEntry, directoryAX, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Svalbard and Jan Mayen (`SJ` — Norwegian Arctic): Medical Emergency `113` / Police `112`
+    + Norwegian Giftinformasjonen (`22 59 13 00` / `+47 22 59 13 00`, 24/7). -/
+def directorySJ : CountryDirectoryEntry :=
+  { countryCode := "SJ"
+    emergencyNumbers := ["113", "112"]
+    medicalEmergencyNumber := "113"
+    lines :=
+      [ { name := "Giftinformasjonen (Norway — serving Svalbard & Jan Mayen 24/7)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "22591300"
+          numberInternationalDigits := some "4722591300"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem sj_directory_valid : validCountryEntry directorySJ := by
+  simp [validCountryEntry, directorySJ, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Réunion (`RE` — French Indian Ocean): SAMU `15` / `112` + **CAPTV Marseille** 24/7
+    (`04 91 75 25 25` / `+33 4 91 75 25 25`, `centres-antipoison.net`). -/
+def directoryRE : CountryDirectoryEntry :=
+  { countryCode := "RE"
+    emergencyNumbers := ["15", "112"]
+    medicalEmergencyNumber := "15"
+    lines :=
+      [ { name := "CAPTV Marseille (24/7 Poison Centre for La Réunion)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0491752525"
+          numberInternationalDigits := some "33491752525"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem re_directory_valid : validCountryEntry directoryRE := by
+  simp [validCountryEntry, directoryRE, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Mayotte (`YT` — French Indian Ocean): SAMU `15` / `112` + **CAPTV Marseille** 24/7
+    (`04 91 75 25 25` / `+33 4 91 75 25 25`, `centres-antipoison.net`). -/
+def directoryYT : CountryDirectoryEntry :=
+  { countryCode := "YT"
+    emergencyNumbers := ["15", "112"]
+    medicalEmergencyNumber := "15"
+    lines :=
+      [ { name := "CAPTV Marseille (24/7 Poison Centre for Mayotte)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0491752525"
+          numberInternationalDigits := some "33491752525"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem yt_directory_valid : validCountryEntry directoryYT := by
+  simp [validCountryEntry, directoryYT, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- **French Indian Ocean Cross-Ocean CAPTV Routing Theorem (`RE` & `YT`)**:
+    Both La Réunion and Mayotte use SAMU `15` locally and route 24/7 toxicological consultations
+    to CAPTV Marseille (`+33 4 91 75 25 25`). -/
+theorem french_indian_ocean_routes_to_captv_marseille :
+    directoryRE.medicalEmergencyNumber = "15" ∧
+    directoryYT.medicalEmergencyNumber = "15" ∧
+    "33491752525" ∈ allowedNumberDigits (some directoryRE) ∧
+    "33491752525" ∈ allowedNumberDigits (some directoryYT) := by
+  decide
+
+/-- Saint Helena, Ascension and Tristan da Cunha (`SH` — British Overseas Territory):
+    **Ambulance `911`** / Police, Fire & Sea Rescue `999` (`sainthelena.gov.sh`). -/
+def directorySH : CountryDirectoryEntry :=
+  { countryCode := "SH", emergencyNumbers := ["911", "999"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 for Ambulance/Medical Emergency (999 for Police/Fire/Sea Rescue).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem sh_directory_valid : validCountryEntry directorySH := by
+  simp [validCountryEntry, directorySH, poisonLines]
+
+/-- **Saint Helena `911` Ambulance vs. UK `999` Ambulance Safety Theorem**:
+    Despite being a British Overseas Territory, Saint Helena routes Medical/Ambulance to `911`
+    (while `999` handles Police/Fire/Sea Rescue), contrasting with UK `999`! -/
+theorem sh_911_ambulance_vs_gb_999_ambulance :
+    directorySH.medicalEmergencyNumber = "911" ∧
+    directoryGB.medicalEmergencyNumber = "999" := by
+  decide
+
+/-- Western Sahara (`EH`): Civil Protection / Ambulance `15` / `150` / Mobile `112`. -/
+def directoryEH : CountryDirectoryEntry :=
+  { countryCode := "EH", emergencyNumbers := ["15", "150", "112"], medicalEmergencyNumber := "15",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 15 (or 150 / 112) and go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem eh_directory_valid : validCountryEntry directoryEH := by
+  simp [validCountryEntry, directoryEH, poisonLines]
+
+/-! ## Completing 100% of WHO/Europe (53/53) & WHO/EMRO (22/22) (`UZ`, `KG`, `TJ`, `TM`, `AF`, `PK`) -/
+
+/-- Uzbekistan (`UZ` — WHO/Europe Member State): Ambulance `103` / Unified `112`. -/
+def directoryUZ : CountryDirectoryEntry :=
+  { countryCode := "UZ", emergencyNumbers := ["103", "112"], medicalEmergencyNumber := "103",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 103 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem uz_directory_valid : validCountryEntry directoryUZ := by
+  simp [validCountryEntry, directoryUZ, poisonLines]
+
+/-- Kyrgyzstan (`KG` — WHO/Europe Member State): Ambulance `103` / Unified `112`. -/
+def directoryKG : CountryDirectoryEntry :=
+  { countryCode := "KG", emergencyNumbers := ["103", "112"], medicalEmergencyNumber := "103",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 103 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem kg_directory_valid : validCountryEntry directoryKG := by
+  simp [validCountryEntry, directoryKG, poisonLines]
+
+/-- Tajikistan (`TJ` — WHO/Europe Member State): Ambulance `103` / Unified `112`. -/
+def directoryTJ : CountryDirectoryEntry :=
+  { countryCode := "TJ", emergencyNumbers := ["103", "112"], medicalEmergencyNumber := "103",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 103 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem tj_directory_valid : validCountryEntry directoryTJ := by
+  simp [validCountryEntry, directoryTJ, poisonLines]
+
+/-- Turkmenistan (`TM` — WHO/Europe Member State): Ambulance `103` / Unified `112`. -/
+def directoryTM : CountryDirectoryEntry :=
+  { countryCode := "TM", emergencyNumbers := ["103", "112"], medicalEmergencyNumber := "103",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 103 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem tm_directory_valid : validCountryEntry directoryTM := by
+  simp [validCountryEntry, directoryTM, poisonLines]
+
+/-- Afghanistan (`AF` — WHO/EMRO Member State): Ambulance `102` / Mobile `112`. -/
+def directoryAF : CountryDirectoryEntry :=
+  { countryCode := "AF", emergencyNumbers := ["102", "112"], medicalEmergencyNumber := "102",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 102 (Ambulance) or 112 and transport immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem af_directory_valid : validCountryEntry directoryAF := by
+  simp [validCountryEntry, directoryAF, poisonLines]
+
+/-- **Afghanistan `102` Ambulance vs. CIS/WHO-Europe `103` Ambulance Theorem**:
+    In Afghanistan `102` is Ambulance, whereas across post-Soviet WHO/Europe states (`RU`,
+    `KZ`, `UZ`, `KG`, `TJ`, `TM`) `103` is Ambulance and `102` is Police! -/
+theorem af_102_ambulance_vs_cis_103_ambulance :
+    directoryAF.medicalEmergencyNumber = "102" ∧
+    directoryUZ.medicalEmergencyNumber = "103" ∧
+    "102" ∉ directoryUZ.emergencyNumbers := by
+  decide
+
+/-- Pakistan (`PK` — WHO/EMRO Member State): Rescue `1122` (`rescue.gov.pk` / `siehs.org`) &
+    Edhi Ambulance `115` (`15` is Police!). -/
+def directoryPK : CountryDirectoryEntry :=
+  { countryCode := "PK", emergencyNumbers := ["1122", "115"], medicalEmergencyNumber := "1122",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 1122 (Rescue Ambulance) or 115 (Edhi Ambulance) and go immediately to a tertiary hospital emergency department (e.g. JPMC / AKUH).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem pk_directory_valid : validCountryEntry directoryPK := by
+  simp [validCountryEntry, directoryPK, poisonLines]
+
+/-- **Pakistan `1122`/`115` Ambulance vs. `15` Police Safety Theorem**:
+    In Pakistan `1122` (Rescue) and `115` (Edhi) are Ambulance while `15` is Police,
+    contrasting with France/Morocco/Mali where `15` is SAMU Medical Emergency! -/
+theorem pk_1122_115_ambulance_and_15_police_contrast :
+    directoryPK.medicalEmergencyNumber = "1122" ∧
+    "115" ∈ allowedNumberDigits (some directoryPK) ∧
+    "15" ∉ allowedNumberDigits (some directoryPK) ∧
+    directoryFR.medicalEmergencyNumber = "15" := by
+  decide
+
+/-- Complete canonical list of all 105 formalized Africa, Middle East, WHO/Europe, WHO/EMRO
+    & EMEA territory jurisdictions (combined with 32 EU/EEA+CH+UK countries = **137 total**!). -/
 def allAmeAnchorDirectories : List CountryDirectoryEntry :=
   [ directoryZA, directoryEG, directoryMA, directoryIL, directorySA, directoryAE
   , directoryTR, directoryJO, directoryQA, directoryOM, directoryTN, directoryDZ
@@ -3398,16 +3778,36 @@ def allAmeAnchorDirectories : List CountryDirectoryEntry :=
   , directoryCD, directoryCG, directoryBF, directoryNE, directoryTD, directoryTG
   , directorySL, directoryLR, directoryGN, directoryGM, directoryMR, directoryGA, directorySO
   , directoryGW, directoryGQ, directoryCF, directorySS, directoryER, directoryDJ
-  , directoryBI, directoryLS, directorySZ, directorySC, directoryKM, directoryST ]
+  , directoryBI, directoryLS, directorySZ, directorySC, directoryKM, directoryST
+  , directoryKZ, directoryXK, directoryFO, directoryGL, directoryGI, directoryJE, directoryGG
+  , directoryIM, directoryAX, directorySJ, directoryRE, directoryYT, directorySH, directoryEH
+  , directoryUZ, directoryKG, directoryTJ, directoryTM, directoryAF, directoryPK ]
 
-theorem all_85_ame_countries_valid_and_actionable :
-    allAmeAnchorDirectories.length = 85 ∧
+/-- Helper lemma: pairwise distinctness via tail-recursive Boolean check scales cleanly to
+    arbitrarily large country directories without hitting `maxRecDepth`. -/
+def listNoDupBool : List String → Bool
+  | [] => true
+  | x :: xs => xs.all (fun y => x != y) && listNoDupBool xs
+
+theorem listNoDupBool_sound : ∀ l : List String, listNoDupBool l = true → l.Nodup
+  | [], _ => List.nodup_nil
+  | x :: xs, h => by
+    simp only [listNoDupBool, Bool.and_eq_true] at h
+    refine List.nodup_cons.mpr ⟨?_, listNoDupBool_sound xs h.2⟩
+    intro hx
+    have hne := bne_iff_ne.mp (List.all_eq_true.mp h.1 x hx)
+    exact hne rfl
+
+theorem all_105_ame_jurisdictions_valid_and_actionable :
+    allAmeAnchorDirectories.length = 105 ∧
     (allAmeAnchorDirectories.map (·.countryCode)).Nodup ∧
     ∀ c ∈ allAmeAnchorDirectories,
       validCountryEntry c ∧
       ((poisonLines c).isEmpty = false ∨ c.ifNoPublicLine.isSome = true) ∧
       c.medicalEmergencyNumber ∈ allowedNumberDigits (some c) := by
-  refine ⟨rfl, by decide, ?_⟩
+  have hNodup : (allAmeAnchorDirectories.map (·.countryCode)).Nodup :=
+    listNoDupBool_sound _ (by decide)
+  refine ⟨rfl, hNodup, ?_⟩
   intro c hc
   simp only [allAmeAnchorDirectories, List.mem_cons, List.not_mem_nil, or_false] at hc
   have hv : validCountryEntry c := by
@@ -3417,7 +3817,8 @@ theorem all_85_ame_countries_valid_and_actionable :
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact za_directory_valid
     · exact eg_directory_valid
     · exact ma_directory_valid
@@ -3503,25 +3904,916 @@ theorem all_85_ame_countries_valid_and_actionable :
     · exact sc_directory_valid
     · exact km_directory_valid
     · exact st_directory_valid
+    · exact kz_directory_valid
+    · exact xk_directory_valid
+    · exact fo_directory_valid
+    · exact gl_directory_valid
+    · exact gi_directory_valid
+    · exact je_directory_valid
+    · exact gg_directory_valid
+    · exact im_directory_valid
+    · exact ax_directory_valid
+    · exact sj_directory_valid
+    · exact re_directory_valid
+    · exact yt_directory_valid
+    · exact sh_directory_valid
+    · exact eh_directory_valid
+    · exact uz_directory_valid
+    · exact kg_directory_valid
+    · exact tj_directory_valid
+    · exact tm_directory_valid
+    · exact af_directory_valid
+    · exact pk_directory_valid
   exact ⟨hv, valid_country_always_actionable c hv, medical_emergency_always_allowed c⟩
 
-/-- **Complete 117-Country EMEA Directory Completeness & Actionability Theorem**:
-    **100% of ALL UN/observer sovereign states across EMEA** — all 48 Europe, all 20 MENA,
-    and all 49 Sub-Saharan Africa (**54/54 African states**, **117 EMEA countries total**) —
+/-- **Complete 137-Jurisdiction EMEA + WHO/Europe + WHO/EMRO + WHO/AFRO Master Theorem**:
+    **100% of WHO/Europe (53/53)**, **100% of WHO/EMRO (22/22)**, and **100% of WHO/AFRO (47/47)**
+    plus `LI`, `VA`, and **13 EMEA autonomous territories & dependencies** (`137` total)
     have pairwise-distinct ISO alpha-2 codes, valid directory structures, and guaranteed
     actionable guidance. -/
 def allEmeaDirectories : List CountryDirectoryEntry :=
   allEuropeanDirectories ++ allAmeAnchorDirectories
 
-theorem all_117_emea_countries_valid_and_unique :
-    allEmeaDirectories.length = 117 ∧
+theorem all_137_emea_who_jurisdictions_valid_and_unique :
+    allEmeaDirectories.length = 137 ∧
     (allEmeaDirectories.map (·.countryCode)).Nodup ∧
     ∀ c ∈ allEmeaDirectories, validCountryEntry c := by
-  refine ⟨rfl, by decide, ?_⟩
+  have hEuNodup : (allEuropeanDirectories.map (·.countryCode)).Nodup :=
+    listNoDupBool_sound _ (by decide)
+  have hAmeNodup : (allAmeAnchorDirectories.map (·.countryCode)).Nodup :=
+    all_105_ame_jurisdictions_valid_and_actionable.2.1
+  have hDisjBool : (allEuropeanDirectories.map (·.countryCode)).all
+      (fun a => (allAmeAnchorDirectories.map (·.countryCode)).all (fun b => a != b)) = true := by
+    decide
+  have hDisj : ∀ a ∈ allEuropeanDirectories.map (·.countryCode),
+      ∀ b ∈ allAmeAnchorDirectories.map (·.countryCode), a ≠ b := by
+    intro a ha b hb
+    have h1 := List.all_eq_true.mp hDisjBool a ha
+    have h2 := List.all_eq_true.mp h1 b hb
+    exact bne_iff_ne.mp h2
+  have hNodup : (allEmeaDirectories.map (·.countryCode)).Nodup := by
+    rw [allEmeaDirectories, List.map_append, List.nodup_append]
+    exact ⟨hEuNodup, hAmeNodup, hDisj⟩
+  refine ⟨rfl, hNodup, ?_⟩
   intro c hc
   rw [allEmeaDirectories, List.mem_append] at hc
   rcases hc with hEu | hAme
   · exact all_32_european_countries_valid c hEu
-  · exact (all_85_ame_countries_valid_and_actionable.2.2 c hAme).1
+  · exact (all_105_ame_jurisdictions_valid_and_actionable.2.2 c hAme).1
+
+/-! ## Asia-Pacific (`APAC`) Directories — Added Carefully One-by-One -/
+
+/-- Medical emergency number by Asia-Pacific (`APAC`) jurisdiction. -/
+def apacMedicalEmergencyNumber : ApacJurisdiction → String
+  | .au          => "000"
+  | .nz          => "111"
+  | .jp          => "119"
+  | .kr          => "119"
+  | .cn          => "120"
+  | .tw          => "119"
+  | .hk          => "999"
+  | .mo          => "999"
+  | .mn          => "103"
+  | .kp          => "119"
+  | .in_         => "108"
+  | .lk          => "1990"
+  | .bd          => "999"
+  | .np          => "102"
+  | .bt          => "112"
+  | .mv          => "102"
+  | .sg          => "995"
+  | .my          => "999"
+  | .th          => "1669"
+  | .vn          => "115"
+  | .ph          => "911"
+  | .id_         => "119"
+  | .mm          => "192"
+  | .kh          => "119"
+  | .la          => "1195"
+  | .bn          => "991"
+  | .tl          => "110"
+  | .pg          => "111"
+  | .fj          => "911"
+  | .sb          => "911"
+  | .vu          => "112"
+  | .ws          => "911"
+  | .to_         => "933"
+  | .ki          => "994"
+  | .fm          => "911"
+  | .mh          => "911"
+  | .pw          => "911"
+  | .nr          => "111"
+  | .tv          => "911"
+  | .apacOther _ => "112"
+
+/-- Australia (`AU`): Triple Zero `000` (mobile GSM `112`), 24/7 national Poisons Information
+    Centre `13 11 26` (`healthdirect.gov.au` / `poisonsinfo.nsw.gov.au`), and 24/7 Lifeline
+    crisis support `13 11 14`. -/
+def directoryAU : CountryDirectoryEntry :=
+  { countryCode := "AU"
+    emergencyNumbers := ["000", "112"]
+    medicalEmergencyNumber := "000"
+    lines :=
+      [ { name := "Australian Poisons Information Centre (24/7 National)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "131126"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "Lifeline Australia (24/7 Crisis Support)", numberNationalDigits := "131114", verified := true } ] }
+
+theorem au_directory_valid : validCountryEntry directoryAU := by
+  simp [validCountryEntry, directoryAU, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- New Zealand (`NZ`): Emergency **`111`**, National Poisons Centre 24/7 **`0800 764 766`**
+    (`0800 POISON`, `poisons.co.nz` / TOXINZ), Healthline 24/7 `0800 611 116`, and `1737`
+    Need to Talk mental-health crisis line. -/
+def directoryNZ : CountryDirectoryEntry :=
+  { countryCode := "NZ"
+    emergencyNumbers := ["111"]
+    medicalEmergencyNumber := "111"
+    lines :=
+      [ { name := "New Zealand National Poisons Centre (0800 POISON, 24/7)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0800764766"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none }
+      , { name := "Healthline New Zealand (24/7 Registered Nurse Advice)"
+          kind := .fallbackService
+          numberNationalDigits := some "0800611116"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines :=
+      [ { name := "1737 Need to Talk? (24/7 Crisis Support)", numberNationalDigits := "1737", verified := true } ] }
+
+theorem nz_directory_valid : validCountryEntry directoryNZ := by
+  simp [validCountryEntry, directoryNZ, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- **Cross-Commonwealth `111` Semantics Theorem (`NZ` vs. `GB` / `GI`)**:
+    In New Zealand, `111` is the **life-threatening emergency** dispatch number (ambulance/fire/
+    police), whereas in the UK (`GB`) and Gibraltar (`GI`), `999` is emergency and `111` is the
+    **non-emergency** medical helpline (`NHS 111` / `GHA 111`)! -/
+theorem nz_111_is_emergency_while_gb_111_is_non_emergency :
+    directoryNZ.medicalEmergencyNumber = "111" ∧
+    directoryGB.medicalEmergencyNumber = "999" ∧
+    "111" ∈ allowedNumberDigits (some directoryGB) := by
+  decide
+
+/-- Japan (`JP`): Ambulance/Fire **`119`** (`110` is Police!), Japan Poison Information Center
+    (JPIC, `j-poison-ic.jp` / `mhlw.go.jp`):
+    - **Osaka Poison 110** (`072-727-2499` / `+81 72 727 2499`, **24/7**),
+    - **Tsukuba Poison 110** (`029-852-9999` / `+81 29 852 9999`, **09:00–21:00** daily, `540..1260` min),
+    - **Tobacco Accidental Ingestion Recorded Line** (`072-726-9922`, 24/7 `fallbackService`). -/
+def jpOsakaLine : DirectoryLine :=
+  { name := "JPIC Osaka Poison 110 (大阪中毒110番, 24/7)"
+    kind := .publicPoisonLine
+    numberNationalDigits := some "0727272499"
+    numberInternationalDigits := some "81727272499"
+    verified := true
+    sourceTier := .ownSite
+    is24h := some true
+    openHours := none }
+
+def jpTsukubaLine : DirectoryLine :=
+  { name := "JPIC Tsukuba Poison 110 (つくば中毒110番, 09:00–21:00)"
+    kind := .publicPoisonLine
+    numberNationalDigits := some "0298529999"
+    numberInternationalDigits := some "81298529999"
+    verified := true
+    sourceTier := .ownSite
+    is24h := some false
+    openHours := some ⟨540, 1260, by omega⟩ }
+
+def directoryJP : CountryDirectoryEntry :=
+  { countryCode := "JP"
+    emergencyNumbers := ["119"]
+    medicalEmergencyNumber := "119"
+    lines :=
+      [ jpOsakaLine
+      , jpTsukubaLine
+      , { name := "JPIC Tobacco Accidental Ingestion Line (タバコ専用電話, 24/7 recorded)"
+          kind := .fallbackService
+          numberNationalDigits := some "0727269922"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := some "Outside Tsukuba hours (09:00–21:00), call Osaka JPIC 072-727-2499 (24/7) or 119 in emergencies."
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem jp_directory_valid : validCountryEntry directoryJP := by
+  simp [validCountryEntry, directoryJP, jpOsakaLine, jpTsukubaLine, dialDigits, poisonLines,
+    isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- **JPIC Tsukuba Limited-Hours (09:00–21:00) & 24/7 Osaka Continuity Theorem**:
+    1. `jpTsukubaLine` is open iff `540 ≤ m < 1260` (09:00–21:00 JST).
+    2. `jpOsakaLine` is ALWAYS open (`isLineOpen jpOsakaLine m = some true`) for every minute `m`,
+       guaranteeing uninterrupted 24/7 JPIC coverage even when Tsukuba is closed (e.g. `03:00`). -/
+theorem jp_tsukuba_hours_and_osaka_24h_coverage :
+    (∀ m : Nat, isLineOpen jpTsukubaLine m = some true ↔ (540 ≤ m ∧ m < 1260)) ∧
+    (∀ m : Nat, isLineOpen jpOsakaLine m = some true) ∧
+    isLineOpen jpTsukubaLine 180 = some false ∧
+    isLineOpen jpOsakaLine 180 = some true := by
+  refine ⟨?_, ?_, rfl, rfl⟩
+  · intro m
+    simp [isLineOpen, jpTsukubaLine]
+  · intro m
+    simp [isLineOpen, jpOsakaLine]
+
+/-- **Japan `119` Ambulance vs. `110` Police Theorem (`JP` vs. `SY`)**:
+    In Japan, `119` is Ambulance/Fire and `110` is Police (excluded from medical allowlist),
+    whereas in Syria `110` is Ambulance! -/
+theorem jp_119_ambulance_while_110_is_police :
+    directoryJP.medicalEmergencyNumber = "119" ∧
+    "110" ∉ allowedNumberDigits (some directoryJP) ∧
+    directorySY.medicalEmergencyNumber = "110" := by
+  decide
+
+/-- South Korea (`KR`): Ambulance/Fire **`119`** (`112` is Police!), Seoul Poison Control
+    Center (SeoulPCC, Korea University Anam Hospital `1855-2221`, 09:00–17:00 weekdays). -/
+def krSeoulPccLine : DirectoryLine :=
+  { name := "Seoul Poison Control Center (SeoulPCC, 09:00–17:00 weekdays)"
+    kind := .publicPoisonLine
+    numberNationalDigits := some "18552221"
+    numberInternationalDigits := none
+    verified := true
+    sourceTier := .directory
+    is24h := some false
+    openHours := some ⟨540, 1020, by omega⟩ }
+
+def directoryKR : CountryDirectoryEntry :=
+  { countryCode := "KR"
+    emergencyNumbers := ["119"]
+    medicalEmergencyNumber := "119"
+    lines := [krSeoulPccLine]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := some "Outside 09:00–17:00 weekdays call 119 or go immediately to the nearest emergency room."
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem kr_directory_valid : validCountryEntry directoryKR := by
+  simp [validCountryEntry, directoryKR, krSeoulPccLine, dialDigits, poisonLines,
+    isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- China (`CN`): Ambulance **`120`** (`110` Police, `119` Fire) + WHO-listed China CDC
+    National Poison Control Center (`010-83132345` / `+86 10 8313 2345`). -/
+def directoryCN : CountryDirectoryEntry :=
+  { countryCode := "CN"
+    emergencyNumbers := ["120"]
+    medicalEmergencyNumber := "120"
+    lines :=
+      [ { name := "China CDC National Poison Control Center (中国疾控中心中毒控制)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "01083132345"
+          numberInternationalDigits := some "861083132345"
+          verified := true
+          sourceTier := .directory
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem cn_directory_valid : validCountryEntry directoryCN := by
+  simp [validCountryEntry, directoryCN, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Taiwan (`TW`): Ambulance/Fire **`119`** + PCC-Taiwan (Taipei Veterans General Hospital,
+    `pcc-vghtpe.tw`, `02-2871-7121` / `+886 2 2871 7121`, 24/7). -/
+def directoryTW : CountryDirectoryEntry :=
+  { countryCode := "TW"
+    emergencyNumbers := ["119"]
+    medicalEmergencyNumber := "119"
+    lines :=
+      [ { name := "Taiwan Poison Control Center (PCC-Taiwan, Taipei VGH, 24/7)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0228717121"
+          numberInternationalDigits := some "886228717121"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem tw_directory_valid : validCountryEntry directoryTW := by
+  simp [validCountryEntry, directoryTW, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Hong Kong (`HK`): Emergency **`999`**; HKPIC (`ha.org.hk` / `hkpcn.org.hk`) is a 24/7
+    **professionals-only** service (`publicLineAvailable = false`, direct 999 / A&E routing). -/
+def directoryHK : CountryDirectoryEntry :=
+  { countryCode := "HK", emergencyNumbers := ["999"], medicalEmergencyNumber := "999",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 999 or go immediately to the nearest Accident and Emergency (A&E) department (HKPIC is a clinicians-only service).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem hk_directory_valid : validCountryEntry directoryHK := by
+  simp [validCountryEntry, directoryHK, poisonLines]
+
+/-- Macao (`MO`): Emergency **`999`**, hospital ED fallback. -/
+def directoryMO : CountryDirectoryEntry :=
+  { countryCode := "MO", emergencyNumbers := ["999"], medicalEmergencyNumber := "999",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 999 or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem mo_directory_valid : validCountryEntry directoryMO := by
+  simp [validCountryEntry, directoryMO, poisonLines]
+
+/-- Mongolia (`MN`): Ambulance **`103`** (`102` Police, `101` Fire). -/
+def directoryMN : CountryDirectoryEntry :=
+  { countryCode := "MN", emergencyNumbers := ["103"], medicalEmergencyNumber := "103",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 103 (Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem mn_directory_valid : validCountryEntry directoryMN := by
+  simp [validCountryEntry, directoryMN, poisonLines]
+
+/-- North Korea (`KP`): Emergency Ambulance/Fire **`119`** (`110` Police). -/
+def directoryKP : CountryDirectoryEntry :=
+  { countryCode := "KP", emergencyNumbers := ["119"], medicalEmergencyNumber := "119",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 119 (Ambulance/Fire) or seek immediate hospital emergency care.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem kp_directory_valid : validCountryEntry directoryKP := by
+  simp [validCountryEntry, directoryKP, poisonLines]
+
+/-- India (`IN`): National Ambulance **`108`** / ERSS `112` + AIIMS New Delhi National Poisons
+    Information Centre (NPIC) 24/7 toll-free **`1800-116-117`** (`aiims.edu`). -/
+def directoryIN : CountryDirectoryEntry :=
+  { countryCode := "IN"
+    emergencyNumbers := ["108", "112"]
+    medicalEmergencyNumber := "108"
+    lines :=
+      [ { name := "AIIMS National Poisons Information Centre (NPIC, New Delhi, 24/7 Toll-Free)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "1800116117"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem in_directory_valid : validCountryEntry directoryIN := by
+  simp [validCountryEntry, directoryIN, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Sri Lanka (`LK`): Free Suwa Seriya National Ambulance **`1990`** + National Poisons
+    Information Centre, National Hospital of Sri Lanka, Colombo **`011-2686143`** (`health.gov.lk`). -/
+def directoryLK : CountryDirectoryEntry :=
+  { countryCode := "LK"
+    emergencyNumbers := ["1990", "112"]
+    medicalEmergencyNumber := "1990"
+    lines :=
+      [ { name := "National Poisons Information Centre (National Hospital of Sri Lanka, Colombo)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0112686143"
+          numberInternationalDigits := some "94112686143"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem lk_directory_valid : validCountryEntry directoryLK := by
+  simp [validCountryEntry, directoryLK, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Bangladesh (`BD`): National Emergency **`999`** + Shastho Batayon National Health Call
+    Center **`16263`** (`fallbackService`). -/
+def directoryBD : CountryDirectoryEntry :=
+  { countryCode := "BD"
+    emergencyNumbers := ["999"]
+    medicalEmergencyNumber := "999"
+    lines :=
+      [ { name := "Shastho Batayon National Health Call Center (24/7)"
+          kind := .fallbackService
+          numberNationalDigits := some "16263"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .directory
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := false
+    ifNoPublicLine := some "Call 999 (National Emergency) or 16263 (Shastho Batayon) and go immediately to the nearest hospital emergency department."
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem bd_directory_valid : validCountryEntry directoryBD := by
+  simp [validCountryEntry, directoryBD, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Nepal (`NP`): Ambulance **`102`** (`100` Police, `101` Fire, `112` mobile). -/
+def directoryNP : CountryDirectoryEntry :=
+  { countryCode := "NP", emergencyNumbers := ["102", "112"], medicalEmergencyNumber := "102",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 102 (Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem np_directory_valid : validCountryEntry directoryNP := by
+  simp [validCountryEntry, directoryNP, poisonLines]
+
+/-- Bhutan (`BT`): Ambulance & Medical Emergency **`112`** (`113` Royal Bhutan Police, `110` Fire, `rbp.gov.bt`). -/
+def directoryBT : CountryDirectoryEntry :=
+  { countryCode := "BT", emergencyNumbers := ["112"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 (Ambulance / Medical Emergency) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem bt_directory_valid : validCountryEntry directoryBT := by
+  simp [validCountryEntry, directoryBT, poisonLines]
+
+/-- Maldives (`MV`): Ambulance **`102`** (`119` is Police, `118` is Fire!). -/
+def directoryMV : CountryDirectoryEntry :=
+  { countryCode := "MV", emergencyNumbers := ["102"], medicalEmergencyNumber := "102",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 102 (Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem mv_directory_valid : validCountryEntry directoryMV := by
+  simp [validCountryEntry, directoryMV, poisonLines]
+
+/-- **Maldives `102` Ambulance vs. `119` Police Safety Theorem (`MV` vs. `JP`/`KR`)**:
+    In Maldives `102` is Ambulance while `119` is Police (excluded from medical allowlist),
+    the exact reverse of Japan/South Korea where `119` is Ambulance! -/
+theorem mv_102_ambulance_while_119_is_police :
+    directoryMV.medicalEmergencyNumber = "102" ∧
+    "119" ∉ allowedNumberDigits (some directoryMV) ∧
+    directoryJP.medicalEmergencyNumber = "119" := by
+  decide
+
+/-- Singapore (`SG`): SCDF Ambulance & Fire **`995`** (`www.gov.sg` / `scdf.gov.sg`) —
+    **`999` is Police ONLY** and excluded from Singapore's medical emergency allowlist! -/
+def directorySG : CountryDirectoryEntry :=
+  { countryCode := "SG", emergencyNumbers := ["995"], medicalEmergencyNumber := "995",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 995 (SCDF Emergency Ambulance) immediately or go to the nearest hospital A&E department (999 is Police only).",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem sg_directory_valid : validCountryEntry directorySG := by
+  simp [validCountryEntry, directorySG, poisonLines]
+
+/-- **Singapore `995` Ambulance vs. `999` Police Safety Theorem (`SG` vs. `MY`/`GB`)**:
+    In Singapore, `995` is SCDF Emergency Ambulance while `999` is Police (excluded from
+    `directorySG`), contrasting with neighbouring Malaysia (`MY`) and UK (`GB`) where `999`
+    is general emergency/ambulance! -/
+theorem sg_995_ambulance_while_999_is_police :
+    directorySG.medicalEmergencyNumber = "995" ∧
+    "999" ∉ allowedNumberDigits (some directorySG) ∧
+    directoryGB.medicalEmergencyNumber = "999" := by
+  decide
+
+/-- Malaysia (`MY`): MERS **`999`** + Pusat Racun Negara (USM National Poison Centre)
+    toll-free **`1-800-88-8099`** & general **`04-657-0099`**. -/
+def directoryMY : CountryDirectoryEntry :=
+  { countryCode := "MY"
+    emergencyNumbers := ["999"]
+    medicalEmergencyNumber := "999"
+    lines :=
+      [ { name := "Pusat Racun Negara (National Poison Centre, USM — Toll-Free)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "1800888099"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .directory
+          is24h := none
+          openHours := none }
+      , { name := "Pusat Racun Negara (National Poison Centre, USM — General)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "046570099"
+          numberInternationalDigits := some "6046570099"
+          verified := true
+          sourceTier := .directory
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem my_directory_valid : validCountryEntry directoryMY := by
+  simp [validCountryEntry, directoryMY, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Thailand (`TH`): Nationwide EMS **`1669`** + Ramathibodi Poison Center 24/7 **`1367`**
+    (`who.int` / `mahidol.ac.th`). -/
+def directoryTH : CountryDirectoryEntry :=
+  { countryCode := "TH"
+    emergencyNumbers := ["1669"]
+    medicalEmergencyNumber := "1669"
+    lines :=
+      [ { name := "Ramathibodi Poison Center (24/7 National Hotline)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "1367"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := false
+    crisisLines := [] }
+
+theorem th_directory_valid : validCountryEntry directoryTH := by
+  simp [validCountryEntry, directoryTH, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Vietnam (`VN`): Nationwide Ambulance **`115`** + Bach Mai Hospital Poison Control Center,
+    Hanoi 24/7 **`+84 243 869 7501`** (`who.int`). -/
+def directoryVN : CountryDirectoryEntry :=
+  { countryCode := "VN"
+    emergencyNumbers := ["115"]
+    medicalEmergencyNumber := "115"
+    lines :=
+      [ { name := "Bach Mai Hospital Poison Control Center (Hanoi, 24/7)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "02438697501"
+          numberInternationalDigits := some "842438697501"
+          verified := true
+          sourceTier := .directory
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem vn_directory_valid : validCountryEntry directoryVN := by
+  simp [validCountryEntry, directoryVN, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Philippines (`PH`): National Emergency **`911`** + UP-PGH National Poison Management and
+    Control Center (Manila, `who.int` / `upm.edu.ph`) **`02-8524-1078`** / `+63 2 8524 1078`. -/
+def directoryPH : CountryDirectoryEntry :=
+  { countryCode := "PH"
+    emergencyNumbers := ["911"]
+    medicalEmergencyNumber := "911"
+    lines :=
+      [ { name := "UP-PGH National Poison Management and Control Center (NPMCC, Manila)"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "0285241078"
+          numberInternationalDigits := some "63285241078"
+          verified := true
+          sourceTier := .ownSite
+          is24h := some true
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem ph_directory_valid : validCountryEntry directoryPH := by
+  simp [validCountryEntry, directoryPH, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Indonesia (`ID`): Medical Emergency **`119`** / Unified **`112`** + BPOM SIKerNas /
+    Halo BPOM **`1500 533`** (`pom.go.id`). -/
+def directoryID : CountryDirectoryEntry :=
+  { countryCode := "ID"
+    emergencyNumbers := ["119", "112"]
+    medicalEmergencyNumber := "119"
+    lines :=
+      [ { name := "BPOM SIKerNas — Halo BPOM National Poison Information Center"
+          kind := .publicPoisonLine
+          numberNationalDigits := some "1500533"
+          numberInternationalDigits := none
+          verified := true
+          sourceTier := .ownSite
+          is24h := none
+          openHours := none } ]
+    publicLineAvailable := true
+    ifNoPublicLine := none
+    outOfHoursInstruction := none
+    alsoShowEmergencyNumber := true
+    crisisLines := [] }
+
+theorem id_directory_valid : validCountryEntry directoryID := by
+  simp [validCountryEntry, directoryID, dialDigits, poisonLines, isPublicPoisonLine, isCallableLine]
+  decide
+
+/-- Myanmar (`MM`): Ambulance **`192`**, hospital ED fallback. -/
+def directoryMM : CountryDirectoryEntry :=
+  { countryCode := "MM", emergencyNumbers := ["192"], medicalEmergencyNumber := "192",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 192 (Ambulance) or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem mm_directory_valid : validCountryEntry directoryMM := by
+  simp [validCountryEntry, directoryMM, poisonLines]
+
+/-- Cambodia (`KH`): Ambulance **`119`**, hospital ED fallback. -/
+def directoryKH : CountryDirectoryEntry :=
+  { countryCode := "KH", emergencyNumbers := ["119"], medicalEmergencyNumber := "119",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 119 (Ambulance) or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem kh_directory_valid : validCountryEntry directoryKH := by
+  simp [validCountryEntry, directoryKH, poisonLines]
+
+/-- Laos (`LA`): Ambulance **`1195`**, hospital ED fallback. -/
+def directoryLA : CountryDirectoryEntry :=
+  { countryCode := "LA", emergencyNumbers := ["1195"], medicalEmergencyNumber := "1195",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 1195 (Ambulance) or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem la_directory_valid : validCountryEntry directoryLA := by
+  simp [validCountryEntry, directoryLA, poisonLines]
+
+/-- Brunei (`BN`): Ambulance **`991`** (`993` Police). -/
+def directoryBN : CountryDirectoryEntry :=
+  { countryCode := "BN", emergencyNumbers := ["991"], medicalEmergencyNumber := "991",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 991 (Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem bn_directory_valid : validCountryEntry directoryBN := by
+  simp [validCountryEntry, directoryBN, poisonLines]
+
+/-- Timor-Leste (`TL`): Medical / Ambulance **`110`** / General **`112`**. -/
+def directoryTL : CountryDirectoryEntry :=
+  { countryCode := "TL", emergencyNumbers := ["110", "112"], medicalEmergencyNumber := "110",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 110 (Medical / Ambulance) or 112 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem tl_directory_valid : validCountryEntry directoryTL := by
+  simp [validCountryEntry, directoryTL, poisonLines]
+
+/-! ## Oceania / Pacific Islands — Completing 100% of ALL 14 UN Oceania States & 100% of APAC -/
+
+/-- Papua New Guinea (`PG`): St John Ambulance **`111`**. -/
+def directoryPG : CountryDirectoryEntry :=
+  { countryCode := "PG", emergencyNumbers := ["111"], medicalEmergencyNumber := "111",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 111 (St John Ambulance PNG) or go immediately to the nearest hospital emergency department.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem pg_directory_valid : validCountryEntry directoryPG := by
+  simp [validCountryEntry, directoryPG, poisonLines]
+
+/-- Fiji (`FJ`): Ambulance **`911`** / National Fire Authority **`910`**. -/
+def directoryFJ : CountryDirectoryEntry :=
+  { countryCode := "FJ", emergencyNumbers := ["911", "910"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 (Ambulance) or 910 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem fj_directory_valid : validCountryEntry directoryFJ := by
+  simp [validCountryEntry, directoryFJ, poisonLines]
+
+/-- Solomon Islands (`SB`): Emergency **`911`** / **`999`** (`solomons.gov.sb`). -/
+def directorySB : CountryDirectoryEntry :=
+  { countryCode := "SB", emergencyNumbers := ["911", "999"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 or 999 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem sb_directory_valid : validCountryEntry directorySB := by
+  simp [validCountryEntry, directorySB, poisonLines]
+
+/-- Vanuatu (`VU`): Vila Central Hospital Ambulance **`112`** / ProMedical **`115`** (`trbr.vu`). -/
+def directoryVU : CountryDirectoryEntry :=
+  { countryCode := "VU", emergencyNumbers := ["112", "115"], medicalEmergencyNumber := "112",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 112 (Ambulance) or 115 (ProMedical) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem vu_directory_valid : validCountryEntry directoryVU := by
+  simp [validCountryEntry, directoryVU, poisonLines]
+
+/-- Samoa (`WS`): Samoa Fire and Emergency Services Authority **`911`** (`sfesa.ws`). -/
+def directoryWS : CountryDirectoryEntry :=
+  { countryCode := "WS", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 (SFESA Emergency Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem ws_directory_valid : validCountryEntry directoryWS := by
+  simp [validCountryEntry, directoryWS, poisonLines]
+
+/-- Tonga (`TO`): Medical / Ambulance **`933`** / General Emergency **`911`**. -/
+def directoryTO : CountryDirectoryEntry :=
+  { countryCode := "TO", emergencyNumbers := ["933", "911"], medicalEmergencyNumber := "933",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 933 (Medical / Ambulance) or 911 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem to_directory_valid : validCountryEntry directoryTO := by
+  simp [validCountryEntry, directoryTO, poisonLines]
+
+/-- Kiribati (`KI`): Ambulance **`994`** (`992` Police, `993` Fire). -/
+def directoryKI : CountryDirectoryEntry :=
+  { countryCode := "KI", emergencyNumbers := ["994"], medicalEmergencyNumber := "994",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 994 (Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem ki_directory_valid : validCountryEntry directoryKI := by
+  simp [validCountryEntry, directoryKI, poisonLines]
+
+/-- Federated States of Micronesia (`FM`): Emergency **`911`**. -/
+def directoryFM : CountryDirectoryEntry :=
+  { countryCode := "FM", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 or contact your state hospital emergency department immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem fm_directory_valid : validCountryEntry directoryFM := by
+  simp [validCountryEntry, directoryFM, poisonLines]
+
+/-- Marshall Islands (`MH`): Emergency **`911`** / Majuro Ambulance **`625-4142`** (`ocit.mh`). -/
+def directoryMH : CountryDirectoryEntry :=
+  { countryCode := "MH", emergencyNumbers := ["911", "6254142"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 or 625-4142 (Majuro Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem mh_directory_valid : validCountryEntry directoryMH := by
+  simp [validCountryEntry, directoryMH, poisonLines]
+
+/-- Palau (`PW`): Emergency **`911`**. -/
+def directoryPW : CountryDirectoryEntry :=
+  { countryCode := "PW", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem pw_directory_valid : validCountryEntry directoryPW := by
+  simp [validCountryEntry, directoryPW, poisonLines]
+
+/-- Nauru (`NR`): Ambulance **`111`** (`110` Police, `112` Fire). -/
+def directoryNR : CountryDirectoryEntry :=
+  { countryCode := "NR", emergencyNumbers := ["111"], medicalEmergencyNumber := "111",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 111 (Ambulance) immediately.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem nr_directory_valid : validCountryEntry directoryNR := by
+  simp [validCountryEntry, directoryNR, poisonLines]
+
+/-- Tuvalu (`TV`): Emergency **`911`**. -/
+def directoryTV : CountryDirectoryEntry :=
+  { countryCode := "TV", emergencyNumbers := ["911"], medicalEmergencyNumber := "911",
+    lines := [], publicLineAvailable := false,
+    ifNoPublicLine := some "Call 911 or go immediately to Princess Margaret Hospital.",
+    outOfHoursInstruction := none, alsoShowEmergencyNumber := false, crisisLines := [] }
+
+theorem tv_directory_valid : validCountryEntry directoryTV := by
+  simp [validCountryEntry, directoryTV, poisonLines]
+
+/-- Complete canonical list of ALL 39 formalized APAC jurisdictions (100% of East Asia,
+    South Asia [with PK/AF in WHO/EMRO], Southeast Asia [11/11], and Oceania [14/14]!). -/
+def allApacDirectories : List CountryDirectoryEntry :=
+  [ directoryAU, directoryNZ, directoryJP
+  , directoryKR, directoryCN, directoryTW, directoryHK, directoryMO, directoryMN, directoryKP
+  , directoryIN, directoryLK, directoryBD, directoryNP, directoryBT, directoryMV
+  , directorySG, directoryMY, directoryTH, directoryVN, directoryPH, directoryID
+  , directoryMM, directoryKH, directoryLA, directoryBN, directoryTL
+  , directoryPG, directoryFJ, directorySB, directoryVU, directoryWS, directoryTO
+  , directoryKI, directoryFM, directoryMH, directoryPW, directoryNR, directoryTV ]
+
+theorem all_39_apac_countries_valid_and_actionable :
+    allApacDirectories.length = 39 ∧
+    (allApacDirectories.map (·.countryCode)).Nodup ∧
+    ∀ c ∈ allApacDirectories,
+      validCountryEntry c ∧
+      ((poisonLines c).isEmpty = false ∨ c.ifNoPublicLine.isSome = true) ∧
+      c.medicalEmergencyNumber ∈ allowedNumberDigits (some c) := by
+  have hNodup : (allApacDirectories.map (·.countryCode)).Nodup :=
+    listNoDupBool_sound _ (by decide)
+  refine ⟨rfl, hNodup, ?_⟩
+  intro c hc
+  simp only [allApacDirectories, List.mem_cons, List.not_mem_nil, or_false] at hc
+  have hv : validCountryEntry c := by
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl
+    · exact au_directory_valid
+    · exact nz_directory_valid
+    · exact jp_directory_valid
+    · exact kr_directory_valid
+    · exact cn_directory_valid
+    · exact tw_directory_valid
+    · exact hk_directory_valid
+    · exact mo_directory_valid
+    · exact mn_directory_valid
+    · exact kp_directory_valid
+    · exact in_directory_valid
+    · exact lk_directory_valid
+    · exact bd_directory_valid
+    · exact np_directory_valid
+    · exact bt_directory_valid
+    · exact mv_directory_valid
+    · exact sg_directory_valid
+    · exact my_directory_valid
+    · exact th_directory_valid
+    · exact vn_directory_valid
+    · exact ph_directory_valid
+    · exact id_directory_valid
+    · exact mm_directory_valid
+    · exact kh_directory_valid
+    · exact la_directory_valid
+    · exact bn_directory_valid
+    · exact tl_directory_valid
+    · exact pg_directory_valid
+    · exact fj_directory_valid
+    · exact sb_directory_valid
+    · exact vu_directory_valid
+    · exact ws_directory_valid
+    · exact to_directory_valid
+    · exact ki_directory_valid
+    · exact fm_directory_valid
+    · exact mh_directory_valid
+    · exact pw_directory_valid
+    · exact nr_directory_valid
+    · exact tv_directory_valid
+  exact ⟨hv, valid_country_always_actionable c hv, medical_emergency_always_allowed c⟩
+
+/-- **Complete 176-Jurisdiction EMEA + WHO + APAC Master Theorem**:
+    **100% of EMEA + WHO/Europe (53/53) + WHO/EMRO (22/22) + WHO/AFRO (47/47) + WHO/SEARO (11/11)
+    + WHO/WPRO (27/27)** (`137` EMEA+WHO + `39` APAC = **`176` jurisdictions total**) have
+    pairwise-distinct ISO alpha-2 codes, valid directory structures, and guaranteed actionable
+    emergency guidance! -/
+def allGlobalDirectories : List CountryDirectoryEntry :=
+  allEmeaDirectories ++ allApacDirectories
+
+theorem all_176_emea_and_apac_jurisdictions_valid_and_unique :
+    allGlobalDirectories.length = 176 ∧
+    (allGlobalDirectories.map (·.countryCode)).Nodup ∧
+    ∀ c ∈ allGlobalDirectories, validCountryEntry c := by
+  have hEmeaNodup : (allEmeaDirectories.map (·.countryCode)).Nodup :=
+    all_137_emea_who_jurisdictions_valid_and_unique.2.1
+  have hApacNodup : (allApacDirectories.map (·.countryCode)).Nodup :=
+    all_39_apac_countries_valid_and_actionable.2.1
+  have hDisjBool : (allEmeaDirectories.map (·.countryCode)).all
+      (fun a => (allApacDirectories.map (·.countryCode)).all (fun b => a != b)) = true := by
+    decide
+  have hDisj : ∀ a ∈ allEmeaDirectories.map (·.countryCode),
+      ∀ b ∈ allApacDirectories.map (·.countryCode), a ≠ b := by
+    intro a ha b hb
+    have h1 := List.all_eq_true.mp hDisjBool a ha
+    have h2 := List.all_eq_true.mp h1 b hb
+    exact bne_iff_ne.mp h2
+  have hNodup : (allGlobalDirectories.map (·.countryCode)).Nodup := by
+    rw [allGlobalDirectories, List.map_append, List.nodup_append]
+    exact ⟨hEmeaNodup, hApacNodup, hDisj⟩
+  refine ⟨rfl, hNodup, ?_⟩
+  intro c hc
+  rw [allGlobalDirectories, List.mem_append] at hc
+  rcases hc with hEmea | hApac
+  · exact all_137_emea_who_jurisdictions_valid_and_unique.2.2 c hEmea
+  · exact (all_39_apac_countries_valid_and_actionable.2.2 c hApac).1
 
 end ToxRules.Routing

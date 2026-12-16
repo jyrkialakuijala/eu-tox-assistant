@@ -58,7 +58,7 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of **all 117 UN/observer EMEA countries (100% of EMEA**: all 48 Europe + all 20 MENA + all 49 Sub-Saharan Africa [54/54 Africa]; 664 theorems across 119 modules, 56 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of **176 jurisdictions** (**100% of EMEA & APAC** — all 5 Eastern-Hemisphere WHO regions: EURO, EMRO, AFRO, SEARO, WPRO; 864 theorems across 178 modules, 84 languages), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram and PSS, plus `verify_against_json.py`. |
 | [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
 | `tests/` | 195 tests, among them 110 German and English triage scenarios. |
 
@@ -418,20 +418,98 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
   — contrasted with `123` Police vs. Egypt's `123` Ambulance via
   `ls_122_vs_eg_123_ambulance_swap`), **Eswatini** (`977`), **Seychelles**
   (`151`), **Comoros** (`17` / `772-03-73`), and **São Tomé and Príncipe**
-  (`112`) — completing **100% of all 117 UN/observer EMEA sovereign states**
-  (48/48 Europe, 20/20 MENA, 49/49 Sub-Saharan Africa = 54/54 Africa) unified
-  under `all_117_emea_countries_valid_and_unique`, plus **Afrikaans** (`"nog"`),
-  **Arabic** (`"lissa"`/`"mazal"`), **Hebrew** (`"adayin"`), **Turkish**
-  (`"hâlâ"`), **Swahili** (`"bado"`), **Hausa** (`"har yanzu"`), **Amharic**
-  (`"ahunim"`), **Persian/Farsi** (`"hanuz"`), **Wolof** (`"ba tey"`),
-  **Shona** (`"achiri"`), **Ukrainian** (`"shche"`), **Albanian** (`"ende"`),
-  **Georgian** (`"kidev"`), **Macedonian** (`"ushte"`), **Armenian** (`"der"`),
-  **Azerbaijani** (`"hele"`), **Luganda** (`"akyali"`), **Kinyarwanda**
-  (`"aracyari"`), **Setswana** (`"santse"`), **Catalan** (`"encara"`),
-  **Belarusian** (`"yashche"`), **Malagasy** (`"mbola"`), **Chichewa**
-  (`"akali"`), **Russian** (`"eshche"`), **Somali** (`"weli"`), **Tigrinya**
-  (`"gena"`), **Kirundi** (`"aracari"`), **Sesotho** (`"ntse"`), and
-  **siSwati** (`"solo"`) negation safety (**56 languages** total).
+  (`112`) — completing **100% of all 117 UN/observer EMEA sovereign states** —
+  plus transcontinental **Kazakhstan** (`103` / `112`) and **13 EMEA
+  autonomous territories & dependencies**: **Kosovo** (`194` / `112`), **Faroe
+  Islands** (`112` / `1870` / Danish Giftlinjen `+45 82 12 12 12`),
+  **Greenland** (`112`), **Gibraltar** (`999` + GHA `111`), **Jersey**,
+  **Guernsey**, and **Isle of Man** (`999` — formally excluding UK `NHS 111`
+  via `crown_dependencies_exclude_uk_nhs_111`), **Åland Islands** (`112` + HUS),
+  **Svalbard & Jan Mayen** (`113` + Giftinformasjonen), **Réunion** and
+  **Mayotte** (SAMU `15` + cross-ocean **CAPTV Marseille** `+33 4 91 75 25 25`),
+  **Saint Helena** (Ambulance `911` vs. UK `999` via
+  `sh_911_ambulance_vs_gb_999_ambulance`), **Western Sahara** (`15` / `150`),
+  and completing **100% of WHO/Europe (53/53) & WHO/EMRO (22/22)** with
+  **Uzbekistan** (`103` / `112`), **Kyrgyzstan** (`103` / `112`),
+  **Tajikistan** (`103` / `112`), **Turkmenistan** (`103` / `112`),
+  **Afghanistan** (Ambulance `102` — contrasted with CIS/WHO-Europe `103` via
+  `af_102_ambulance_vs_cis_103_ambulance`), and **Pakistan** (Rescue `1122` /
+  Edhi `115`, excluding `15` Police via
+  `pk_1122_115_ambulance_and_15_police_contrast`), unified under
+  `all_137_emea_who_jurisdictions_valid_and_unique`, plus **Afrikaans**
+  (`"nog"`), **Arabic** (`"lissa"`/`"mazal"`), **Hebrew** (`"adayin"`),
+  **Turkish** (`"hâlâ"`), **Swahili** (`"bado"`), **Hausa** (`"har yanzu"`),
+  **Amharic** (`"ahunim"`), **Persian/Farsi** (`"hanuz"`), **Wolof** (`"ba
+  tey"`), **Shona** (`"achiri"`), **Ukrainian** (`"shche"`), **Albanian**
+  (`"ende"`), **Georgian** (`"kidev"`), **Macedonian** (`"ushte"`),
+  **Armenian** (`"der"`), **Azerbaijani** (`"hele"`), **Luganda** (`"akyali"`),
+  **Kinyarwanda** (`"aracyari"`), **Setswana** (`"santse"`), **Catalan**
+  (`"encara"`), **Belarusian** (`"yashche"`), **Malagasy** (`"mbola"`),
+  **Chichewa** (`"akali"`), **Russian** (`"eshche"`), **Somali** (`"weli"`),
+  **Tigrinya** (`"gena"`), **Kirundi** (`"aracari"`), **Sesotho** (`"ntse"`),
+  **siSwati** (`"solo"`), **Kazakh** (`"ali"`), **Faroese** (`"enn"`),
+  **Greenlandic** (`"suli"`), **Manx** (`"foast"`), **Uzbek** (`"hali"`),
+  **Kyrgyz** (`"dagy"`), **Tajik** (`"hanuz"`), **Turkmen** (`"heniz"`), and
+  **Urdu** (`"abhi"`) negation safety.
+- **Asia-Pacific (`39` APAC jurisdictions — 100% of East Asia, South Asia,
+  Southeast Asia & Oceania)**, unified with EMEA under
+  `all_39_apac_countries_valid_and_actionable` and
+  `all_176_emea_and_apac_jurisdictions_valid_and_unique`:
+  - **Australia (`AU`) & New Zealand (`NZ`)**: Australia Poisons `13 11 26` /
+    Triple Zero `000` / Lifeline `13 11 14` (**ANZCOR 9.4.8** mandatory PIT for
+    snakes, funnel-web spiders, blue-ringed octopus & cone shells vs. strict
+    redback PIT ban — formally contrasted with African/Mediterranean viper bans
+    via `au_pib_opposite_of_african_viper_ban`; **ANZCOR 9.4.5** mutually
+    exclusive box-jellyfish vinegar vs. bluebottle `45 °C` hot water; **Chiew
+    et al. MJA 2020** 2-bag 20 h NAC `300 mg/kg` / `110 kg` cap, massive
+    overdose doubled Bag 2 `400 mg/kg`, immediate empirical MR paracetamol NAC);
+    New Zealand `0800 764 766` (TOXINZ) / Emergency `111` (contrasted with UK
+    non-emergency `111`) / `1737`, katipō & redback latrodectism, tutin
+    (*Coriaria* honey), 1080 (sodium fluoroacetate), and **Te Reo Māori**
+    (`"tonu"`).
+  - **East Asia (`JP`, `KR`, `CN`, `TW`, `HK`, `MO`, `MN`, `KP`)**: **Japan**
+    (`119`, JPIC Osaka 24/7 `072-727-2499`, Tsukuba `09:00–21:00` `029-852-9999`,
+    tobacco line `072-726-9922`, heat-stable fugu TTX, *Mamushi*/*Habu* pit
+    vipers opposing Australian PIT, paediatric tobacco rules), **South Korea**
+    (`119`, SeoulPCC `1855-2221` `09:00–17:00`), **China** (`120`, China CDC
+    NPCC `010-83132345`, tetramine rodenticide seizures & paraquat), **Taiwan**
+    (`119`, PCC-Taiwan `02-2871-7121` 24/7, 6 venomous snakes), **Hong Kong**
+    (`999`, HKPIC clinicians-only boundary, herbal aconite *Chuanwu*/*Caowu*
+    cardiotoxicity), **Macao** (`999`), **Mongolia** (`103`, winter CO high-flow
+    oxygen contrasted with paraquat oxygen avoidance), and **North Korea**
+    (`119`), plus **Japanese** (`"mada"`), **Korean** (`"ajik"`), and
+    **Mandarin** (`"hai"`).
+  - **South Asia (`IN`, `LK`, `BD`, `NP`, `BT`, `MV`; plus `PK`/`AF` in
+    WHO/EMRO)**: **India** (`108` / `112`, AIIMS NPIC 24/7 `1800-116-117`, "Big
+    Four" snakebite + 20WBCT, *Celphos* AlP NO-WATER, yellow oleander cardiac
+    glycoside), **Sri Lanka** (Suwa Seriya `1990`, Colombo NPIC `011-2686143`,
+    *Hypnale* hump-nosed viper non-response to Indian polyvalent ASV),
+    **Bangladesh** (`999` / `16263`), **Nepal** (`102`), **Bhutan** (`112`),
+    and **Maldives** (`102`, excluding `119` Police), plus **Hindi** (`"abhi"`),
+    **Tamil** (`"innum"`), **Sinhala** (`"thama"`), **Bengali** (`"ekhono"`),
+    and **Nepali** (`"ajhai"`).
+  - **Southeast Asia (`SG`, `MY`, `TH`, `VN`, `PH`, `ID`, `MM`, `KH`, `LA`,
+    `BN`, `TL` — 100% of ASEAN + Timor-Leste)**: **Singapore** (SCDF `995`
+    excluding `999` Police via `sg_995_ambulance_while_999_is_police`),
+    **Malaysia** (`999`, USM Pusat Racun Negara `1-800-88-8099`), **Thailand**
+    (`1669`, Ramathibodi `1367` 24/7), **Vietnam** (`115`, Bach Mai PCC Hanoi
+    `+84 243 869 7501`), **Philippines** (`911`, UP-PGH NPMCC `02-8524-1078`),
+    **Indonesia** (`119`/`112`, BPOM SIKerNas `1500 533`, *Oplosan* adulterated
+    methanol), **Myanmar** (`192`, *Daboia siamensis*), **Cambodia** (`119`),
+    **Laos** (`1195`), **Brunei** (`991`), and **Timor-Leste** (`110`/`112`),
+    plus **Malay/Indonesian** (`"masih"`), **Thai** (`"yang"`), **Vietnamese**
+    (`"van"`), **Tagalog** (`"pa"`), **Khmer** (`"nov"`), **Lao** (`"nyang"`),
+    and **Tetum** (`"sei"`).
+  - **Oceania / Pacific Islands (`PG`, `FJ`, `SB`, `VU`, `WS`, `TO`, `KI`,
+    `FM`, `MH`, `PW`, `NR`, `TV` — 100% of all 14 UN Oceania states)**: **Papua
+    New Guinea** (St John `111`, Papuan taipan PIT), **Fiji** (`911`/`910`,
+    heat-stable Pacific ciguatera reef-fish poisoning), **Solomon Islands**
+    (`911`/`999`), **Vanuatu** (`112`/`115`), **Samoa** (`911`, paraquat
+    oxygen avoidance), **Tonga** (`933`/`911`), **Kiribati** (`994`),
+    **Micronesia** (`911`), **Marshall Islands** (`911`/`625-4142`), **Palau**
+    (`911`), **Nauru** (`111`), and **Tuvalu** (`911`), plus **Tok Pisin**
+    (`"yet"`), **Fijian** (`"se"`), and **Samoan** (`"pea"`) (**84 languages**
+    total).
 
 ```sh
 # Build and kernel-check all Lean proofs
