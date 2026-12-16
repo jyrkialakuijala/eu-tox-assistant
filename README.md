@@ -61,7 +61,7 @@ urgency:
 | `lean/` | Lean 4 formalization (`ToxRules`) of **198 jurisdictions** (`137` EMEA+WHO + `39` APAC + `22` AMER [`US`, `CA`, and all `20` sovereign Latin American countries]; **949 theorems** across 202 files, **87 languages**), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram, PSS, the AI-chatbot `DecisionEngine`, native `toxrules-cli` binary, and `verify_against_json.py`. |
 | `tool/` | **AI Chatbot Proof-Carrying Tool Layer** for Gemini, Claude, Grok, and ChatGPT: MCP `stdio` servers (`mcp_server.js` / `mcp_server.py`), per-case Lean 4 kernel proof compilers (`lean_verifier.js` / `lean_verifier.py`), and provider function-calling schemas (`chatbot_schemas.json`). |
 | [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md) | Scoping & architecture spec for embedding the probing + Lean 4-compiled decision tool inside Gemini, Claude, Grok, and ChatGPT (`call_ambulance`, `go_to_emergency_dept`, `call_poison_center`, 7-gate `monitor_at_home`, `probe_and_advise`). |
-| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 11-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs*. |
+| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 12-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs* (covering 198 jurisdictions and live AI-chatbot Lean 4 proof certification). |
 | `tests/` | JS & Python test suites covering triage, science, routing, MCP stdio protocol, and live per-case Lean 4 kernel proof certification. |
 
 ## AI Chatbot Integration (Gemini, Claude, Grok, ChatGPT)
