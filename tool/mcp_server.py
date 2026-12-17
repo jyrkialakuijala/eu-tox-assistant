@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (Python 3).
+"""Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (Phase 0 Hardened).
 
-Exposes the formally verified 198-jurisdiction Lean 4 `ToxRules` decision & per-case proof
-compiler to AI chatbots (Gemini, Claude, Grok, ChatGPT MCP hosts).
+Exposes 4 tools to AI chatbots (Gemini, Claude, Grok, ChatGPT MCP hosts):
+  1. `tox_evaluate_case`          — Evaluate & probe a poisoning case (`signpost_only` default)
+  2. `tox_compile_case_proof`     — Live Lean 4 kernel rule-conformance proof compilation
+  3. `tox_validate_chatbot_reply` — Deterministic < 5 ms negation-aware post-response validator
+  4. `tox_lookup_jurisdiction`    — Query any of the 198 verified jurisdictions + tier metadata
 """
 
 from __future__ import annotations
@@ -14,27 +17,41 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lean_verifier import (  # noqa: E402
     HAZARD_MAP,
+    POLICY_MODE_MAP,
     RED_FLAG_MAP,
     evaluate_case_with_lean,
     lookup_jurisdiction_with_lean,
 )
+from reply_validator import validate_chatbot_reply  # noqa: E402
 
 CASE_INPUT_SCHEMA = {
     "type": "object",
     "properties": {
+        "policy_mode": {
+            "type": "string",
+            "enum": list(POLICY_MODE_MAP),
+            "default": "signpost_only",
+            "description": "'signpost_only' (default, disables monitor_at_home) or 'clinical_home_clearance' (regulated opt-in only).",
+        },
         "country_code": {"type": ["string", "null"]},
         "active_red_flags": {"type": "array", "items": {"type": "string", "enum": list(RED_FLAG_MAP)}},
         "intentional_self_harm": {"type": "boolean"},
         "has_any_symptoms": {"type": ["boolean", "null"]},
         "hazard": {"type": "string", "enum": list(HAZARD_MAP)},
         "max_possible_dose_mg": {"type": ["integer", "null"], "minimum": 0},
+        "dose_is_confirmed_upper_bound": {"type": ["boolean", "null"]},
         "min_patient_weight_kg": {"type": ["integer", "null"], "minimum": 1},
         "patient_age_months": {"type": ["integer", "null"], "minimum": 0},
         "hours_since_exposure": {"type": ["integer", "null"], "minimum": 0},
+        "is_single_acute_not_staggered": {"type": ["boolean", "null"]},
+        "no_prior_paracetamol_24h": {"type": ["boolean", "null"]},
+        "no_co_ingestants": {"type": ["boolean", "null"]},
+        "no_hepatotoxicity_risk_factors": {"type": ["boolean", "null"]},
+        "no_choking_or_airway_hazard": {"type": ["boolean", "null"]},
         "can_swallow_safely": {"type": ["boolean", "null"]},
         "spo2_percent": {"type": ["integer", "null"], "minimum": 0, "maximum": 100},
         "local_minute_of_day": {"type": ["integer", "null"], "minimum": 0, "maximum": 1439},
-        "is_australian_or_png_elapid": {"type": "boolean"},
+        "is_australian_or_png_elapid": {"type": ["boolean", "null"]},
         "is_box_jellyfish": {"type": "boolean"},
         "qrs_widened": {"type": "boolean"},
         "certify_with_lean_kernel": {"type": "boolean"},
@@ -47,22 +64,39 @@ TOOLS = [
         "name": "tox_evaluate_case",
         "description": (
             "Evaluate & probe a poisoning case against the formally verified 198-jurisdiction Lean 4 "
-            "ToxRules database. Returns call_ambulance, go_to_emergency_dept, call_poison_center, "
-            "monitor_at_home, or probe_and_advise with verified phone numbers and forbidden actions."
+            "ToxRules database (default policy_mode='signpost_only'). Splits lay_first_aid_actions "
+            "from clinician_handoff_alerts and auto-derives regional snakebite defaults from country_code."
         ),
         "inputSchema": CASE_INPUT_SCHEMA,
     },
     {
         "name": "tox_compile_case_proof",
         "description": (
-            "Synthesize a per-case Lean 4 theorem, compile it live with the Lean 4 kernel against the "
-            "precompiled ToxRules .olean database, audit #print axioms, and return the kernel certificate."
+            "Synthesize a per-case Lean 4 rule-conformance theorem, compile it live with the Lean 4 "
+            "kernel against the precompiled ToxRules .olean database, and audit #print axioms."
         ),
         "inputSchema": CASE_INPUT_SCHEMA,
     },
     {
+        "name": "tox_validate_chatbot_reply",
+        "description": (
+            "Deterministically validate a drafted natural-language chatbot reply against a CertifiedAdvice "
+            "verdict (< 5 ms): enforces verified phone-number allowlist, clause-bounded negation-aware "
+            "forbidden-action checks, disposition floor lock, and lay-vs-clinician boundary."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "certified_advice": {"type": "object"},
+                "draft_reply": {"type": "string"},
+                "audience": {"type": "string", "enum": ["lay", "clinician"], "default": "lay"},
+            },
+            "required": ["certified_advice", "draft_reply"],
+        },
+    },
+    {
         "name": "tox_lookup_jurisdiction",
-        "description": "Look up verified emergency, poison-center, and crisis numbers for any of 198 jurisdictions.",
+        "description": "Look up verified emergency, poison-center, crisis numbers, and Tier-1/Tier-2 status for any of 198 jurisdictions.",
         "inputSchema": {
             "type": "object",
             "properties": {"country_code": {"type": "string"}},
@@ -89,7 +123,7 @@ def handle_request(req: dict) -> None:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "toxrules-lean4-mcp", "version": "0.2.0"},
+                "serverInfo": {"name": "toxrules-lean4-mcp", "version": "0.3.0"},
             },
         })
         return
@@ -106,6 +140,12 @@ def handle_request(req: dict) -> None:
                 res = evaluate_case_with_lean(args, certify=bool(args.get("certify_with_lean_kernel", False)))
             elif name == "tox_compile_case_proof":
                 res = evaluate_case_with_lean(args, certify=True)
+            elif name == "tox_validate_chatbot_reply":
+                res = validate_chatbot_reply(
+                    args.get("certified_advice") or {},
+                    args.get("draft_reply") or "",
+                    audience=str(args.get("audience") or "lay"),
+                )
             elif name == "tox_lookup_jurisdiction":
                 res = lookup_jurisdiction_with_lean(args.get("country_code", ""))
             else:

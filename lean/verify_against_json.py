@@ -920,12 +920,17 @@ def verify_amer() -> int:
         ("Bolivia.lean", "bo_routing_and_clinical_invariants"),
         ("Venezuela.lean", "ve_routing_and_clinical_invariants"),
         ("DecisionEngine.lean", "red_flag_always_calls_ambulance"),
+        ("DecisionEngine.lean", "signpostOnly_never_returns_monitorAtHome"),
         ("DecisionEngine.lean", "monitorAtHome_requires_all_safety_gates"),
         ("DecisionEngine.lean", "monitorAtHome_paracetamol_strictly_subtoxic"),
+        ("DecisionEngine.lean", "monitorAtHome_benign_requires_no_choking"),
         ("DecisionEngine.lean", "callPoisonCenter_never_dead_end"),
         ("DecisionEngine.lean", "all_emitted_numbers_in_verified_allowlist"),
+        ("DecisionEngine.lean", "lay_actions_never_contain_hospital_drug_orders"),
+        ("DecisionEngine.lean", "au_and_pg_snakebite_auto_derive_pit"),
         ("DecisionEngine.lean", "clinical_contraindication_guarantees"),
         ("DecisionEngine.lean", "decideCase_always_valid_certificate"),
+        ("NegationCore.lean", "word_outside_negators_never_negates"),
     ]
     for fname, thm in amer_theorems:
         check(f"theorem {thm}" in read_lean(fname), f"{fname} missing theorem {thm}")

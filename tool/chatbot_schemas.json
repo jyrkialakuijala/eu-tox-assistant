@@ -1,12 +1,12 @@
 {
-  "schema_version": "1.0.0",
-  "description": "Drop-in tool declarations and system prompt contract for integrating the Lean 4 ToxRules proof-carrying toxicology engine into Google Gemini, Anthropic Claude, OpenAI ChatGPT, and xAI Grok.",
-  "system_prompt_contract": "For ANY suspected poisoning, overdose, bite, sting, or toxic exposure, you MUST call `tox_evaluate_case` (or `tox_compile_case_proof` for kernel-certified proof output) BEFORE giving clinical triage advice. NEVER downgrade the returned `disposition` (`call_ambulance` > `go_to_emergency_dept` > `call_poison_center` > `probe_and_advise` > `monitor_at_home`). NEVER cite any telephone number outside `chatbot_contract.allowed_phone_numbers_only`. ALWAYS obey every item in `forbidden_actions` and include `return_precautions`. If `disposition` is `probe_and_advise`, ask ONLY the concise questions listed in `probe_questions` while still displaying the verified emergency/poison-center phone numbers.",
+  "schema_version": "2.0.0",
+  "description": "Phase 0 hardened drop-in tool declarations and system prompt contract for Google Gemini, Anthropic Claude, OpenAI ChatGPT, and xAI Grok.",
+  "system_prompt_contract": "For ANY suspected poisoning, overdose, bite, sting, or toxic exposure, call `tox_evaluate_case` (default policy_mode='signpost_only') BEFORE giving clinical triage advice, and call `tox_validate_chatbot_reply` on your drafted reply before showing it to the user. NEVER downgrade `disposition`. NEVER cite any telephone number outside `chatbot_contract.allowed_phone_numbers_only`. Present ONLY `lay_first_aid_actions` to lay callers (place `clinician_handoff_alerts` inside a separate 'For the Poison Centre / ER Clinician' section). Describe Lean verification honestly as rule-conformance verification, NEVER 'proven clinically safe'.",
   "mcp_config_example": {
     "mcpServers": {
       "toxrules-lean4": {
-        "command": "node",
-        "args": ["tool/mcp_server.js"]
+        "command": "python3",
+        "args": ["tool/mcp_server.py"]
       }
     }
   },
@@ -15,11 +15,12 @@
       "type": "function",
       "function": {
         "name": "tox_evaluate_case",
-        "description": "Evaluate and probe a poisoning/toxicology case using the formally verified 198-jurisdiction Lean 4 ToxRules database. Optionally compiles a per-case Lean 4 proof certificate (`certify_with_lean_kernel: true`). Returns call_ambulance, go_to_emergency_dept, call_poison_center, monitor_at_home, or probe_and_advise.",
+        "description": "Evaluate and probe a poisoning case against the formally verified 198-jurisdiction Lean 4 ToxRules database (policy_mode defaults to 'signpost_only'). Splits lay_first_aid_actions from clinician_handoff_alerts and auto-derives regional snakebite PIT defaults from country_code.",
         "parameters": {
           "type": "object",
           "properties": {
-            "country_code": { "type": ["string", "null"], "description": "ISO alpha-2 code (e.g. 'FI', 'US', 'CA', 'AU', 'BR', 'JP', 'IN') or null if unknown." },
+            "policy_mode": { "type": "string", "enum": ["signpost_only", "clinical_home_clearance"], "default": "signpost_only" },
+            "country_code": { "type": ["string", "null"] },
             "active_red_flags": {
               "type": "array",
               "items": {
@@ -41,13 +42,19 @@
               ]
             },
             "max_possible_dose_mg": { "type": ["integer", "null"], "minimum": 0 },
+            "dose_is_confirmed_upper_bound": { "type": ["boolean", "null"] },
             "min_patient_weight_kg": { "type": ["integer", "null"], "minimum": 1 },
             "patient_age_months": { "type": ["integer", "null"], "minimum": 0 },
             "hours_since_exposure": { "type": ["integer", "null"], "minimum": 0 },
+            "is_single_acute_not_staggered": { "type": ["boolean", "null"] },
+            "no_prior_paracetamol_24h": { "type": ["boolean", "null"] },
+            "no_co_ingestants": { "type": ["boolean", "null"] },
+            "no_hepatotoxicity_risk_factors": { "type": ["boolean", "null"] },
+            "no_choking_or_airway_hazard": { "type": ["boolean", "null"] },
             "can_swallow_safely": { "type": ["boolean", "null"] },
             "spo2_percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
             "local_minute_of_day": { "type": ["integer", "null"], "minimum": 0, "maximum": 1439 },
-            "is_australian_or_png_elapid": { "type": "boolean" },
+            "is_australian_or_png_elapid": { "type": ["boolean", "null"] },
             "is_box_jellyfish": { "type": "boolean" },
             "qrs_widened": { "type": "boolean" },
             "certify_with_lean_kernel": { "type": "boolean" }
@@ -55,24 +62,47 @@
           "required": ["hazard"]
         }
       }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "tox_validate_chatbot_reply",
+        "description": "Deterministically validate a drafted chatbot reply against CertifiedAdvice (< 5 ms): blocks unverified phone numbers, clause-bounded affirmative forbidden actions, disposition downgrades, and lay ICU drug orders.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "certified_advice": { "type": "object" },
+            "draft_reply": { "type": "string" },
+            "audience": { "type": "string", "enum": ["lay", "clinician"], "default": "lay" }
+          },
+          "required": ["certified_advice", "draft_reply"]
+        }
+      }
     }
   ],
   "gemini_function_declarations": [
     {
       "name": "tox_evaluate_case",
-      "description": "Evaluate and probe a poisoning/toxicology case using the formally verified 198-jurisdiction Lean 4 ToxRules database (with optional per-case Lean 4 kernel proof compilation). Returns call_ambulance, go_to_emergency_dept, call_poison_center, monitor_at_home, or probe_and_advise.",
+      "description": "Evaluate and probe a poisoning case against the verified 198-jurisdiction Lean 4 ToxRules database (default policy_mode='signpost_only').",
       "parameters": {
         "type": "OBJECT",
         "properties": {
-          "country_code": { "type": "STRING", "description": "ISO alpha-2 code (e.g. 'FI', 'US', 'AU', 'BR'). Omit if unknown." },
+          "policy_mode": { "type": "STRING" },
+          "country_code": { "type": "STRING" },
           "active_red_flags": { "type": "ARRAY", "items": { "type": "STRING" } },
           "intentional_self_harm": { "type": "BOOLEAN" },
           "has_any_symptoms": { "type": "BOOLEAN" },
-          "hazard": { "type": "STRING", "description": "Closed enum hazard class (default 'unknown_substance')." },
+          "hazard": { "type": "STRING" },
           "max_possible_dose_mg": { "type": "INTEGER" },
+          "dose_is_confirmed_upper_bound": { "type": "BOOLEAN" },
           "min_patient_weight_kg": { "type": "INTEGER" },
           "patient_age_months": { "type": "INTEGER" },
           "hours_since_exposure": { "type": "INTEGER" },
+          "is_single_acute_not_staggered": { "type": "BOOLEAN" },
+          "no_prior_paracetamol_24h": { "type": "BOOLEAN" },
+          "no_co_ingestants": { "type": "BOOLEAN" },
+          "no_hepatotoxicity_risk_factors": { "type": "BOOLEAN" },
+          "no_choking_or_airway_hazard": { "type": "BOOLEAN" },
           "can_swallow_safely": { "type": "BOOLEAN" },
           "spo2_percent": { "type": "INTEGER" },
           "local_minute_of_day": { "type": "INTEGER" },
@@ -83,33 +113,66 @@
         },
         "required": ["hazard"]
       }
+    },
+    {
+      "name": "tox_validate_chatbot_reply",
+      "description": "Deterministically validate a drafted chatbot reply against CertifiedAdvice (< 5 ms).",
+      "parameters": {
+        "type": "OBJECT",
+        "properties": {
+          "certified_advice": { "type": "OBJECT" },
+          "draft_reply": { "type": "STRING" },
+          "audience": { "type": "STRING" }
+        },
+        "required": ["certified_advice", "draft_reply"]
+      }
     }
   ],
   "claude_tools": [
     {
       "name": "tox_evaluate_case",
-      "description": "Evaluate and probe a poisoning/toxicology case using the formally verified 198-jurisdiction Lean 4 ToxRules database (with optional per-case Lean 4 kernel proof compilation). Returns call_ambulance, go_to_emergency_dept, call_poison_center, monitor_at_home, or probe_and_advise.",
+      "description": "Evaluate and probe a poisoning case against the verified 198-jurisdiction Lean 4 ToxRules database (default policy_mode='signpost_only').",
       "input_schema": {
         "type": "object",
         "properties": {
+          "policy_mode": { "type": "string", "enum": ["signpost_only", "clinical_home_clearance"] },
           "country_code": { "type": ["string", "null"] },
           "active_red_flags": { "type": "array", "items": { "type": "string" } },
           "intentional_self_harm": { "type": "boolean" },
           "has_any_symptoms": { "type": ["boolean", "null"] },
           "hazard": { "type": "string" },
           "max_possible_dose_mg": { "type": ["integer", "null"] },
+          "dose_is_confirmed_upper_bound": { "type": ["boolean", "null"] },
           "min_patient_weight_kg": { "type": ["integer", "null"] },
           "patient_age_months": { "type": ["integer", "null"] },
           "hours_since_exposure": { "type": ["integer", "null"] },
+          "is_single_acute_not_staggered": { "type": ["boolean", "null"] },
+          "no_prior_paracetamol_24h": { "type": ["boolean", "null"] },
+          "no_co_ingestants": { "type": ["boolean", "null"] },
+          "no_hepatotoxicity_risk_factors": { "type": ["boolean", "null"] },
+          "no_choking_or_airway_hazard": { "type": ["boolean", "null"] },
           "can_swallow_safely": { "type": ["boolean", "null"] },
           "spo2_percent": { "type": ["integer", "null"] },
           "local_minute_of_day": { "type": ["integer", "null"] },
-          "is_australian_or_png_elapid": { "type": "boolean" },
+          "is_australian_or_png_elapid": { "type": ["boolean", "null"] },
           "is_box_jellyfish": { "type": "boolean" },
           "qrs_widened": { "type": "boolean" },
           "certify_with_lean_kernel": { "type": "boolean" }
         },
         "required": ["hazard"]
+      }
+    },
+    {
+      "name": "tox_validate_chatbot_reply",
+      "description": "Deterministically validate a drafted chatbot reply against CertifiedAdvice (< 5 ms).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "certified_advice": { "type": "object" },
+          "draft_reply": { "type": "string" },
+          "audience": { "type": "string", "enum": ["lay", "clinician"] }
+        },
+        "required": ["certified_advice", "draft_reply"]
       }
     }
   ]

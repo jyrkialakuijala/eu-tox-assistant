@@ -2,6 +2,7 @@ import ToxRules.Basic
 import ToxRules.Routing
 import ToxRules.Triage
 import ToxRules.Canada
+import ToxRules.NegationCore
 
 /-!
 # Haitian Clinical Emergency Toxicology Rules (`HT` — Ambulance `116` / `118`)
@@ -9,22 +10,22 @@ import ToxRules.Canada
 Formalizes Haitian emergency toxicology protocols:
 1. **Routing**: Ambulance **`116`** / **`118`** (excluding **`114`** Police!).
 2. **Methanol-Adulterated *Kléren* (*Clerén*)**: Immediate emergency transfer & ADH blockade.
-3. **Haitian Creole Negation Safety (Language #85)**:
-   - `"toujou"` (`still`) is NEVER a negation marker (unlike Haitian Creole `"pa"` / `"poko"`).
+3. **Haitian Creole Clause-Bounded Negation Safety (Language #85)**:
+   - `"toujou"` (`still`) NEVER negates in the 3-token clause window (unlike `"pa"` / `"poko"`).
 -/
 
 namespace ToxRules.Haiti
 
 open ToxRules.Routing
 open ToxRules.Canada
+open ToxRules.NegationCore
 
 def haitianCreoleNegationWords : List String := ["pa", "poko", "okenn", "jamè", "janm"]
 
-theorem haitian_creole_toujou_never_negates :
-    "toujou" ∉ haitianCreoleNegationWords ∧
-    "pa" ∈ haitianCreoleNegationWords ∧
-    "poko" ∈ haitianCreoleNegationWords := by
-  decide
+theorem haitian_creole_toujou_never_negates (xs : List String)
+    (hNoNeg : ∀ t ∈ xs, t ∉ haitianCreoleNegationWords) :
+    clauseNegatorIn haitianCreoleNegationWords (xs ++ ["toujou"]) = none :=
+  word_outside_negators_never_negates haitianCreoleNegationWords "toujou" (by decide) xs hNoNeg
 
 theorem ht_routing_and_cleren_methanol_invariants :
     directoryHT.medicalEmergencyNumber = "116" ∧

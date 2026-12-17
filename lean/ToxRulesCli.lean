@@ -2,16 +2,12 @@ import Lean.Data.Json
 import ToxRules.DecisionEngine
 
 /-!
-# `toxrules-cli` — Compiled Lean 4 Toxicology Decision Engine CLI
+# `toxrules-cli` — Compiled Lean 4 Toxicology Decision Engine CLI (Phase 0 Hardened)
 
 Native binary compiled directly from the formally verified `ToxRules.DecisionEngine` module.
-Used by AI chatbot tools (MCP server, Gemini/Claude/Grok/ChatGPT tool handlers, REST API) to:
-1. Evaluate structured JSON `ClinicalCase` payloads via the exact kernel-verified `decideCase`
-   function (`toxrules-cli evaluate` reading JSON from stdin).
-2. Look up any of the 198 verified EMEA+WHO+APAC+AMER jurisdictions (`toxrules-cli lookup <ISO>`).
-3. Emit a canonical JSON response containing the disposition (`call_ambulance`, `go_to_emergency_dept`,
-   `call_poison_center`, `monitor_at_home`, `probe_and_advise`), verified local phone numbers,
-   probing questions, mandatory/forbidden actions, and return precautions.
+Supports `policy_mode` (`signpost_only` default vs. `clinical_home_clearance`), all Phase 0
+paracetamol & choking gates, `lay_first_aid_actions` vs. `clinician_handoff_alerts`, automatic
+regional snakebite PIT derivation, and explicit `jurisdiction_tier` stratification.
 -/
 
 open Lean
@@ -27,14 +23,32 @@ def dispositionToString : Disposition → String
   | .monitorAtHome => "monitor_at_home"
   | .probeAndAdvise => "probe_and_advise"
 
+def policyModeToString : PolicyMode → String
+  | .signpostOnly => "signpost_only"
+  | .clinicalHomeClearance => "clinical_home_clearance"
+
+def parsePolicyMode : String → Option PolicyMode
+  | "signpost_only" | "signpostOnly" => some .signpostOnly
+  | "clinical_home_clearance" | "clinicalHomeClearance" => some .clinicalHomeClearance
+  | _ => none
+
+def jurisdictionTierToString : JurisdictionTier → String
+  | .tier1NationalClinical => "tier1_national_clinical"
+  | .tier2RoutingAndRegionalCore => "tier2_routing_and_regional_core"
+
 def probeFieldToString : ProbeField → String
   | .countryCode => "country_code"
   | .redFlagStatus => "red_flag_status"
   | .currentSymptoms => "current_symptoms"
   | .substanceIdentity => "substance_identity"
   | .maxPossibleDoseMg => "max_possible_dose_mg"
+  | .doseUpperBoundConfirmation => "dose_upper_bound_confirmation"
   | .minPatientWeightKg => "min_patient_weight_kg"
+  | .patientAgeMonths => "patient_age_months"
   | .timeSinceExposure => "time_since_exposure"
+  | .priorParacetamol24hAndStaggered => "prior_paracetamol_24h_and_staggered"
+  | .coIngestantsAndLiverRisk => "co_ingestants_and_liver_risk"
+  | .chokingOrAirwayHazard => "choking_or_airway_hazard"
   | .batteryChildAgeMonths => "battery_child_age_months"
   | .snakeOrBiteLocation => "snake_or_bite_location"
 
@@ -99,31 +113,42 @@ def getRedFlags (j : Json) : List RedFlagId :=
 
 def parseClinicalCase (j : Json) : ClinicalCase :=
   let hazard := (getOptStr j "hazard").bind parseHazard |>.getD .unknownSubstance
-  { countryCode := (getOptStr j "country_code").map String.toUpper
+  let mode := (getOptStr j "policy_mode").bind parsePolicyMode |>.getD .signpostOnly
+  { policyMode := mode
+    countryCode := (getOptStr j "country_code").map String.toUpper
     activeRedFlags := getRedFlags j
     intentionalSelfHarm := getBoolDefault j "intentional_self_harm" false
     hasAnySymptoms := getOptBool j "has_any_symptoms"
     hazard := hazard
     maxPossibleDoseMg := getOptNat j "max_possible_dose_mg"
+    doseIsConfirmedUpperBound := getOptBool j "dose_is_confirmed_upper_bound"
     minPatientWeightKg := getOptNat j "min_patient_weight_kg"
     patientAgeMonths := getOptNat j "patient_age_months"
     hoursSinceExposure := getOptNat j "hours_since_exposure"
+    isSingleAcuteNotStaggered := getOptBool j "is_single_acute_not_staggered"
+    noPriorParacetamol24h := getOptBool j "no_prior_paracetamol_24h"
+    noCoIngestants := getOptBool j "no_co_ingestants"
+    noHepatotoxicityRiskFactors := getOptBool j "no_hepatotoxicity_risk_factors"
+    noChokingOrAirwayHazard := getOptBool j "no_choking_or_airway_hazard"
     canSwallowSafely := getOptBool j "can_swallow_safely"
     spo2Percent := getOptNat j "spo2_percent"
     localMinuteOfDay := getOptNat j "local_minute_of_day"
-    isAustralianOrPngElapid := getBoolDefault j "is_australian_or_png_elapid" false
+    isAustralianOrPngElapid := getOptBool j "is_australian_or_png_elapid"
     isBoxJellyfish := getBoolDefault j "is_box_jellyfish" false
     qrsWidened := getBoolDefault j "qrs_widened" false }
 
 def adviceToJson (a : CertifiedAdvice) : Json :=
   Json.mkObj [
     ("disposition", Json.str (dispositionToString a.disposition)),
+    ("policy_mode", Json.str (policyModeToString a.policyMode)),
     ("resolved_country_code", match a.resolvedCountryCode with | some c => Json.str c | none => Json.null),
+    ("jurisdiction_tier", match a.jurisdictionTier with | some t => Json.str (jurisdictionTierToString t) | none => Json.null),
     ("medical_emergency_number", Json.str a.medicalEmergencyNumber),
     ("poison_center_numbers", Json.arr (a.poisonCenterNumbers.toArray.map Json.str)),
     ("crisis_line_numbers", Json.arr (a.crisisLineNumbers.toArray.map Json.str)),
     ("required_probes", Json.arr (a.requiredProbes.toArray.map (fun p => Json.str (probeFieldToString p)))),
-    ("mandatory_actions", Json.arr (a.mandatoryActions.toArray.map Json.str)),
+    ("lay_first_aid_actions", Json.arr (a.layFirstAidActions.toArray.map Json.str)),
+    ("clinician_handoff_alerts", Json.arr (a.clinicianHandoffAlerts.toArray.map Json.str)),
     ("forbidden_actions", Json.arr (a.forbiddenActions.toArray.map Json.str)),
     ("return_precautions", Json.arr (a.returnPrecautions.toArray.map Json.str))
   ]
@@ -145,6 +170,7 @@ def directoryToJson (d : CountryDirectoryEntry) : Json :=
     ])
   Json.mkObj [
     ("country_code", Json.str d.countryCode),
+    ("jurisdiction_tier", Json.str (jurisdictionTierToString (jurisdictionTierOf d.countryCode))),
     ("medical_emergency_number", Json.str d.medicalEmergencyNumber),
     ("emergency_numbers", Json.arr (d.emergencyNumbers.toArray.map Json.str)),
     ("public_line_available", Json.bool d.publicLineAvailable),
@@ -167,8 +193,11 @@ def main (args : List String) : IO UInt32 := do
       return 1
   | ["list-jurisdictions"] =>
     let codes := allWorldDirectories.toArray.map (fun d => Json.str d.countryCode)
+    let t1Count := (allWorldDirectories.filter (fun d => d.countryCode ∈ tier1CountryCodes)).length
     IO.println (Json.mkObj [
       ("count", Json.num allWorldDirectories.length),
+      ("tier1_national_clinical_count", Json.num t1Count),
+      ("tier2_routing_and_regional_core_count", Json.num (allWorldDirectories.length - t1Count)),
       ("jurisdictions", Json.arr codes)
     ]).compress
     return 0
