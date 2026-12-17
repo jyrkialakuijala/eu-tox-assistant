@@ -345,22 +345,22 @@
         <div class="metrics">
           <div class="metric">
             <div class="num">198</div>
-            <div class="lbl">Jurisdictions verified<br>(137 EMEA · 39 APAC · 22 AMER)</div>
+            <div class="lbl">Jurisdictions stratified<br>(24 Tier-1 · 174 Tier-2)</div>
           </div>
           <div class="metric">
-            <div class="num">949</div>
-            <div class="lbl">Kernel-checked theorems<br>(202 <code>ToxRules</code> files)</div>
+            <div class="num">958</div>
+            <div class="lbl">Kernel-checked theorems<br>(205 Lean files · 0 sorry)</div>
           </div>
           <div class="metric">
             <div class="num">87</div>
-            <div class="lbl">Languages verified<br>(<code>"still" ≠ "not"</code>)</div>
+            <div class="lbl">Languages unified<br>(3-token clause window)</div>
           </div>
           <div class="metric">
             <div class="num">~0.5s</div>
-            <div class="lbl">Live per-case Lean 4<br>kernel proof cert</div>
+            <div class="lbl">Live per-case Lean 4<br>rule-conformance check</div>
           </div>
           <div class="metric">
-            <div class="num">911</div>
+            <div class="num">920</div>
             <div class="lbl">Live JSON/JS exact-rational<br>cross-checks</div>
           </div>
         </div>
@@ -368,7 +368,7 @@
           <span class="pill"><strong>EMEA (137 — 100%):</strong> WHO/Europe 53/53 · EMRO 22/22 · AFRO 47/47 + LI·VA + 13 terr.</span>
           <span class="pill"><strong>APAC (39 — 100%):</strong> East Asia (8) · South Asia (6+PK/AF) · SE Asia (11/11) · Oceania (14/14)</span>
           <span class="pill"><strong>AMER (22):</strong> US · CA (13 prov/terr) · <strong>100% Latin America (20/20)</strong></span>
-          <span class="pill"><strong>AI Chatbot Tool:</strong> Gemini · Claude · Grok · ChatGPT (MCP + live Lean 4 proof compiler)</span>
+          <span class="pill"><strong>Chatbot Guardrail:</strong> <code>signpost_only</code> default · Lean <code>ReplyGuard</code> · <code>rule_conformance_verified</code></span>
         </div>
       </div>
       <div class="slide-footer">
@@ -542,7 +542,7 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.Triage</code> + all 87 language negation proofs across 202 files</span>
+        <span><code>ToxRules.Triage</code> + <code>NegationCore</code>: all 87 languages unified on 3-token clause-window proofs (205 Lean files)</span>
         <span>5 / 12</span>
       </div>
     </section>
@@ -560,7 +560,7 @@
           </div>
           <div class="card green">
             <h3>2. Multi-Centre Partitions &amp; Mixed Verification</h3>
-            <p style="margin-bottom: 6px;"><strong>DE:</strong> 16 states → 7 centres (Homburg absent). <strong>FR:</strong> 9 CAPTVs + <code>15</code>.</p>
+            <p style="margin-bottom: 6px;"><strong>DE:</strong> 16 Bundesländer → 7 centres wired live in <code>DecisionEngine</code> (SL → Mainz; Homburg absent). <strong>FR:</strong> 9 CAPTVs + <code>15</code>.</p>
             <p style="margin: 0;"><strong>IT:</strong> 5 confirmed 24 h + 5 unknown hours. <strong>PL:</strong> 4 verified + 5 unverified filtered (<code>alsoShowEmergencyNumber = true</code>).</p>
           </div>
           <div class="card amber">
@@ -571,7 +571,7 @@
           <div class="card red">
             <h3>4. Professionals-Only, Swaps &amp; Fallback Models</h3>
             <p style="margin-bottom: 6px;"><strong>UK</strong> (<code>NHS 111</code>), <strong>NL</strong> (<code>113</code> crisis ≠ NO <code>113</code> ambulance), <strong>BG/CY/LV/SI/OM/NG/ET</strong> fallbacks.</p>
-            <p style="margin: 0;"><strong>Cross-region traps:</strong> CA 13-prov partition (<code>1-844-POISON-X</code> vs QC CAPQ vs Nunavut); BR <code>192</code> ≠ <code>190</code> Police; CL <code>131</code>/<code>132</code>/<code>133</code>; PE <code>106</code> ≠ <code>105</code>; PA <code>07:00–18:00</code>; SG <code>995</code> ≠ <code>999</code>; NZ <code>111</code> ≠ UK <code>111</code>. 198 jurisdictions verified.</p>
+            <p style="margin: 0;"><strong>Cross-region traps:</strong> CA 13-prov live routing (<code>1-844-POISON-X</code> vs QC CAPQ vs Nunavut ED); BR <code>192</code> ≠ <code>190</code> Police; CL <code>131</code>/<code>132</code>/<code>133</code>; PE <code>106</code> ≠ <code>105</code>; PA <code>07:00–18:00</code>; SG <code>995</code> ≠ <code>999</code>; NZ <code>111</code> ≠ UK <code>111</code>. <strong>24 Tier-1 + 174 Tier-2</strong> stratified.</p>
           </div>
         </div>
       </div>
@@ -691,40 +691,40 @@
       </div>
     </section>
 
-    <!-- SLIDE 9 (NEW: AI Chatbot Proof-Carrying Tool) -->
-    <section class="slide" data-title="AI Chatbot Proof-Carrying Tool">
+    <!-- SLIDE 9 (NEW: AI Chatbot Rule-Conformance Guardrail) -->
+    <section class="slide" data-title="AI Chatbot Rule-Conformance Tool">
       <div>
         <div class="kicker">8 · Live AI Chatbot Integration — Gemini · Claude · Grok · ChatGPT</div>
-        <h2>Probe → Compile with Lean 4 → Certified Disposition in ~0.5 s</h2>
+        <h2>Probe → Compile with Lean 4 → <code>ReplyGuard</code> Post-Check in ~0.5 s</h2>
         <div class="grid-2">
           <div>
-            <h3>5 kernel-certified user outcomes (<code>DecisionEngine.lean</code>)</h3>
+            <h3>Safe-by-default <code>signpost_only</code> + typed isolation</h3>
             <ul>
-              <li><span class="badge red">call_ambulance</span> Active red flag, self-harm, or high-lethality hazard (button battery, snakebite, AlP, paraquat, toxic alcohol, CO, opioid) — <strong>zero probing delay!</strong></li>
-              <li><span class="badge blue">go_to_emergency_dept</span> Prompt hospital ED — automatic escalation where no public poison line exists (<code>BO</code>) or after hours (<code>PA</code> after 18:00).</li>
-              <li><span class="badge blue">call_poison_center</span> Verified, currently-open tox centre (proved never a dead end!).</li>
-              <li><span class="badge green">monitor_at_home</span> <em>"Relax at home"</em> — <strong>7-gate theorem</strong>: 0 red flags, not self-harm, confirmed asymptomatic, known benign item or bounded paracetamol (<code>&lt;75 mg/kg</code> &amp; <code>&lt;4 g</code>), + return precautions.</li>
-              <li><strong><code>probe_and_advise</code></strong> Minimal missing questions + verified local numbers.</li>
+              <li><span class="badge red">call_ambulance</span> Active red flag, self-harm, or high-lethality hazard — <strong>zero probing delay!</strong></li>
+              <li><span class="badge blue">go_to_emergency_dept</span> Prompt hospital ED (auto-escalates when closed/absent: <code>BO</code>, <code>NU</code>, <code>PA</code> after 18:00).</li>
+              <li><span class="badge blue">call_poison_center</span> <strong>Default <code>signpost_only</code></strong> emits verified local line immediately + non-blocking <code>sbar_prep_probes</code>.</li>
+              <li><span class="badge green">monitor_at_home</span> <strong>OFF by default</strong> (opt-in <code>clinical_home_clearance</code> only; positive-polarity gates: non-staggered, zero 24 h APAP/co-ingestants/liver risk, age ≥6 m, &lt;75 mg/kg &amp; &lt;4 g).</li>
+              <li><strong>Lean <code>ReplyGuard</code>:</strong> Disjoint <code>LayAction</code>/<code>ClinicianAlert</code>/<code>ForbiddenAction</code> + exhaustive 22/22 trigger check &amp; double-negation defense.</li>
             </ul>
           </div>
           <div>
-            <h3>Live per-case Lean 4 kernel certificate</h3>
-            <pre><code><span class="cm">-- Generated from closed-domain enum/Nat inputs (injection-proof!)</span>
-<span class="kw">theorem</span> <span class="fn">submitted_case_kernel_certified</span> :
+            <h3>Live per-case Lean 4 rule-conformance proof</h3>
+            <pre><code><span class="cm">-- Closed-domain enum/Nat inputs + full phone allowlist proof</span>
+<span class="kw">theorem</span> <span class="fn">submitted_case_rule_conformance_verified</span> :
     caseCertificateValid submittedCase expectedAdvice := <span class="kw">by</span>
   <span class="kw">have</span> hEq : decideCase submittedCase = expectedAdvice := <span class="kw">by</span> decide
   rw [← hEq]
   exact decideCase_always_valid_certificate submittedCase
-<span class="cm">-- Compiled LIVE against ToxRules .olean (~467–550 ms)</span>
-<span class="cm">-- Fast compiled binary `toxrules-cli`: ~44 ms</span></code></pre>
+<span class="cm">-- rule_conformance_verified ≠ clinical safety validation!</span>
+<span class="cm">-- Fast compiled binary `toxrules-cli` + `validate-reply`: ~40 ms</span></code></pre>
             <div class="card green" style="margin-top: 12px; padding: 14px 18px;">
-              <p style="margin: 0;"><strong>Drop-in chatbot wiring:</strong> Zero-dependency MCP <code>stdio</code> servers (<code>tool/mcp_server.py</code>, <code>mcp_server.js</code>) + provider schemas for <strong>Gemini, Claude, Grok &amp; ChatGPT</strong> (<code>tool/chatbot_schemas.json</code>).</p>
+              <p style="margin: 0;"><strong>Single-source MCP v0.4.0:</strong> Thin Python/JS wrappers over <code>toxrules-cli</code> + schemas for <strong>Gemini, Claude, Grok &amp; ChatGPT</strong> (<code>last_verified_date: 2026-12-16</code>, <code>research_prototype_unvalidated</code>).</p>
             </div>
           </div>
         </div>
       </div>
       <div class="slide-footer">
-        <span><code>ToxRules.DecisionEngine</code> · <code>ToxRulesCli</code> · <code>docs/ai_chatbot_lean_tool_scoping.md</code></span>
+        <span><code>ToxRules.DecisionEngine</code> · <code>ToxRules.ReplyGuard</code> · <code>ToxRulesCli</code> · <code>RoadmapToUsefulness.md</code></span>
         <span>9 / 12</span>
       </div>
     </section>
@@ -738,27 +738,28 @@
           <div class="card green">
             <h3>1. Kernel-checked Lean 4 build &amp; native CLI</h3>
             <pre><code>$ (cd lean &amp;&amp; lake build &amp;&amp; lake build toxrules-cli)
-Build completed successfully (407 + 25 jobs).</code></pre>
+Build completed successfully (411 + 28 jobs).</code></pre>
             <ul>
-              <li><strong>949 theorems</strong> across 202 files (<strong>198</strong> EMEA+APAC+AMER jurisdictions); zero <code>sorry</code>, zero custom axioms, zero <code>Lean.ofReduceBool</code>.</li>
-              <li>Audited via <code>#print axioms</code> against only Lean's standard core (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
+              <li><strong>958 theorems</strong> across 205 Lean files (<strong>24 Tier-1 + 174 Tier-2 = 198</strong> jurisdictions); zero <code>sorry</code>, zero custom axioms, zero <code>Lean.ofReduceBool</code>.</li>
+              <li>Audited via <code>#print axioms</code> against Lean's standard core (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>); <code>ReplyGuard</code> exhaustiveness proved with <strong>0 axioms</strong>.</li>
             </ul>
           </div>
           <div class="card blue">
             <h3>2. Automated JSON/JS &amp; Live Proof Tests</h3>
             <pre><code>$ python3 lean/verify_against_json.py
-OK: 911 checks across 198 jurisdictions
-$ python3 -m unittest tests/test_lean_chatbot_tool.py
-Ran 10 tests in 1.3s — OK (live kernel cert: 551ms)</code></pre>
+OK: 920 checks across 198 jurisdictions
+$ python3 -m unittest tests/test_reply_validator.py \
+    tests/test_lean_chatbot_tool.py tests/test_phase0_integration.py
+Ran 23 tests — OK (live rule-conformance proof: ~0.5s)</code></pre>
             <ul>
               <li>Exact <code>fractions.Fraction</code> verifies KiGGS cells, molar masses, dose bands, and phone numbers in <code>data/*.json</code> against <code>lean/ToxRules/*.lean</code>.</li>
-              <li>End-to-end tests verify all 5 chatbot dispositions, MCP roundtrips, prompt-injection rejection, and live per-case Lean 4 compilation.</li>
+              <li>Tests cover <code>DE</code>/<code>CA</code> sub-regions, Lean <code>ReplyGuard</code> double-negation &amp; 22/22 triggers, and MCP roundtrips (JS suite requires Node 22+ on host/CI).</li>
             </ul>
           </div>
         </div>
       </div>
       <div class="slide-footer">
-        <span><code>lean/verify_against_json.py</code> + <code>tests/test_lean_chatbot_tool.py</code> close the spec-to-runtime gap.</span>
+        <span><code>lean/verify_against_json.py</code> + Lean <code>ReplyGuard</code> + 23 Python unit/MCP tests close the spec-to-runtime gap.</span>
         <span>10 / 12</span>
       </div>
     </section>
@@ -800,22 +801,22 @@ Ran 10 tests in 1.3s — OK (live kernel cert: 551ms)</code></pre>
         <h2>Use LLMs for fluency. Use Lean 4 for the lines that must never move.</h2>
         <div class="grid-3">
           <div class="card green">
-            <h3>Proof-Carrying Chatbots</h3>
-            <p>Gemini, Claude, Grok &amp; ChatGPT probe missing facts, compile against Lean 4 (~0.5 s), and emit 5 certified outcomes — including 7-gate <code>monitor_at_home</code>.</p>
+            <h3>Rule-Conformance Guardrails</h3>
+            <p>Gemini, Claude, Grok &amp; ChatGPT default to <code>signpost_only</code>, run Lean-compiled <code>ReplyGuard</code> (22/22 triggers), and emit <code>rule_conformance_verified</code> receipts (~0.5 s).</p>
           </div>
           <div class="card blue">
-            <h3>Exact Science</h3>
-            <p>Exact rational intervals over KiGGS weights, US/CA <code>µg/mL</code>↔<code>µmol/L</code> nomograms, and antidotes — zero rounding drift at decision cut-offs.</p>
+            <h3>Exact Science &amp; Typed Safety</h3>
+            <p>Exact rational KiGGS intervals, US/CA <code>µg/mL</code>↔<code>µmol/L</code> nomograms, and disjoint <code>LayAction</code>/<code>ClinicianAlert</code> types eliminate silent drift and ICU order leaks.</p>
           </div>
           <div class="card amber">
-            <h3>198 Global Jurisdictions</h3>
-            <p>949 theorems across 100% EMEA (137), 100% APAC (39), US/CA &amp; 100% Latin America (22), and 87 languages turn clinical divergences into inspectable proofs.</p>
+            <h3>198 Stratified Jurisdictions</h3>
+            <p>958 theorems across 24 Tier-1 clinical + 174 Tier-2 routing modules (100% EMEA, 100% APAC, US/CA &amp; 100% LatAm) and 87 languages unified on 3-token clause proofs.</p>
           </div>
         </div>
         <pre style="margin-top: 20px;"><code><span class="cm"># Try it in this repository</span>
-(cd lean &amp;&amp; lake build &amp;&amp; lake build toxrules-cli)   <span class="cm"># 407 + 25 jobs, 949 theorems, 0 sorry</span>
-python3 lean/verify_against_json.py                   <span class="cm"># 911 exact JSON/JS cross-checks (198 jurisdictions)</span>
-python3 -m unittest tests/test_lean_chatbot_tool.py   <span class="cm"># 10/10 live Lean 4 proof cert &amp; MCP tests</span></code></pre>
+(cd lean &amp;&amp; lake build &amp;&amp; lake build toxrules-cli)   <span class="cm"># 411 + 28 jobs, 958 theorems, 0 sorry</span>
+python3 lean/verify_against_json.py                   <span class="cm"># 920 exact JSON/JS cross-checks (198 jurisdictions)</span>
+python3 -m unittest tests/test_reply_validator.py tests/test_lean_chatbot_tool.py tests/test_phase0_integration.py  <span class="cm"># 23 Python unit/MCP tests (JS suite needs Node 22+)</span></code></pre>
       </div>
       <div class="slide-footer">
         <span>european-toxicology-assistant · Apache 2.0 · research prototype (in an emergency call 112 / 911 / 000 / 192 / 131 or your poison centre)</span>

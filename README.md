@@ -58,38 +58,62 @@ urgency:
 | `server/assistant.js` | Prompt, model call and the checks on its answer. |
 | `server/server.js` | Entry point: validates the data, serves files and `POST /api/chat`. |
 | `science/` | `toxicokinetics.js`, `dose_assessment.js`, `toxidromes.js`, `units.js`. |
-| `lean/` | Lean 4 formalization (`ToxRules`) of **198 jurisdictions** (`137` EMEA+WHO + `39` APAC + `22` AMER [`US`, `CA`, and all `20` sovereign Latin American countries]; **949 theorems** across 202 files, **87 languages**), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram, PSS, the AI-chatbot `DecisionEngine`, native `toxrules-cli` binary, and `verify_against_json.py`. |
-| `tool/` | **AI Chatbot Proof-Carrying Tool Layer** for Gemini, Claude, Grok, and ChatGPT: MCP `stdio` servers (`mcp_server.js` / `mcp_server.py`), per-case Lean 4 kernel proof compilers (`lean_verifier.js` / `lean_verifier.py`), and provider function-calling schemas (`chatbot_schemas.json`). |
-| [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md) | Scoping & architecture spec for embedding the probing + Lean 4-compiled decision tool inside Gemini, Claude, Grok, and ChatGPT (`call_ambulance`, `go_to_emergency_dept`, `call_poison_center`, 7-gate `monitor_at_home`, `probe_and_advise`). |
-| [`RoadmapToUsefulness.md`](RoadmapToUsefulness.md) | Master 5-phase roadmap synthesizing reviews from a scientific toxicology journal editor, AI chatbot entrepreneur, poison-centre medical director, and bioethics philosopher. |
-| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 12-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs* (covering 198 jurisdictions and live AI-chatbot Lean 4 proof certification). |
-| `tests/` | JS & Python test suites covering triage, science, routing, MCP stdio protocol, and live per-case Lean 4 kernel proof certification. |
+| `lean/` | Lean 4 formalization (`ToxRules`) of **198 jurisdictions** (**24** Tier-1 national clinical modules + **174** Tier-2 routing & regional core; `137` EMEA+WHO + `39` APAC + `22` AMER [`US`, `CA`, and all `20` sovereign Latin American countries]; **958 theorems** across 205 Lean files, **87 languages** on uniform 3-token clause-window proofs via `NegationCore.lean`), KiGGS body-mass table, dose bands, Rumack–Matthew nomogram, PSS, AI-chatbot `DecisionEngine` (with `DE` 16-Bundesland & `CA` 13-province sub-region routing), Lean-compiled post-response `ReplyGuard` (`every_forbidden_action_has_triggers`), native `toxrules-cli` binary, and `verify_against_json.py` (**920 checks**). |
+| `tool/` | **AI Chatbot Rule-Conformance Tool Layer** for Gemini, Claude, Grok, and ChatGPT: MCP `stdio` servers (`mcp_server.js` / `mcp_server.py`, v`0.4.0`), per-case Lean 4 `rule_conformance_verified` proof compilers (`lean_verifier.js` / `lean_verifier.py`), thin wrappers over Lean-compiled `ReplyGuard` (`reply_validator.js` / `reply_validator.py`), and provider schemas (`chatbot_schemas.json`). |
+| [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md) | Scoping & architecture spec for embedding the probing + Lean 4-compiled decision tool inside Gemini, Claude, Grok, and ChatGPT (`call_ambulance`, `go_to_emergency_dept`, `call_poison_center`, opt-in `monitor_at_home`, `probe_and_advise`). |
+| [`RoadmapToUsefulness.md`](RoadmapToUsefulness.md) | Master 5-phase roadmap synthesizing reviews from a scientific toxicology journal editor, AI chatbot entrepreneur, poison-centre medical director, and bioethics philosopher (including Phase 0 execution log & unconditional sign-off). |
+| [`docs/lean4_toxicology_llm_presentation.html`](docs/lean4_toxicology_llm_presentation.html) | Self-contained 12-slide HTML presentation: *Why Lean 4 Is Not a Bad Idea Between Emergency Toxicology and LLMs* (covering 198 stratified jurisdictions, Lean `ReplyGuard`, and live AI-chatbot Lean 4 rule-conformance proofs). |
+| `tests/` | Python (`unittest`) & Node.js (`node:test`, requires Node 22+ on host/CI) suites covering triage, science, routing, Lean `ReplyGuard`, MCP stdio protocol, and live per-case Lean 4 rule-conformance proof checks. |
 
 ## AI Chatbot Integration (Gemini, Claude, Grok, ChatGPT)
 
-A core scope of this project is serving as a **proof-carrying clinical toxicology tool inside
-general-purpose AI chatbots** (Gemini, Claude, Grok, ChatGPT). Instead of letting an LLM guess
-whether a user should call an ambulance, call a poison center, relax at home, or answer a
-clarifying question, the chatbot calls our tool, which evaluates or **compiles a per-case Lean 4
-theorem live against the precompiled `ToxRules` `.olean` database** (~44 ms native Lean binary;
-~467 ms full live Lean 4 kernel proof + `#print axioms` audit):
+A core scope of this project is serving as a **rule-conformance-verified toxicology guardrail tool
+inside general-purpose AI chatbots** (Gemini, Claude, Grok, ChatGPT). Instead of letting an LLM
+guess whether a user should call an ambulance, call a poison center, or answer a clarifying question,
+the chatbot calls our Lean-compiled tool (`~40 ms` native `toxrules-cli`; `~500 ms` live per-case
+Lean 4 kernel proof + `#print axioms` audit):
 
-- **5 certified dispositions**: `call_ambulance`, `go_to_emergency_dept`, `call_poison_center`,
-  `monitor_at_home` (mathematically gated behind 7 safety preconditions, e.g. asymptomatic, zero
-  red flags, bounded worst-case dose `< 75 mg/kg` and `< 4 g`), and `probe_and_advise` (minimal
-  decision-relevant questions, never delaying active red flags).
-- **MCP servers**: `python3 tool/mcp_server.py` (zero dependencies) or `node tool/mcp_server.js`.
-- **Provider schemas**: Drop-in JSON tool declarations for Gemini, Claude, ChatGPT, and Grok in
-  [`tool/chatbot_schemas.json`](tool/chatbot_schemas.json).
-- **Full scoping & safety theorems**: See
-  [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md).
+> **Epistemic boundary (`clinical_validation_status: "research_prototype_unvalidated"`):**
+> Lean 4 proves **rule-conformance** (`rule_conformance_verified`) against our encoded rules and
+> directory allowlists (`last_verified_date: "2026-12-16"`). It does **not** constitute prospective
+> clinical validation or regulatory medical-device clearance.
+
+- **Safe-by-default `policy_mode = "signpost_only"`**: Never returns `monitor_at_home` in public
+  chatbot deployments (`signpostOnly_never_returns_monitorAtHome`). Once country and symptom status
+  are known, it immediately emits `call_poison_center` (or `go_to_emergency_dept` when closed/absent)
+  and places dose/weight/product questions in non-blocking `sbar_prep_probes` to gather while dialing.
+- **5 typed dispositions & disjoint lay/clinician actions**: `call_ambulance` (zero probing delay on
+  red flags or high-lethality hazards), `go_to_emergency_dept`, `call_poison_center`, opt-in
+  `monitor_at_home` (`policy_mode = "clinical_home_clearance"`, gated behind positive-polarity
+  clinical exclusions: non-staggered, zero prior 24 h paracetamol, zero co-ingestants, zero
+  hepatotoxicity risk factors, confirmed upper-bound dose `< 75 mg/kg` and `< 4 g`, age `≥ 6 m`,
+  and confirmed no choking hazard), and `probe_and_advise`. Disjoint inductive types (`LayAction`,
+  `ClinicianAlert`, `ForbiddenAction`) make it type-theoretically impossible for ICU drug orders to
+  enter lay first-aid output.
+- **Sub-region routing & honest jurisdiction stratification**: Explicitly labels all **198**
+  jurisdictions as **Tier-1 national clinical (`24`)** vs. **Tier-2 routing & regional core (`174`)**,
+  with live sub-region routing for Germany's 16 Bundesländer (`DE` + `SL` → Mainz `0613119240`,
+  `BY` → Munich `08919240`, etc.) and Canada's 13 provinces/territories (`QC` → `18004635060`,
+  `NU` → ED, others → `18447647669`).
+- **Single-source Lean-compiled `ReplyGuard` (`tox_validate_chatbot_reply`)**: Post-validates draft
+  chatbot replies inside `toxrules-cli validate-reply` against verified phone allowlists, double-negation
+  encouragement traps (*"Don't hesitate to give water"*), Oxford-comma prohibition lists, lay ICU
+  drug leaks, and **all 22 `ForbiddenAction` constructors** (`every_forbidden_action_has_triggers`).
+- **MCP servers & provider schemas**: `python3 tool/mcp_server.py` (zero dependencies) or
+  `node tool/mcp_server.js` (requires Node 22+), plus drop-in declarations for Gemini, Claude,
+  ChatGPT, and Grok in [`tool/chatbot_schemas.json`](tool/chatbot_schemas.json).
+- **Full scoping & roadmap**: See [`docs/ai_chatbot_lean_tool_scoping.md`](docs/ai_chatbot_lean_tool_scoping.md)
+  and [`RoadmapToUsefulness.md`](RoadmapToUsefulness.md).
 
 ```sh
-# Build the Lean 4 database and native CLI evaluator
+# Build the Lean 4 database and native CLI evaluator (including ReplyGuard)
 (cd lean && lake build && lake build toxrules-cli)
 
-# Run end-to-end chatbot, MCP, and live per-case Lean 4 proof certification tests
-python3 -m unittest tests/test_lean_chatbot_tool.py -v
+# Run all Python unit & live MCP integration tests (23 tests; no model credentials needed)
+python3 -m unittest tests/test_reply_validator.py tests/test_lean_chatbot_tool.py tests/test_phase0_integration.py -v
+
+# Run Node.js test suite (requires Node.js 22+ on host/CI; not executed in Lean/Python-only containers)
+npm test
 ```
 
 ## Run
@@ -538,8 +562,16 @@ of the clinical and routing invariants over exact rational arithmetic `Q`:
     oxygen avoidance), **Tonga** (`933`/`911`), **Kiribati** (`994`),
     **Micronesia** (`911`), **Marshall Islands** (`911`/`625-4142`), **Palau**
     (`911`), **Nauru** (`111`), and **Tuvalu** (`911`), plus **Tok Pisin**
-    (`"yet"`), **Fijian** (`"se"`), and **Samoan** (`"pea"`) (**84 languages**
-    total).
+    (`"yet"`), **Fijian** (`"se"`), and **Samoan** (`"pea"`).
+- **Americas (`22` AMER jurisdictions — `US`, `CA` 13-province partition, and
+  100% of all `20` sovereign Latin American countries)**, plus
+  `ToxRules.NegationCore` (unifying **all 87 languages** on 3-token
+  clause-window proofs), `ToxRules.DecisionEngine` (`signpostOnly` default,
+  `DE` 16-Bundesland & `CA` sub-region routing, disjoint `LayAction` /
+  `ClinicianAlert` / `ForbiddenAction`, Tier-1 `24` vs. Tier-2 `174`
+  stratification), and `ToxRules.ReplyGuard` (single-source Lean post-response
+  validator covering all 22 `ForbiddenAction`s via
+  `every_forbidden_action_has_triggers`).
 
 ```sh
 # Build and kernel-check all Lean proofs

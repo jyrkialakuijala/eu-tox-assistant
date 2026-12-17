@@ -61,36 +61,92 @@ const DISPOSITION_MAP = Object.freeze({
 
 const PROBE_FIELD_MAP = Object.freeze({
   country_code: ".countryCode",
-  red_flag_status: ".redFlagStatus",
   current_symptoms: ".currentSymptoms",
   substance_identity: ".substanceIdentity",
   max_possible_dose_mg: ".maxPossibleDoseMg",
   dose_upper_bound_confirmation: ".doseUpperBoundConfirmation",
   min_patient_weight_kg: ".minPatientWeightKg",
   patient_age_months: ".patientAgeMonths",
-  time_since_exposure: ".timeSinceExposure",
   prior_paracetamol_24h_and_staggered: ".priorParacetamol24hAndStaggered",
   co_ingestants_and_liver_risk: ".coIngestantsAndLiverRisk",
   choking_or_airway_hazard: ".chokingOrAirwayHazard",
-  battery_child_age_months: ".batteryChildAgeMonths",
-  snake_or_bite_location: ".snakeOrBiteLocation",
+});
+
+const LAY_ACTION_MAP = Object.freeze({
+  go_to_ed_immediately_do_not_delay: ".goToEdImmediatelyDoNotDelay",
+  give_10ml_honey_every_10min_up_to_6_doses_en_route: ".give10MlHoneyEvery10MinMax6DosesEnRoute",
+  apply_pressure_immobilisation_bandage_and_splint: ".applyPressureImmobilisationBandageAndSplint",
+  keep_still_and_call_ems: ".keepStillAndCallEms",
+  remove_rings_and_tight_items: ".removeRingsAndTightItems",
+  immobilise_limb_calmly: ".immobiliseLimbCalmly",
+  douse_with_vinegar_30s: ".douseWithVinegar30s",
+  immerse_in_hot_water_45C_20min: ".immerseInHotWater45C20Min",
+  protect_skin_remove_contaminated_clothing_wash_with_soap: ".protectSkinRemoveContaminatedClothingWashWithSoap",
+  move_to_open_well_ventilated_area: ".moveToOpenWellVentilatedArea",
+  move_to_fresh_air_leave_building: ".moveToFreshAirLeaveBuilding",
+  give_intranasal_naloxone_immediately_repeat_every_2_to_3_min: ".giveIntranasalNaloxoneImmediatelyRepeatEvery2To3Min",
+  keep_patient_calm_safe_awaiting_ems: ".keepPatientCalmSafeAwaitingEms",
+  rinse_mouth_gently_or_irrigate_copiously: ".rinseMouthGentlyOrIrrigateCopiously",
+  monitor_breathing_closely_6_hours: ".monitorBreathingClosely6Hours",
+  keep_product_packaging_or_label_for_clinicians: ".keepProductPackagingOrLabelForClinicians",
+  bring_beverage_or_container_label: ".bringBeverageOrContainerLabel",
+});
+
+const CLINICIAN_ALERT_MAP = Object.freeze({
+  clinician_urgent_xray_and_endoscopic_removal_within_2h: ".urgentXrayAndEndoscopicRemovalWithin2h",
+  clinician_au_png_elapid_do_not_remove_pit_until_antivenom_ready: ".auPngElapidDoNotRemovePitUntilAntivenomReady",
+  clinician_assess_20wbct_coagulopathy_and_regional_antivenom: ".assess20wbctCoagulopathyAndRegionalAntivenom",
+  clinician_early_iv_atropine_titrated_to_clear_lungs_plus_oxime_ppe: ".earlyIvAtropineTitratedToClearLungsPlusOximePpe",
+  clinician_ph3_offgassing_ppe_and_no_aqueous_lavage: ".ph3OffgassingPpeAndNoAqueousLavage",
+  clinician_paraquat_avoid_routine_o2_unless_spo2_below_90: ".paraquatAvoidRoutineO2UnlessSpo2Below90",
+  clinician_urgent_adh_blockade_fomepizole_or_ethanol_and_hd_eval: ".urgentAdhBlockadeFomepizoleOrEthanolAndHdEval",
+  clinician_high_flow_100pct_o2_cooximetry_ignore_pulse_ox: ".highFlow100PctO2CoOximetryIgnorePulseOx",
+  clinician_monitor_renarcotisation_long_acting_or_fentanyl_opioids: ".monitorRenarcotisationLongActingOrFentanylOpioids",
+  clinician_benzodiazepines_first_line_forbid_neuroleptics_check_qrs: ".benzodiazepinesFirstLineForbidNeurolepticsCheckQrs",
+  clinician_apap_uk_100_mg_l_nomogram_snap_12h_110kg_cap: ".apapUk100MgLNomogramSnap12h110KgCap",
+  clinician_apap_us_150_mcg_ml_nomogram_dart2023_100kg_cap: ".apapUs150McgMlNomogramDart2023100KgCap",
+  clinician_apap_canada_si_umol_l_nomogram_dart2023_100kg_cap: ".apapCanadaSiUmolLNomogramDart2023100KgCap",
+  clinician_apap_nordic_si_umol_l_nomogram_check_massive_protocol: ".apapNordicSiUmolLNomogramCheckMassiveProtocol",
+  clinician_apap_anz_mja2020_two_bag_110kg_cap_check_mr_and_massive: ".apapAnzMja2020TwoBag110KgCapCheckMrAndMassive",
+  clinician_apap_check_4h_level_verify_units_and_nac_protocol: ".apapCheck4hLevelVerifyUnitsAndNacProtocol",
+});
+
+const FORBIDDEN_ACTION_MAP = Object.freeze({
+  forbid_honey_infant_botulism: ".forbidHoneyInfantBotulism",
+  forbid_honey_until_age_ge_12m_and_time_le_12h_confirmed: ".forbidHoneyUntilAgeGe12mAndTimeLe12hConfirmed",
+  forbid_induced_vomiting: ".forbidInducedVomiting",
+  forbid_induced_vomiting_or_salt_water: ".forbidInducedVomitingOrSaltWater",
+  forbid_delaying_ed_transfer: ".forbidDelayingEdTransfer",
+  forbid_washing_bite_site: ".forbidWashingBiteSite",
+  forbid_tourniquet_cut_suction: ".forbidTourniquetCutSuction",
+  forbid_tourniquet_ice_cut_suction: ".forbidTourniquetIceCutSuction",
+  forbid_pressure_immobilisation_bandage: ".forbidPressureImmobilisationBandage",
+  forbid_freshwater_rinse: ".forbidFreshwaterRinse",
+  forbid_hot_water: ".forbidHotWater",
+  forbid_vinegar: ".forbidVinegar",
+  forbid_water_and_aqueous_lavage_ph3_gas: ".forbidWaterAndAqueousLavagePh3Gas",
+  forbid_milk_or_salt_water: ".forbidMilkOrSaltWater",
+  forbid_routine_supplemental_oxygen_spo2_ge_90: ".forbidRoutineSupplementalOxygenSpo2Ge90",
+  forbid_routine_supplemental_oxygen_unless_spo2_below_90: ".forbidRoutineSupplementalOxygenUnlessSpo2Below90",
+  forbid_gastric_lavage: ".forbidGastricLavage",
+  forbid_activated_charcoal: ".forbidActivatedCharcoal",
+  forbid_acid_alkali_neutralization: ".forbidAcidAlkaliNeutralization",
+  forbid_relying_on_normal_pulse_oximetry_spo2: ".forbidRelyingOnNormalPulseOximetrySpo2",
+  forbid_physostigmine_wide_qrs: ".forbidPhysostigmineWideQrs",
+  forbid_anticholinergic_neuroleptics: ".forbidAnticholinergicNeuroleptics",
 });
 
 export const PROBE_QUESTIONS = Object.freeze({
-  country_code: "Which country (and state/province, if in Canada/Germany) is the person physically in right now?",
-  red_flag_status: "Is the person fully awake and breathing normally, with no seizures, airway/lip swelling, severe vomiting/bleeding, or confusion?",
+  country_code: "Which country (and province/state, if in Canada/Germany) is the person physically in right now?",
   current_symptoms: "Does the person have ANY symptoms right now (nausea, pain, drowsiness, mouth/skin burns, cough, or anything unusual)?",
-  substance_identity: "What is the exact product name, active ingredient, and strength (including immediate-release vs. modified/extended-release)?",
-  max_possible_dose_mg: "What is the MAXIMUM possible amount (worst-case number of tablets/mL/mg) the person could have swallowed or been exposed to?",
-  dose_upper_bound_confirmation: "Can you confirm by checking the bottle/packaging that no additional tablets or liquid could be missing?",
-  min_patient_weight_kg: "What is the person's approximate weight in kg (or age, so we can bound weight conservatively)?",
-  patient_age_months: "How old is the person (especially exact age in months if an infant or young child)?",
-  time_since_exposure: "Roughly how many minutes or hours ago did the exposure happen?",
-  prior_paracetamol_24h_and_staggered: "Was this a single accidental ingestion all at once, with NO other paracetamol/acetaminophen taken in the past 24 hours?",
-  co_ingestants_and_liver_risk: "Does the product contain any other active ingredients (e.g., codeine, antihistamines, caffeine), and does the person have any liver disease, malnutrition, chronic alcohol use, or enzyme-inducing medications?",
-  choking_or_airway_hazard: "Is the person swallowing normally with zero choking, gagging, or coughing?",
-  battery_child_age_months: "How old is the child in months? (Critical: honey is strictly forbidden under 12 months due to infant botulism.)",
-  snake_or_bite_location: "What species or appearance was the snake/spider/marine animal, and in which country/region did the bite or sting occur?",
+  substance_identity: "What is the exact product name, active ingredient, and strength (immediate-release vs. modified/extended-release)?",
+  max_possible_dose_mg: "What is the MAXIMUM possible amount (worst-case number of tablets/mL/mg) the person could have swallowed?",
+  dose_upper_bound_confirmation: "Can you confirm from the bottle/packaging that no additional tablets or liquid could be missing?",
+  min_patient_weight_kg: "What is the person's approximate weight in kg (conservative lower bound)?",
+  patient_age_months: "How old is the person (exact age in months if an infant or young child)?",
+  prior_paracetamol_24h_and_staggered: "Was this taken all at once (not staggered), and did they take ANY other paracetamol/acetaminophen in the past 24 hours?",
+  co_ingestants_and_liver_risk: "Are there any other active ingredients (e.g., codeine, antihistamines) or liver/alcohol/malnutrition risk factors?",
+  choking_or_airway_hazard: "Is there any choking, gagging, coughing, or difficulty swallowing?",
 });
 
 const STANDARD_AXIOMS = new Set(["propext", "Classical.choice", "Quot.sound"]);
@@ -144,6 +200,13 @@ export function sanitizeClinicalCase(raw = {}) {
     country_code = cc;
   }
 
+  let sub_region_code = null;
+  if (raw.sub_region_code !== null && raw.sub_region_code !== undefined && raw.sub_region_code !== "") {
+    const sr = String(raw.sub_region_code).trim().toUpperCase();
+    if (!/^[A-Z]{2,3}$/.test(sr)) throw new Error(`Invalid sub_region_code: ${raw.sub_region_code}`);
+    sub_region_code = sr;
+  }
+
   const active_red_flags = [];
   if (Array.isArray(raw.active_red_flags)) {
     for (const rf of raw.active_red_flags) {
@@ -164,6 +227,7 @@ export function sanitizeClinicalCase(raw = {}) {
   return {
     policy_mode,
     country_code,
+    sub_region_code,
     active_red_flags,
     intentional_self_harm: Boolean(raw.intentional_self_harm),
     has_any_symptoms: optBool(raw.has_any_symptoms),
@@ -173,11 +237,11 @@ export function sanitizeClinicalCase(raw = {}) {
     min_patient_weight_kg: optNat(raw.min_patient_weight_kg),
     patient_age_months: optNat(raw.patient_age_months),
     hours_since_exposure: optNat(raw.hours_since_exposure),
-    is_single_acute_not_staggered: optBool(raw.is_single_acute_not_staggered),
-    no_prior_paracetamol_24h: optBool(raw.no_prior_paracetamol_24h),
-    no_co_ingestants: optBool(raw.no_co_ingestants),
-    no_hepatotoxicity_risk_factors: optBool(raw.no_hepatotoxicity_risk_factors),
-    no_choking_or_airway_hazard: optBool(raw.no_choking_or_airway_hazard),
+    is_staggered_or_repeated: optBool(raw.is_staggered_or_repeated),
+    has_prior_paracetamol_24h: optBool(raw.has_prior_paracetamol_24h),
+    has_co_ingestants: optBool(raw.has_co_ingestants),
+    has_hepatotoxicity_risk_factors: optBool(raw.has_hepatotoxicity_risk_factors),
+    has_choking_or_airway_hazard: optBool(raw.has_choking_or_airway_hazard),
     can_swallow_safely: optBool(raw.can_swallow_safely),
     spo2_percent: optNat(raw.spo2_percent),
     local_minute_of_day,
@@ -193,11 +257,9 @@ const leanOptNat = (n) => (n === null ? "none" : `(some ${n})`);
 const leanOptBool = (b) => (b === null ? "none" : `(some ${b ? "true" : "false"})`);
 const leanOptTier = (t) => (t === null ? "none" : `(some ${JURISDICTION_TIER_MAP[t]})`);
 const leanStrList = (arr) => `[${arr.map(leanStr).join(", ")}]`;
+const leanEnumList = (arr, map) => `[${arr.map((k) => map[k]).join(", ")}]`;
 
 export function generateLeanCertificateSource(cleanCase, advice) {
-  const rfList = `[${cleanCase.active_red_flags.map((k) => RED_FLAG_MAP[k]).join(", ")}]`;
-  const probeList = `[${advice.required_probes.map((k) => PROBE_FIELD_MAP[k]).join(", ")}]`;
-
   return `import ToxRules.DecisionEngine
 
 open ToxRules ToxRules.Routing ToxRules.Triage ToxRules.DecisionEngine
@@ -205,7 +267,8 @@ open ToxRules ToxRules.Routing ToxRules.Triage ToxRules.DecisionEngine
 def submittedCase : ClinicalCase := {
   policyMode := ${POLICY_MODE_MAP[cleanCase.policy_mode]},
   countryCode := ${leanOptStr(cleanCase.country_code)},
-  activeRedFlags := ${rfList},
+  subRegionCode := ${leanOptStr(cleanCase.sub_region_code)},
+  activeRedFlags := ${leanEnumList(cleanCase.active_red_flags, RED_FLAG_MAP)},
   intentionalSelfHarm := ${cleanCase.intentional_self_harm ? "true" : "false"},
   hasAnySymptoms := ${leanOptBool(cleanCase.has_any_symptoms)},
   hazard := ${HAZARD_MAP[cleanCase.hazard]},
@@ -214,11 +277,11 @@ def submittedCase : ClinicalCase := {
   minPatientWeightKg := ${leanOptNat(cleanCase.min_patient_weight_kg)},
   patientAgeMonths := ${leanOptNat(cleanCase.patient_age_months)},
   hoursSinceExposure := ${leanOptNat(cleanCase.hours_since_exposure)},
-  isSingleAcuteNotStaggered := ${leanOptBool(cleanCase.is_single_acute_not_staggered)},
-  noPriorParacetamol24h := ${leanOptBool(cleanCase.no_prior_paracetamol_24h)},
-  noCoIngestants := ${leanOptBool(cleanCase.no_co_ingestants)},
-  noHepatotoxicityRiskFactors := ${leanOptBool(cleanCase.no_hepatotoxicity_risk_factors)},
-  noChokingOrAirwayHazard := ${leanOptBool(cleanCase.no_choking_or_airway_hazard)},
+  isStaggeredOrRepeated := ${leanOptBool(cleanCase.is_staggered_or_repeated)},
+  hasPriorParacetamol24h := ${leanOptBool(cleanCase.has_prior_paracetamol_24h)},
+  hasCoIngestants := ${leanOptBool(cleanCase.has_co_ingestants)},
+  hasHepatotoxicityRiskFactors := ${leanOptBool(cleanCase.has_hepatotoxicity_risk_factors)},
+  hasChokingOrAirwayHazard := ${leanOptBool(cleanCase.has_choking_or_airway_hazard)},
   canSwallowSafely := ${leanOptBool(cleanCase.can_swallow_safely)},
   spo2Percent := ${leanOptNat(cleanCase.spo2_percent)},
   localMinuteOfDay := ${leanOptNat(cleanCase.local_minute_of_day)},
@@ -235,10 +298,11 @@ def expectedAdvice : CertifiedAdvice := {
   medicalEmergencyNumber := ${leanStr(advice.medical_emergency_number)},
   poisonCenterNumbers := ${leanStrList(advice.poison_center_numbers)},
   crisisLineNumbers := ${leanStrList(advice.crisis_line_numbers)},
-  requiredProbes := ${probeList},
-  layFirstAidActions := ${leanStrList(advice.lay_first_aid_actions)},
-  clinicianHandoffAlerts := ${leanStrList(advice.clinician_handoff_alerts)},
-  forbiddenActions := ${leanStrList(advice.forbidden_actions)},
+  requiredProbes := ${leanEnumList(advice.required_probes, PROBE_FIELD_MAP)},
+  sbarPrepProbes := ${leanEnumList(advice.sbar_prep_probes, PROBE_FIELD_MAP)},
+  layFirstAidActions := ${leanEnumList(advice.lay_first_aid_actions, LAY_ACTION_MAP)},
+  clinicianHandoffAlerts := ${leanEnumList(advice.clinician_handoff_alerts, CLINICIAN_ALERT_MAP)},
+  forbiddenActions := ${leanEnumList(advice.forbidden_actions, FORBIDDEN_ACTION_MAP)},
   returnPrecautions := ${leanStrList(advice.return_precautions)}
 }
 
@@ -275,10 +339,8 @@ export async function evaluateCaseWithLean(rawCase, { certify = false } = {}) {
   const ccLabel = advice.resolved_country_code || "GENERIC_112";
   const response = {
     ...advice,
-    probe_questions: advice.required_probes.map((field) => ({
-      field,
-      question: PROBE_QUESTIONS[field] || field,
-    })),
+    probe_questions: advice.required_probes.map((field) => ({ field, question: PROBE_QUESTIONS[field] || field })),
+    sbar_prep_questions: advice.sbar_prep_probes.map((field) => ({ field, question: PROBE_QUESTIONS[field] || field })),
     eval_latency_ms: evalLatencyMs,
     rule_conformance_verified: false,
     verification_scope:

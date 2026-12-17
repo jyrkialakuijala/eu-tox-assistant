@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (Phase 0 Hardened).
- * Exact Node.js mirror of `tool/mcp_server.py`.
+ * Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (Phase 0 v2).
+ * Exact Node.js mirror of `tool/mcp_server.py`, delegating BOTH evaluation and post-response
+ * validation directly to the compiled Lean 4 `toxrules-cli` binary.
  */
 
 import readline from "node:readline";
@@ -19,6 +20,7 @@ const CASE_INPUT_SCHEMA = {
   properties: {
     policy_mode: { type: "string", enum: Object.keys(POLICY_MODE_MAP), default: "signpost_only" },
     country_code: { type: ["string", "null"] },
+    sub_region_code: { type: ["string", "null"] },
     active_red_flags: { type: "array", items: { type: "string", enum: Object.keys(RED_FLAG_MAP) } },
     intentional_self_harm: { type: "boolean" },
     has_any_symptoms: { type: ["boolean", "null"] },
@@ -28,11 +30,11 @@ const CASE_INPUT_SCHEMA = {
     min_patient_weight_kg: { type: ["integer", "null"], minimum: 1 },
     patient_age_months: { type: ["integer", "null"], minimum: 0 },
     hours_since_exposure: { type: ["integer", "null"], minimum: 0 },
-    is_single_acute_not_staggered: { type: ["boolean", "null"] },
-    no_prior_paracetamol_24h: { type: ["boolean", "null"] },
-    no_co_ingestants: { type: ["boolean", "null"] },
-    no_hepatotoxicity_risk_factors: { type: ["boolean", "null"] },
-    no_choking_or_airway_hazard: { type: ["boolean", "null"] },
+    is_staggered_or_repeated: { type: ["boolean", "null"] },
+    has_prior_paracetamol_24h: { type: ["boolean", "null"] },
+    has_co_ingestants: { type: ["boolean", "null"] },
+    has_hepatotoxicity_risk_factors: { type: ["boolean", "null"] },
+    has_choking_or_airway_hazard: { type: ["boolean", "null"] },
     can_swallow_safely: { type: ["boolean", "null"] },
     spo2_percent: { type: ["integer", "null"], minimum: 0, maximum: 100 },
     local_minute_of_day: { type: ["integer", "null"], minimum: 0, maximum: 1439 },
@@ -48,19 +50,19 @@ const TOOLS = [
   {
     name: "tox_evaluate_case",
     description:
-      "Evaluate & probe a poisoning case against the formally verified 198-jurisdiction Lean 4 ToxRules database (default policy_mode='signpost_only'). Splits lay_first_aid_actions from clinician_handoff_alerts and auto-derives regional snakebite defaults from country_code.",
+      "Evaluate & probe a poisoning case via the compiled Lean 4 DecisionEngine (198 jurisdictions, default policy_mode='signpost_only'). Uses positive-polarity flags, type-safe lay vs clinician actions, sub-region routing (Canada QC/NU), and country-specific SBAR alerts.",
     inputSchema: CASE_INPUT_SCHEMA,
   },
   {
     name: "tox_compile_case_proof",
     description:
-      "Synthesize a per-case Lean 4 rule-conformance theorem, compile it live with the Lean 4 kernel against the precompiled ToxRules .olean database, and audit #print axioms.",
+      "Synthesize a per-case Lean 4 rule-conformance theorem, compile it live against the precompiled ToxRules .olean database, and audit #print axioms.",
     inputSchema: CASE_INPUT_SCHEMA,
   },
   {
     name: "tox_validate_chatbot_reply",
     description:
-      "Deterministically validate a drafted natural-language chatbot reply against CertifiedAdvice (< 5 ms): enforces verified phone-number allowlist, clause-bounded negation-aware forbidden-action checks, disposition floor lock, and lay-vs-clinician boundary.",
+      "Validate a drafted chatbot reply via the compiled Lean 4 ReplyGuard engine: checks verified phone allowlist, clause-bounded negation + double-negation ('don't hesitate to give...'), disposition floor lock, and lay-vs-clinician ICU boundary.",
     inputSchema: {
       type: "object",
       properties: {
@@ -95,7 +97,7 @@ async function handleRequest(req) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "toxrules-lean4-mcp", version: "0.3.0" },
+        serverInfo: { name: "toxrules-lean4-mcp", version: "0.4.0" },
       },
     });
   }
@@ -111,7 +113,7 @@ async function handleRequest(req) {
       } else if (toolName === "tox_compile_case_proof") {
         result = await evaluateCaseWithLean(args, { certify: true });
       } else if (toolName === "tox_validate_chatbot_reply") {
-        result = validateChatbotReply(args.certified_advice || {}, args.draft_reply || "", args.audience || "lay");
+        result = await validateChatbotReply(args.certified_advice || {}, args.draft_reply || "", args.audience || "lay");
       } else if (toolName === "tox_lookup_jurisdiction") {
         result = await lookupJurisdictionWithLean(args.country_code);
       } else {

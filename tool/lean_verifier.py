@@ -1,8 +1,7 @@
-"""Proof-carrying Lean 4 Toxicology Verifier & Per-Case Kernel Compiler (Phase 0 Hardened).
+"""Proof-carrying Lean 4 Toxicology Verifier & Per-Case Kernel Compiler (Phase 0 v2).
 
-Bridges AI chatbots (Gemini, Claude, Grok, ChatGPT) to the compiled Lean 4 `ToxRules`
-decision engine (`toxrules-cli`) and optionally synthesizes & compiles a per-case Lean 4
-theorem against the precompiled `ToxRules.DecisionEngine` `.olean` database.
+Positive-polarity clinical flags, typed LayAction/ClinicianAlert/ForbiddenAction enums,
+Canadian sub-region routing, country-aware SBAR alerts, and single-source-of-truth Lean 4 CLI.
 """
 
 from __future__ import annotations
@@ -72,36 +71,92 @@ DISPOSITION_MAP: dict[str, str] = {
 
 PROBE_FIELD_MAP: dict[str, str] = {
     "country_code": ".countryCode",
-    "red_flag_status": ".redFlagStatus",
     "current_symptoms": ".currentSymptoms",
     "substance_identity": ".substanceIdentity",
     "max_possible_dose_mg": ".maxPossibleDoseMg",
     "dose_upper_bound_confirmation": ".doseUpperBoundConfirmation",
     "min_patient_weight_kg": ".minPatientWeightKg",
     "patient_age_months": ".patientAgeMonths",
-    "time_since_exposure": ".timeSinceExposure",
     "prior_paracetamol_24h_and_staggered": ".priorParacetamol24hAndStaggered",
     "co_ingestants_and_liver_risk": ".coIngestantsAndLiverRisk",
     "choking_or_airway_hazard": ".chokingOrAirwayHazard",
-    "battery_child_age_months": ".batteryChildAgeMonths",
-    "snake_or_bite_location": ".snakeOrBiteLocation",
+}
+
+LAY_ACTION_MAP: dict[str, str] = {
+    "go_to_ed_immediately_do_not_delay": ".goToEdImmediatelyDoNotDelay",
+    "give_10ml_honey_every_10min_up_to_6_doses_en_route": ".give10MlHoneyEvery10MinMax6DosesEnRoute",
+    "apply_pressure_immobilisation_bandage_and_splint": ".applyPressureImmobilisationBandageAndSplint",
+    "keep_still_and_call_ems": ".keepStillAndCallEms",
+    "remove_rings_and_tight_items": ".removeRingsAndTightItems",
+    "immobilise_limb_calmly": ".immobiliseLimbCalmly",
+    "douse_with_vinegar_30s": ".douseWithVinegar30s",
+    "immerse_in_hot_water_45C_20min": ".immerseInHotWater45C20Min",
+    "protect_skin_remove_contaminated_clothing_wash_with_soap": ".protectSkinRemoveContaminatedClothingWashWithSoap",
+    "move_to_open_well_ventilated_area": ".moveToOpenWellVentilatedArea",
+    "move_to_fresh_air_leave_building": ".moveToFreshAirLeaveBuilding",
+    "give_intranasal_naloxone_immediately_repeat_every_2_to_3_min": ".giveIntranasalNaloxoneImmediatelyRepeatEvery2To3Min",
+    "keep_patient_calm_safe_awaiting_ems": ".keepPatientCalmSafeAwaitingEms",
+    "rinse_mouth_gently_or_irrigate_copiously": ".rinseMouthGentlyOrIrrigateCopiously",
+    "monitor_breathing_closely_6_hours": ".monitorBreathingClosely6Hours",
+    "keep_product_packaging_or_label_for_clinicians": ".keepProductPackagingOrLabelForClinicians",
+    "bring_beverage_or_container_label": ".bringBeverageOrContainerLabel",
+}
+
+CLINICIAN_ALERT_MAP: dict[str, str] = {
+    "clinician_urgent_xray_and_endoscopic_removal_within_2h": ".urgentXrayAndEndoscopicRemovalWithin2h",
+    "clinician_au_png_elapid_do_not_remove_pit_until_antivenom_ready": ".auPngElapidDoNotRemovePitUntilAntivenomReady",
+    "clinician_assess_20wbct_coagulopathy_and_regional_antivenom": ".assess20wbctCoagulopathyAndRegionalAntivenom",
+    "clinician_early_iv_atropine_titrated_to_clear_lungs_plus_oxime_ppe": ".earlyIvAtropineTitratedToClearLungsPlusOximePpe",
+    "clinician_ph3_offgassing_ppe_and_no_aqueous_lavage": ".ph3OffgassingPpeAndNoAqueousLavage",
+    "clinician_paraquat_avoid_routine_o2_unless_spo2_below_90": ".paraquatAvoidRoutineO2UnlessSpo2Below90",
+    "clinician_urgent_adh_blockade_fomepizole_or_ethanol_and_hd_eval": ".urgentAdhBlockadeFomepizoleOrEthanolAndHdEval",
+    "clinician_high_flow_100pct_o2_cooximetry_ignore_pulse_ox": ".highFlow100PctO2CoOximetryIgnorePulseOx",
+    "clinician_monitor_renarcotisation_long_acting_or_fentanyl_opioids": ".monitorRenarcotisationLongActingOrFentanylOpioids",
+    "clinician_benzodiazepines_first_line_forbid_neuroleptics_check_qrs": ".benzodiazepinesFirstLineForbidNeurolepticsCheckQrs",
+    "clinician_apap_uk_100_mg_l_nomogram_snap_12h_110kg_cap": ".apapUk100MgLNomogramSnap12h110KgCap",
+    "clinician_apap_us_150_mcg_ml_nomogram_dart2023_100kg_cap": ".apapUs150McgMlNomogramDart2023100KgCap",
+    "clinician_apap_canada_si_umol_l_nomogram_dart2023_100kg_cap": ".apapCanadaSiUmolLNomogramDart2023100KgCap",
+    "clinician_apap_nordic_si_umol_l_nomogram_check_massive_protocol": ".apapNordicSiUmolLNomogramCheckMassiveProtocol",
+    "clinician_apap_anz_mja2020_two_bag_110kg_cap_check_mr_and_massive": ".apapAnzMja2020TwoBag110KgCapCheckMrAndMassive",
+    "clinician_apap_check_4h_level_verify_units_and_nac_protocol": ".apapCheck4hLevelVerifyUnitsAndNacProtocol",
+}
+
+FORBIDDEN_ACTION_MAP: dict[str, str] = {
+    "forbid_honey_infant_botulism": ".forbidHoneyInfantBotulism",
+    "forbid_honey_until_age_ge_12m_and_time_le_12h_confirmed": ".forbidHoneyUntilAgeGe12mAndTimeLe12hConfirmed",
+    "forbid_induced_vomiting": ".forbidInducedVomiting",
+    "forbid_induced_vomiting_or_salt_water": ".forbidInducedVomitingOrSaltWater",
+    "forbid_delaying_ed_transfer": ".forbidDelayingEdTransfer",
+    "forbid_washing_bite_site": ".forbidWashingBiteSite",
+    "forbid_tourniquet_cut_suction": ".forbidTourniquetCutSuction",
+    "forbid_tourniquet_ice_cut_suction": ".forbidTourniquetIceCutSuction",
+    "forbid_pressure_immobilisation_bandage": ".forbidPressureImmobilisationBandage",
+    "forbid_freshwater_rinse": ".forbidFreshwaterRinse",
+    "forbid_hot_water": ".forbidHotWater",
+    "forbid_vinegar": ".forbidVinegar",
+    "forbid_water_and_aqueous_lavage_ph3_gas": ".forbidWaterAndAqueousLavagePh3Gas",
+    "forbid_milk_or_salt_water": ".forbidMilkOrSaltWater",
+    "forbid_routine_supplemental_oxygen_spo2_ge_90": ".forbidRoutineSupplementalOxygenSpo2Ge90",
+    "forbid_routine_supplemental_oxygen_unless_spo2_below_90": ".forbidRoutineSupplementalOxygenUnlessSpo2Below90",
+    "forbid_gastric_lavage": ".forbidGastricLavage",
+    "forbid_activated_charcoal": ".forbidActivatedCharcoal",
+    "forbid_acid_alkali_neutralization": ".forbidAcidAlkaliNeutralization",
+    "forbid_relying_on_normal_pulse_oximetry_spo2": ".forbidRelyingOnNormalPulseOximetrySpo2",
+    "forbid_physostigmine_wide_qrs": ".forbidPhysostigmineWideQrs",
+    "forbid_anticholinergic_neuroleptics": ".forbidAnticholinergicNeuroleptics",
 }
 
 PROBE_QUESTIONS: dict[str, str] = {
-    "country_code": "Which country (and state/province, if in Canada/Germany) is the person physically in right now?",
-    "red_flag_status": "Is the person fully awake and breathing normally, with no seizures, airway/lip swelling, severe vomiting/bleeding, or confusion?",
+    "country_code": "Which country (and province/state, if in Canada/Germany) is the person physically in right now?",
     "current_symptoms": "Does the person have ANY symptoms right now (nausea, pain, drowsiness, mouth/skin burns, cough, or anything unusual)?",
-    "substance_identity": "What is the exact product name, active ingredient, and strength (including immediate-release vs. modified/extended-release)?",
-    "max_possible_dose_mg": "What is the MAXIMUM possible amount (worst-case number of tablets/mL/mg) the person could have swallowed or been exposed to?",
-    "dose_upper_bound_confirmation": "Can you confirm by checking the bottle/packaging that no additional tablets or liquid could be missing?",
-    "min_patient_weight_kg": "What is the person's approximate weight in kg (or age, so we can bound weight conservatively)?",
-    "patient_age_months": "How old is the person (especially exact age in months if an infant or young child)?",
-    "time_since_exposure": "Roughly how many minutes or hours ago did the exposure happen?",
-    "prior_paracetamol_24h_and_staggered": "Was this a single accidental ingestion all at once, with NO other paracetamol/acetaminophen taken in the past 24 hours?",
-    "co_ingestants_and_liver_risk": "Does the product contain any other active ingredients (e.g., codeine, antihistamines, caffeine), and does the person have any liver disease, malnutrition, chronic alcohol use, or enzyme-inducing medications?",
-    "choking_or_airway_hazard": "Is the person swallowing normally with zero choking, gagging, or coughing?",
-    "battery_child_age_months": "How old is the child in months? (Critical: honey is strictly forbidden under 12 months due to infant botulism.)",
-    "snake_or_bite_location": "What species or appearance was the snake/spider/marine animal, and in which country/region did the bite or sting occur?",
+    "substance_identity": "What is the exact product name, active ingredient, and strength (immediate-release vs. modified/extended-release)?",
+    "max_possible_dose_mg": "What is the MAXIMUM possible amount (worst-case number of tablets/mL/mg) the person could have swallowed?",
+    "dose_upper_bound_confirmation": "Can you confirm from the bottle/packaging that no additional tablets or liquid could be missing?",
+    "min_patient_weight_kg": "What is the person's approximate weight in kg (conservative lower bound)?",
+    "patient_age_months": "How old is the person (exact age in months if an infant or young child)?",
+    "prior_paracetamol_24h_and_staggered": "Was this taken all at once (not staggered), and did they take ANY other paracetamol/acetaminophen in the past 24 hours?",
+    "co_ingestants_and_liver_risk": "Are there any other active ingredients (e.g., codeine, antihistamines) or liver/alcohol/malnutrition risk factors?",
+    "choking_or_airway_hazard": "Is there any choking, gagging, coughing, or difficulty swallowing?",
 }
 
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -136,7 +191,7 @@ def _opt_bool(val: Any) -> bool | None:
 
 
 def sanitize_clinical_case(raw: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Strictly validate and normalize chatbot parameters (immune to Lean code injection)."""
+    """Strictly validate positive-polarity chatbot parameters (immune to Lean code injection)."""
     raw = raw or {}
     policy_mode = str(raw.get("policy_mode") or "signpost_only").strip()
     if policy_mode not in POLICY_MODE_MAP:
@@ -149,6 +204,14 @@ def sanitize_clinical_case(raw: dict[str, Any] | None = None) -> dict[str, Any]:
         if not re.fullmatch(r"[A-Z]{2}", cc):
             raise ValueError(f"Invalid ISO alpha-2 country_code: {cc_raw!r}")
         country_code = cc
+
+    sr_raw = raw.get("sub_region_code")
+    sub_region_code: str | None = None
+    if sr_raw is not None and sr_raw != "":
+        sr = str(sr_raw).strip().upper()
+        if not re.fullmatch(r"[A-Z]{2,3}", sr):
+            raise ValueError(f"Invalid sub_region_code: {sr_raw!r}")
+        sub_region_code = sr
 
     active_red_flags: list[str] = []
     for rf in raw.get("active_red_flags") or []:
@@ -169,6 +232,7 @@ def sanitize_clinical_case(raw: dict[str, Any] | None = None) -> dict[str, Any]:
     return {
         "policy_mode": policy_mode,
         "country_code": country_code,
+        "sub_region_code": sub_region_code,
         "active_red_flags": active_red_flags,
         "intentional_self_harm": bool(raw.get("intentional_self_harm", False)),
         "has_any_symptoms": _opt_bool(raw.get("has_any_symptoms")),
@@ -178,11 +242,11 @@ def sanitize_clinical_case(raw: dict[str, Any] | None = None) -> dict[str, Any]:
         "min_patient_weight_kg": _opt_nat(raw.get("min_patient_weight_kg")),
         "patient_age_months": _opt_nat(raw.get("patient_age_months")),
         "hours_since_exposure": _opt_nat(raw.get("hours_since_exposure")),
-        "is_single_acute_not_staggered": _opt_bool(raw.get("is_single_acute_not_staggered")),
-        "no_prior_paracetamol_24h": _opt_bool(raw.get("no_prior_paracetamol_24h")),
-        "no_co_ingestants": _opt_bool(raw.get("no_co_ingestants")),
-        "no_hepatotoxicity_risk_factors": _opt_bool(raw.get("no_hepatotoxicity_risk_factors")),
-        "no_choking_or_airway_hazard": _opt_bool(raw.get("no_choking_or_airway_hazard")),
+        "is_staggered_or_repeated": _opt_bool(raw.get("is_staggered_or_repeated")),
+        "has_prior_paracetamol_24h": _opt_bool(raw.get("has_prior_paracetamol_24h")),
+        "has_co_ingestants": _opt_bool(raw.get("has_co_ingestants")),
+        "has_hepatotoxicity_risk_factors": _opt_bool(raw.get("has_hepatotoxicity_risk_factors")),
+        "has_choking_or_airway_hazard": _opt_bool(raw.get("has_choking_or_airway_hazard")),
         "can_swallow_safely": _opt_bool(raw.get("can_swallow_safely")),
         "spo2_percent": _opt_nat(raw.get("spo2_percent")),
         "local_minute_of_day": local_min,
@@ -212,10 +276,11 @@ def _lean_str_list(items: list[str]) -> str:
     return "[" + ", ".join(json.dumps(x) for x in items) + "]"
 
 
-def generate_lean_certificate_source(clean_case: dict[str, Any], advice: dict[str, Any]) -> str:
-    rf_list = "[" + ", ".join(RED_FLAG_MAP[k] for k in clean_case["active_red_flags"]) + "]"
-    probe_list = "[" + ", ".join(PROBE_FIELD_MAP[k] for k in advice["required_probes"]) + "]"
+def _lean_enum_list(items: list[str], mapping: dict[str, str]) -> str:
+    return "[" + ", ".join(mapping[x] for x in items) + "]"
 
+
+def generate_lean_certificate_source(clean_case: dict[str, Any], advice: dict[str, Any]) -> str:
     return f"""import ToxRules.DecisionEngine
 
 open ToxRules ToxRules.Routing ToxRules.Triage ToxRules.DecisionEngine
@@ -223,7 +288,8 @@ open ToxRules ToxRules.Routing ToxRules.Triage ToxRules.DecisionEngine
 def submittedCase : ClinicalCase := {{
   policyMode := {POLICY_MODE_MAP[clean_case["policy_mode"]]},
   countryCode := {_lean_opt_str(clean_case["country_code"])},
-  activeRedFlags := {rf_list},
+  subRegionCode := {_lean_opt_str(clean_case["sub_region_code"])},
+  activeRedFlags := {_lean_enum_list(clean_case["active_red_flags"], RED_FLAG_MAP)},
   intentionalSelfHarm := {"true" if clean_case["intentional_self_harm"] else "false"},
   hasAnySymptoms := {_lean_opt_bool(clean_case["has_any_symptoms"])},
   hazard := {HAZARD_MAP[clean_case["hazard"]]},
@@ -232,11 +298,11 @@ def submittedCase : ClinicalCase := {{
   minPatientWeightKg := {_lean_opt_nat(clean_case["min_patient_weight_kg"])},
   patientAgeMonths := {_lean_opt_nat(clean_case["patient_age_months"])},
   hoursSinceExposure := {_lean_opt_nat(clean_case["hours_since_exposure"])},
-  isSingleAcuteNotStaggered := {_lean_opt_bool(clean_case["is_single_acute_not_staggered"])},
-  noPriorParacetamol24h := {_lean_opt_bool(clean_case["no_prior_paracetamol_24h"])},
-  noCoIngestants := {_lean_opt_bool(clean_case["no_co_ingestants"])},
-  noHepatotoxicityRiskFactors := {_lean_opt_bool(clean_case["no_hepatotoxicity_risk_factors"])},
-  noChokingOrAirwayHazard := {_lean_opt_bool(clean_case["no_choking_or_airway_hazard"])},
+  isStaggeredOrRepeated := {_lean_opt_bool(clean_case["is_staggered_or_repeated"])},
+  hasPriorParacetamol24h := {_lean_opt_bool(clean_case["has_prior_paracetamol_24h"])},
+  hasCoIngestants := {_lean_opt_bool(clean_case["has_co_ingestants"])},
+  hasHepatotoxicityRiskFactors := {_lean_opt_bool(clean_case["has_hepatotoxicity_risk_factors"])},
+  hasChokingOrAirwayHazard := {_lean_opt_bool(clean_case["has_choking_or_airway_hazard"])},
   canSwallowSafely := {_lean_opt_bool(clean_case["can_swallow_safely"])},
   spo2Percent := {_lean_opt_nat(clean_case["spo2_percent"])},
   localMinuteOfDay := {_lean_opt_nat(clean_case["local_minute_of_day"])},
@@ -253,10 +319,11 @@ def expectedAdvice : CertifiedAdvice := {{
   medicalEmergencyNumber := {json.dumps(advice["medical_emergency_number"])},
   poisonCenterNumbers := {_lean_str_list(advice["poison_center_numbers"])},
   crisisLineNumbers := {_lean_str_list(advice["crisis_line_numbers"])},
-  requiredProbes := {probe_list},
-  layFirstAidActions := {_lean_str_list(advice["lay_first_aid_actions"])},
-  clinicianHandoffAlerts := {_lean_str_list(advice["clinician_handoff_alerts"])},
-  forbiddenActions := {_lean_str_list(advice["forbidden_actions"])},
+  requiredProbes := {_lean_enum_list(advice["required_probes"], PROBE_FIELD_MAP)},
+  sbarPrepProbes := {_lean_enum_list(advice["sbar_prep_probes"], PROBE_FIELD_MAP)},
+  layFirstAidActions := {_lean_enum_list(advice["lay_first_aid_actions"], LAY_ACTION_MAP)},
+  clinicianHandoffAlerts := {_lean_enum_list(advice["clinician_handoff_alerts"], CLINICIAN_ALERT_MAP)},
+  forbiddenActions := {_lean_enum_list(advice["forbidden_actions"], FORBIDDEN_ACTION_MAP)},
   returnPrecautions := {_lean_str_list(advice["return_precautions"])}
 }}
 
@@ -307,6 +374,9 @@ def evaluate_case_with_lean(raw_case: dict[str, Any], certify: bool = False) -> 
         **advice,
         "probe_questions": [
             {"field": f, "question": PROBE_QUESTIONS.get(f, f)} for f in advice["required_probes"]
+        ],
+        "sbar_prep_questions": [
+            {"field": f, "question": PROBE_QUESTIONS.get(f, f)} for f in advice["sbar_prep_probes"]
         ],
         "eval_latency_ms": eval_ms,
         "rule_conformance_verified": False,

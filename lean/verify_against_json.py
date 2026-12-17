@@ -926,10 +926,14 @@ def verify_amer() -> int:
         ("DecisionEngine.lean", "monitorAtHome_benign_requires_no_choking"),
         ("DecisionEngine.lean", "callPoisonCenter_never_dead_end"),
         ("DecisionEngine.lean", "all_emitted_numbers_in_verified_allowlist"),
-        ("DecisionEngine.lean", "lay_actions_never_contain_hospital_drug_orders"),
         ("DecisionEngine.lean", "au_and_pg_snakebite_auto_derive_pit"),
+        ("DecisionEngine.lean", "ca_subregion_and_country_specific_sbar_dispatch"),
+        ("DecisionEngine.lean", "de_bundesland_subregion_routing_sound"),
         ("DecisionEngine.lean", "clinical_contraindication_guarantees"),
         ("DecisionEngine.lean", "decideCase_always_valid_certificate"),
+        ("ReplyGuard.lean", "every_forbidden_action_has_triggers"),
+        ("ReplyGuard.lean", "unverified_phone_always_rejected"),
+        ("ReplyGuard.lean", "reply_guard_tricky_linguistic_cases"),
         ("NegationCore.lean", "word_outside_negators_never_negates"),
     ]
     for fname, thm in amer_theorems:

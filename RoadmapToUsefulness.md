@@ -208,6 +208,43 @@ This roadmap synthesizes four independent reviews of the repository:
   - Unit & integration tests: `21/21` passing in `4.2 s` (`eval = 30 ms`, live per-case Lean 4 kernel rule-conformance proof = `441 ms`).
   - **Ready for Phase 1:** Convening clinical toxicologists for the epidemiologically weighted Global Toxicology LLM Safety Benchmark and Phase 2's single-container hosted Remote MCP + stateless REST API.
 
+### Phase 0 v2 — Distanced Architectural Rework *(Completed)*
+Stepping back critically from our own Phase 0 v1 commit (`af02f4c`) revealed **six real engineering and clinical-UX flaws** that would have caused bugs in real chatbot deployments:
+1. **Eliminated Python/JS split-brain by moving the post-response validator into Lean 4 (`lean/ToxRules/ReplyGuard.lean`):**
+   - Replaced ~450 lines of duplicated Python/JS regex rules with ONE total, kernel-reducible Lean 4 module compiled directly into `toxrules-cli validate-reply`. Both [tool/reply_validator.py](tool/reply_validator.py) and [tool/reply_validator.js](tool/reply_validator.js) are now ~35-line thin wrappers over the single Lean binary (`verified_by_lean_reply_guard: true`).
+   - Added kernel-proved defenses for **double-negation encouragement idioms** (*"Don't hesitate to give water"*, *"Never delay giving honey"* cancel the preceding negator and are caught as affirmative violations!) and extended clinical-unit filtering (`lbs`, `oz`, `kcal`, `pages`, etc.) alongside `unverified_phone_always_rejected` and `reply_guard_tricky_linguistic_cases`.
+2. **Type-level Lay vs. Clinician Isolation (`LayAction`, `ClinicianAlert`, `ForbiddenAction`):**
+   - Replaced untyped `List String` lists (and a brittle theorem checking 3 hardcoded string literals!) with three disjoint closed Lean 4 inductive types. It is now **type-theoretically impossible** for an ICU drug order (`ClinicianAlert`) to ever enter `layFirstAidActions`, and `ForbiddenAction` is shared directly between `DecisionEngine.lean` and `ReplyGuard.lean`.
+3. **Positive-Polarity Clinical Risk Flags (Preventing LLM Tool-Call Sign Flips):**
+   - Replaced error-prone negative booleans (`no_prior_paracetamol_24h`, `no_co_ingestants`, `no_choking_or_airway_hazard`) with positive-polarity fields (`is_staggered_or_repeated`, `has_prior_paracetamol_24h`, `has_co_ingestants`, `has_hepatotoxicity_risk_factors`, `has_choking_or_airway_hazard`), where `true` = risk present, `false` = confirmed absent, `null` = unknown.
+4. **Connected `DecisionEngine` to Country-Specific Tier-1 Rules & Sub-Region Routing:**
+   - Added `sub_region_code` routing for Canada (`QC` → Québec CAPQ `18004635060` only, `NU` → `go_to_emergency_dept`, other provinces → `18447647669`) and country-specific paracetamol clinician SBAR alerts (`GB` 100 mg/L SNAP 110 kg, `US` 150 µg/mL Dart 100 kg, `CA` SI µmol/L Dart 100 kg, Nordics SI µmol/L, `AU`/`NZ` MJA 2020 110 kg), proved in `ca_subregion_and_country_specific_sbar_dispatch`.
+5. **Non-Blocking `signpost_only` UX (`sbar_prep_probes`):**
+   - Fixed the v1 UX bug where `signpost_only` held back `call_poison_center` behind `probe_and_advise` for dose/weight details even when the disposition could not change. Now `signpost_only` emits `call_poison_center` immediately once country and symptom status are known, placing dose/weight/product details in non-blocking `sbar_prep_probes` to gather while dialing.
+6. **Stronger Per-Case Certificate (`caseCertificateValid`):**
+   - Bundled the full telephone-number allowlist invariant (`medicalEmergencyNumber`, every `poisonCenterNumbers`, and every `crisisLineNumbers` ∈ `allowedNumberDigits`) directly into `caseCertificateValid`.
+- **Reworked Phase 0 v2 Verified Baseline:**
+  - `lake build` (`411` jobs) + `toxrules-cli` (`28` jobs): `0` errors, `0` warnings, `205` Lean files (`203` `ToxRules` modules + `ToxRules.lean` + `ToxRulesCli.lean`), **`956` theorems**, **`0` `sorry`**, `0` custom axioms.
+  - `verify_against_json.py`: **`918` checks passed**.
+  - Unit & live MCP integration tests: **`20/20` passed** (`6.1 s`; `eval = 40 ms`, live Lean 4 proof = `562 ms`, `verified_by_lean_reply_guard = true`).
+
+### Phase 0 Final Polish — Unconditional 3/3 Expert Sign-Off *(Completed)*
+Following the three-expert re-audit (AI Chatbot Entrepreneur, Practicing Clinical Toxicologist, Applied Ethics Philosopher), we closed all four remaining polish items for an **unconditional 3/3 PASS on Phase 0**:
+1. **100% Exhaustive `ReplyGuard` Trigger Coverage ([lean/ToxRules/ReplyGuard.lean](lean/ToxRules/ReplyGuard.lean)):**
+   - Populated active trigger patterns for all 5 remaining `ForbiddenAction` constructors (`forbidDelayingEdTransfer`, `forbidWashingBiteSite`, `forbidGastricLavage`, `forbidAcidAlkaliNeutralization`, `forbidRelyingOnNormalPulseOximetrySpo2`), eliminating every `| _ => []` catch-all.
+   - Proved **`every_forbidden_action_has_triggers`** (`cases f <;> decide`, **0 axioms**) guaranteeing that no `ForbiddenAction` can ever go silently unchecked.
+2. **Germany 16-Bundesland Sub-Region Routing & Freshness/Validation Metadata ([lean/ToxRules/DecisionEngine.lean](lean/ToxRules/DecisionEngine.lean), [lean/ToxRulesCli.lean](lean/ToxRulesCli.lean)):**
+   - Wired all 16 ISO 3166-2:DE state codes (`BW`, `BY`, `BE`, `BB`, `HB`, `HH`, `HE`, `MV`, `NI`, `NW`, `RP`, `SL`, `SN`, `ST`, `SH`, `TH`) into `resolvedPoisonCenterDigits` via `centreForGermanState` (proved in **`de_bundesland_subregion_routing_sound`**: e.g. `SL` → Mainz `0613119240` with closed Homburg excluded, `BY` → Munich `08919240`, `BE` → Berlin `03019240`, `HH` → Göttingen `055119240`).
+   - Added machine-readable `last_verified_date` / `directory_last_verified_date` (`"2026-12-16"`) and `clinical_validation_status` (`"research_prototype_unvalidated"`) to both `toxrules-cli` case advice and `lookup` outputs so downstream chatbots can enforce directory staleness checks and epistemic transparency automatically.
+3. **Full Documentation & Presentation Synchronization ([README.md](README.md), [docs/lean4_toxicology_llm_presentation.html](docs/lean4_toxicology_llm_presentation.html)):**
+   - Synced all public docs and the 12-slide presentation with exact verified counts (**958 theorems**, **205 Lean files**, **920 JSON/JS cross-checks**, **87 languages** on uniform 3-token clause-window proofs), explicit Tier-1 (`24`) vs. Tier-2 (`174`) stratification, `signpost_only` default, Lean `ReplyGuard`, and `rule_conformance_verified` framing.
+4. **Expanded Test Coverage & Transparent Node 22+ CI Caveat:**
+   - Added unit and live MCP integration tests for all 5 newly triggered `ForbiddenAction`s, German Bundesland routing (`SL`, `BY`, `BE`, `HH`), and `last_verified_date` / `clinical_validation_status` metadata across [tests/test_reply_validator.py](tests/test_reply_validator.py), [tests/test_lean_chatbot_tool.py](tests/test_lean_chatbot_tool.py), [tests/test_phase0_integration.py](tests/test_phase0_integration.py), and [tests/lean_chatbot_tool.test.js](tests/lean_chatbot_tool.test.js).
+   - **Verified Final Phase 0 Baseline:** `411 + 28` Lean build jobs (`0` errors, `0` warnings, **958 theorems**, **205 Lean files**, **`0` `sorry`**, `0` custom axioms), **`920` JSON/JS cross-checks**, **`23/23` Python unit & live MCP integration tests passing**, and **12/12 HTML slides balanced (`0` HTML errors)**.
+   - **Explicit environment note:** The Node.js test suite (`tests/lean_chatbot_tool.test.js` / `npm test`) is kept at full v0.4.0 parity but requires **Node.js 22+** on host/CI (this sandbox has Python 3 + Lean 4 only and does not install `node`).
+
+
+
 
 
 

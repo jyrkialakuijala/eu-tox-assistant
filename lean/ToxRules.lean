@@ -200,6 +200,7 @@ import ToxRules.Ecuador
 import ToxRules.Bolivia
 import ToxRules.Venezuela
 import ToxRules.DecisionEngine
+import ToxRules.ReplyGuard
 
 /-!
 # ToxRules — Formal Verification of EMEA + WHO + APAC + AMER Clinical Emergency Toxicology Rules

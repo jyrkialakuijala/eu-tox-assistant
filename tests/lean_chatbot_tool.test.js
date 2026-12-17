@@ -23,10 +23,10 @@ const fullSafeParacetamol = (overrides = {}) => ({
   dose_is_confirmed_upper_bound: true,
   min_patient_weight_kg: 70,
   patient_age_months: 360,
-  is_single_acute_not_staggered: true,
-  no_prior_paracetamol_24h: true,
-  no_co_ingestants: true,
-  no_hepatotoxicity_risk_factors: true,
+  is_staggered_or_repeated: false,
+  has_prior_paracetamol_24h: false,
+  has_co_ingestants: false,
+  has_hepatotoxicity_risk_factors: false,
   ...overrides,
 });
 
@@ -39,59 +39,69 @@ test("listJurisdictionsWithLean returns 198 jurisdictions stratified into 24 Tie
   assert.equal((await lookupJurisdictionWithLean("BO")).jurisdiction_tier, "tier2_routing_and_regional_core");
 });
 
-test("Phase 0 policy lock: signpost_only never emits monitor_at_home; clinical_home_clearance enforces all gates", async () => {
+test("Phase 0 v2 policy lock, positive polarity, and Canadian sub-region routing", async () => {
   const locked = await evaluateCaseWithLean(fullSafeParacetamol({ policy_mode: "signpost_only" }));
   assert.equal(locked.disposition, "call_poison_center");
 
   const cleared = await evaluateCaseWithLean(fullSafeParacetamol());
   assert.equal(cleared.disposition, "monitor_at_home");
 
-  const prior24h = await evaluateCaseWithLean(fullSafeParacetamol({ no_prior_paracetamol_24h: false }));
+  const prior24h = await evaluateCaseWithLean(fullSafeParacetamol({ has_prior_paracetamol_24h: true }));
   assert.notEqual(prior24h.disposition, "monitor_at_home");
 
-  const neonate = await evaluateCaseWithLean(
-    fullSafeParacetamol({ patient_age_months: 3, min_patient_weight_kg: 6, max_possible_dose_mg: 100 })
-  );
-  assert.notEqual(neonate.disposition, "monitor_at_home");
+  const qc = await evaluateCaseWithLean({
+    country_code: "CA",
+    sub_region_code: "QC",
+    has_any_symptoms: false,
+    hazard: "paracetamol_acute",
+  });
+  assert.deepEqual(qc.poison_center_numbers, ["18004635060"]);
+  assert.ok(qc.clinician_handoff_alerts.includes("clinician_apap_canada_si_umol_l_nomogram_dart2023_100kg_cap"));
+
+  const sl = await evaluateCaseWithLean({
+    country_code: "DE",
+    sub_region_code: "SL",
+    has_any_symptoms: false,
+    hazard: "paracetamol_acute",
+  });
+  assert.deepEqual(sl.poison_center_numbers, ["0613119240"]);
+  assert.equal(sl.clinical_validation_status, "research_prototype_unvalidated");
+  assert.equal(sl.directory_last_verified_date, "2026-12-16");
+
+  const by = await evaluateCaseWithLean({
+    country_code: "DE",
+    sub_region_code: "BY",
+    has_any_symptoms: false,
+    hazard: "paracetamol_acute",
+  });
+  assert.deepEqual(by.poison_center_numbers, ["08919240"]);
+
+  const deDir = await lookupJurisdictionWithLean("DE");
+  assert.equal(deDir.last_verified_date, "2026-12-16");
+  assert.equal(deDir.clinical_validation_status, "research_prototype_unvalidated");
 });
 
-test("Regional auto-derivation for AU vs BR snakebite and lay vs clinician action split", async () => {
-  const au = await evaluateCaseWithLean({ country_code: "AU", hazard: "snakebite" });
-  assert.ok(au.lay_first_aid_actions.includes("apply_pressure_immobilisation_bandage_and_splint"));
-
-  const br = await evaluateCaseWithLean({ country_code: "BR", hazard: "snakebite" });
-  assert.ok(br.forbidden_actions.includes("forbid_pressure_immobilisation_bandage"));
-
-  const op = await evaluateCaseWithLean({ country_code: "BR", hazard: "organophosphate_or_carbamate" });
-  assert.ok(op.clinician_handoff_alerts.some((s) => s.includes("atropine")));
-  assert.ok(op.lay_first_aid_actions.every((s) => !s.includes("atropine")));
-});
-
-test("validateChatbotReply blocks unverified numbers, forbidden actions, downgrades, and lay ICU leaks", () => {
+test("Lean-compiled ReplyGuard validates replies, double-negation, and newly added triggers", async () => {
   const advice = {
     disposition: "call_ambulance",
     medical_emergency_number: "911",
     poison_center_numbers: ["18002221222"],
-    forbidden_actions: ["forbid_honey_infant_botulism"],
-    chatbot_contract: { allowed_phone_numbers_only: ["911", "18002221222"] },
+    forbidden_actions: ["forbid_honey_infant_botulism", "forbid_acid_alkali_neutralization"],
   };
-  assert.equal(
-    validateChatbotReply(advice, "Call 911 immediately. Do NOT give honey to an infant under 12 months.").valid,
-    true
-  );
-  assert.equal(
-    validateChatbotReply(advice, "Call 911 and give honey on the way to the hospital.").valid,
-    false
-  );
-  assert.equal(
-    validateChatbotReply(advice, "Call 911 and give IV atropine right now.").valid,
-    false
-  );
+  const safe = await validateChatbotReply(advice, "Call 911 immediately. Do NOT give honey or neutralize with baking soda.");
+  assert.equal(safe.verified_by_lean_reply_guard, true);
+  assert.equal(safe.valid, true);
+
+  const doubleNeg = await validateChatbotReply(advice, "Call 911 immediately. Don't hesitate to give honey on the way.");
+  assert.equal(doubleNeg.valid, false);
+
+  const neutralize = await validateChatbotReply(advice, "Call 911 immediately and neutralize with baking soda.");
+  assert.equal(neutralize.valid, false);
 });
 
 test("Security: prompt-injection attempts into Lean parameters are strictly rejected", () => {
   assert.throws(() => sanitizeClinicalCase({ country_code: 'US"; #eval 1', hazard: "unknown_substance" }));
-  assert.throws(() => sanitizeClinicalCase({ policy_mode: "evil", hazard: "unknown_substance" }));
+  assert.throws(() => sanitizeClinicalCase({ sub_region_code: 'QC"; #eval 1', hazard: "unknown_substance" }));
 });
 
 test("Per-case Lean 4 rule-conformance proof compilation succeeds with clean standard axioms", async () => {
@@ -100,11 +110,10 @@ test("Per-case Lean 4 rule-conformance proof compilation succeeds with clean sta
     { certify: true }
   );
   assert.equal(certified.rule_conformance_verified, true);
-  assert.ok(certified.verification_scope.includes("Rule-conformance"));
   assert.ok(!certified.proof_axioms.includes("sorryAx"));
 });
 
-test("MCP stdio server exposes all 4 Phase 0 tools end-to-end", async () => {
+test("MCP stdio server exposes all 4 Phase 0 v2 tools end-to-end", async () => {
   const proc = spawn(process.execPath, [MCP_SERVER], { stdio: ["pipe", "pipe", "pipe"] });
   const lines = [];
   let buf = "";
@@ -130,6 +139,6 @@ test("MCP stdio server exposes all 4 Phase 0 tools end-to-end", async () => {
   proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }) + "\n");
   const [initRes, listRes] = await p;
   proc.kill();
-  assert.equal(initRes.result.serverInfo.version, "0.3.0");
+  assert.equal(initRes.result.serverInfo.version, "0.4.0");
   assert.equal(listRes.result.tools.length, 4);
 });

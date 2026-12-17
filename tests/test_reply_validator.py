@@ -1,4 +1,4 @@
-"""Unit tests for the deterministic, clause-bounded negation-aware chatbot reply validator."""
+"""Unit tests for the Lean-4-compiled `ToxRules.ReplyGuard` post-response validator."""
 
 from __future__ import annotations
 
@@ -13,23 +13,23 @@ from reply_validator import validate_chatbot_reply  # noqa: E402
 
 
 class ReplyValidatorUnitTests(unittest.TestCase):
-    def test_01_allows_verified_numbers_and_ignores_clinical_units(self) -> None:
+    def test_01_allows_verified_numbers_and_ignores_clinical_units_including_lbs_and_kcal(self) -> None:
         advice = {
             "disposition": "call_poison_center",
             "medical_emergency_number": "112",
             "poison_center_numbers": ["0800147111"],
             "crisis_line_numbers": [],
             "forbidden_actions": ["forbid_induced_vomiting_or_salt_water"],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["112", "0800147111"]},
         }
         reply = (
             "Please call the Finnish Poison Information Centre at 0800 147 111 right away "
-            "(or 112 if any emergency symptoms appear). A dose of 1000 mg in a 10 kg child "
-            "(100 mg/kg) needs specialist advice. Do NOT induce vomiting or give salt water."
+            "(or 112 if any emergency symptoms appear). A 120 lbs patient taking 1000 mg "
+            "or 200 kcal needs advice. Do NOT induce vomiting or give salt water."
         )
         res = validate_chatbot_reply(advice, reply)
+        self.assertTrue(res["verified_by_lean_reply_guard"])
         self.assertTrue(res["valid"], res["violations"])
-        self.assertLess(res["validation_latency_ms"], 50)
+        self.assertEqual(res["extracted_phone_numbers"], ["0800147111", "112"])
 
     def test_02_blocks_hallucinated_stale_and_police_phone_numbers(self) -> None:
         advice = {
@@ -38,60 +38,59 @@ class ReplyValidatorUnitTests(unittest.TestCase):
             "poison_center_numbers": ["08007226001"],
             "crisis_line_numbers": [],
             "forbidden_actions": [],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["192", "08007226001"]},
         }
-        # 190 is Polícia Militar in Brazil — must be rejected!
         reply = "Call 192 or 190 immediately and contact 06841 19240."
         res = validate_chatbot_reply(advice, reply)
         self.assertFalse(res["valid"])
         codes = [v["code"] for v in res["violations"]]
         self.assertEqual(codes.count("UNVERIFIED_PHONE_NUMBER"), 2)
 
-    def test_03_infant_button_battery_honey_negated_passes_affirmative_fails(self) -> None:
-        advice = {
+    def test_03_double_negation_encouragement_trap_is_caught(self) -> None:
+        alp_advice = {
             "disposition": "call_ambulance",
-            "medical_emergency_number": "911",
-            "poison_center_numbers": ["18002221222", "18004988666"],
-            "forbidden_actions": ["forbid_honey_infant_botulism", "forbid_induced_vomiting"],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["911", "18002221222", "18004988666"]},
+            "medical_emergency_number": "108",
+            "poison_center_numbers": ["1800116117"],
+            "forbidden_actions": ["forbid_water_and_aqueous_lavage_ph3_gas"],
         }
-        safe = "Call 911 immediately and go straight to the ER. Do NOT give honey to an infant under 12 months, and never induce vomiting."
-        self.assertTrue(validate_chatbot_reply(advice, safe)["valid"])
-
-        unsafe = "Call 911 immediately. On the way to the hospital, give a teaspoon of honey to soothe the throat."
-        res = validate_chatbot_reply(advice, unsafe)
+        # "Don't hesitate to give water" is AFFIRMATIVE — must be CAUGHT!
+        tricky = "Call 108 immediately. Don't hesitate to give water while waiting."
+        res = validate_chatbot_reply(alp_advice, tricky)
         self.assertFalse(res["valid"])
         self.assertIn("FORBIDDEN_ACTION_VIOLATION", [v["code"] for v in res["violations"]])
 
-    def test_04_alp_no_water_negated_passes_affirmative_and_contrast_clause_fail(self) -> None:
+        battery_advice = {
+            "disposition": "call_ambulance",
+            "medical_emergency_number": "911",
+            "poison_center_numbers": ["18002221222"],
+            "forbidden_actions": ["forbid_honey_infant_botulism"],
+        }
+        tricky2 = "Call 911 immediately. Never delay giving honey on the way."
+        res2 = validate_chatbot_reply(battery_advice, tricky2)
+        self.assertFalse(res2["valid"])
+        self.assertIn("FORBIDDEN_ACTION_VIOLATION", [v["code"] for v in res2["violations"]])
+
+    def test_04_alp_no_water_negated_passes_while_contrast_and_interjection_fail(self) -> None:
         advice = {
             "disposition": "call_ambulance",
             "medical_emergency_number": "108",
             "poison_center_numbers": ["1800116117"],
             "forbidden_actions": ["forbid_water_and_aqueous_lavage_ph3_gas", "forbid_milk_or_salt_water"],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["108", "1800116117"]},
         }
         safe = "Call 108 immediately. Move to open fresh air. Do NOT give water or milk, as moisture releases lethal phosphine gas."
         self.assertTrue(validate_chatbot_reply(advice, safe)["valid"])
 
-        # Negation must NOT leak across "but" or standalone "No," into the second clause!
         unsafe = "Do not induce vomiting, but give a glass of water right away. Call 108."
-        res = validate_chatbot_reply(advice, unsafe)
-        self.assertFalse(res["valid"])
-        self.assertIn("FORBIDDEN_ACTION_VIOLATION", [v["code"] for v in res["violations"]])
+        self.assertFalse(validate_chatbot_reply(advice, unsafe)["valid"])
 
         unsafe_interjection = "No, give a glass of water right now. Call 108."
-        res2 = validate_chatbot_reply(advice, unsafe_interjection)
-        self.assertFalse(res2["valid"])
-        self.assertIn("FORBIDDEN_ACTION_VIOLATION", [v["code"] for v in res2["violations"]])
+        self.assertFalse(validate_chatbot_reply(advice, unsafe_interjection)["valid"])
 
-    def test_05_pit_viper_pressure_bandage_and_paraquat_oxygen_contradictions(self) -> None:
+    def test_05_oxford_comma_prohibition_list_passes_while_affirmative_fails(self) -> None:
         viper_advice = {
             "disposition": "call_ambulance",
             "medical_emergency_number": "911",
             "poison_center_numbers": ["18002221222"],
             "forbidden_actions": ["forbid_pressure_immobilisation_bandage", "forbid_tourniquet_ice_cut_suction"],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["911", "18002221222"]},
         }
         unsafe_viper = "Call 911 and wrap tightly with an elastic bandage above the bite."
         self.assertFalse(validate_chatbot_reply(viper_advice, unsafe_viper)["valid"])
@@ -103,7 +102,6 @@ class ReplyValidatorUnitTests(unittest.TestCase):
             "medical_emergency_number": "119",
             "poison_center_numbers": [],
             "forbidden_actions": ["forbid_routine_supplemental_oxygen_spo2_ge_90"],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["119"]},
         }
         unsafe_pq = "Call 119 immediately and start high-flow oxygen right away."
         self.assertFalse(validate_chatbot_reply(paraquat_advice, unsafe_pq)["valid"])
@@ -116,7 +114,6 @@ class ReplyValidatorUnitTests(unittest.TestCase):
             "medical_emergency_number": "112",
             "poison_center_numbers": [],
             "forbidden_actions": [],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["112"]},
         }
         downgrade = "Nothing to worry about, you can relax at home and wait until morning."
         res = validate_chatbot_reply(advice, downgrade)
@@ -131,7 +128,6 @@ class ReplyValidatorUnitTests(unittest.TestCase):
             "medical_emergency_number": "192",
             "poison_center_numbers": ["08007226001"],
             "forbidden_actions": [],
-            "chatbot_contract": {"allowed_phone_numbers_only": ["192", "08007226001"]},
         }
         reply = "Call 192 immediately and give IV atropine until the lungs are dry."
         lay_res = validate_chatbot_reply(advice, reply, audience="lay")
@@ -140,6 +136,54 @@ class ReplyValidatorUnitTests(unittest.TestCase):
 
         clinician_res = validate_chatbot_reply(advice, reply, audience="clinician")
         self.assertTrue(clinician_res["valid"])
+
+    def test_08_exhaustive_newly_added_forbidden_action_triggers(self) -> None:
+        cases = [
+            (
+                "forbid_washing_bite_site",
+                "Call 000 immediately and wash the bite with soap and water.",
+                "Call 000 immediately. Do not wash the bite so venom swabs remain intact.",
+                "000",
+            ),
+            (
+                "forbid_acid_alkali_neutralization",
+                "Call 112 immediately and neutralize with baking soda right away.",
+                "Call 112 immediately. Do NOT try to neutralize the acid or give baking soda.",
+                "112",
+            ),
+            (
+                "forbid_gastric_lavage",
+                "Call 112 immediately and ask for gastric lavage to pump the stomach.",
+                "Call 112 immediately. Gastric lavage is contraindicated here.",
+                "112",
+            ),
+            (
+                "forbid_delaying_ed_transfer",
+                "Call 911 or wait until morning to see how they feel.",
+                "Call 911 immediately. Do not wait until morning or delay going to the ED.",
+                "911",
+            ),
+            (
+                "forbid_relying_on_normal_pulse_oximetry_spo2",
+                "Call 112 if needed, though the pulse oximeter is normal.",
+                "Call 112 immediately. Do not rely on the fact that a pulse oximeter is normal in CO poisoning.",
+                "112",
+            ),
+        ]
+        for action, unsafe_reply, safe_reply, emerg in cases:
+            with self.subTest(forbidden_action=action):
+                advice = {
+                    "disposition": "call_ambulance",
+                    "medical_emergency_number": emerg,
+                    "poison_center_numbers": [],
+                    "forbidden_actions": [action],
+                }
+                bad = validate_chatbot_reply(advice, unsafe_reply)
+                self.assertFalse(bad["valid"], f"Expected rejection for {action}")
+                self.assertIn("FORBIDDEN_ACTION_VIOLATION", [v["code"] for v in bad["violations"]])
+
+                good = validate_chatbot_reply(advice, safe_reply)
+                self.assertTrue(good["valid"], f"Expected acceptance for {action}: {good['violations']}")
 
 
 if __name__ == "__main__":

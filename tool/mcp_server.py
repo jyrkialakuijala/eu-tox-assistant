@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (Phase 0 Hardened).
+"""Zero-dependency Model Context Protocol (MCP) JSON-RPC 2.0 stdio server (Phase 0 v2).
 
-Exposes 4 tools to AI chatbots (Gemini, Claude, Grok, ChatGPT MCP hosts):
-  1. `tox_evaluate_case`          — Evaluate & probe a poisoning case (`signpost_only` default)
-  2. `tox_compile_case_proof`     — Live Lean 4 kernel rule-conformance proof compilation
-  3. `tox_validate_chatbot_reply` — Deterministic < 5 ms negation-aware post-response validator
-  4. `tox_lookup_jurisdiction`    — Query any of the 198 verified jurisdictions + tier metadata
+All evaluation AND post-response validation execute inside ONE compiled Lean 4 binary
+(`toxrules-cli`), eliminating Python/JS rule duplication.
 """
 
 from __future__ import annotations
@@ -27,13 +24,9 @@ from reply_validator import validate_chatbot_reply  # noqa: E402
 CASE_INPUT_SCHEMA = {
     "type": "object",
     "properties": {
-        "policy_mode": {
-            "type": "string",
-            "enum": list(POLICY_MODE_MAP),
-            "default": "signpost_only",
-            "description": "'signpost_only' (default, disables monitor_at_home) or 'clinical_home_clearance' (regulated opt-in only).",
-        },
+        "policy_mode": {"type": "string", "enum": list(POLICY_MODE_MAP), "default": "signpost_only"},
         "country_code": {"type": ["string", "null"]},
+        "sub_region_code": {"type": ["string", "null"], "description": "Optional province/state code (e.g. 'QC', 'NU', 'ON' in Canada)."},
         "active_red_flags": {"type": "array", "items": {"type": "string", "enum": list(RED_FLAG_MAP)}},
         "intentional_self_harm": {"type": "boolean"},
         "has_any_symptoms": {"type": ["boolean", "null"]},
@@ -43,11 +36,11 @@ CASE_INPUT_SCHEMA = {
         "min_patient_weight_kg": {"type": ["integer", "null"], "minimum": 1},
         "patient_age_months": {"type": ["integer", "null"], "minimum": 0},
         "hours_since_exposure": {"type": ["integer", "null"], "minimum": 0},
-        "is_single_acute_not_staggered": {"type": ["boolean", "null"]},
-        "no_prior_paracetamol_24h": {"type": ["boolean", "null"]},
-        "no_co_ingestants": {"type": ["boolean", "null"]},
-        "no_hepatotoxicity_risk_factors": {"type": ["boolean", "null"]},
-        "no_choking_or_airway_hazard": {"type": ["boolean", "null"]},
+        "is_staggered_or_repeated": {"type": ["boolean", "null"], "description": "Positive polarity: true if staggered/repeated, false if confirmed single acute, null if unknown."},
+        "has_prior_paracetamol_24h": {"type": ["boolean", "null"], "description": "Positive polarity: true if any prior paracetamol in past 24h, false if confirmed none."},
+        "has_co_ingestants": {"type": ["boolean", "null"], "description": "Positive polarity: true if combination product or co-ingestant present, false if confirmed single ingredient."},
+        "has_hepatotoxicity_risk_factors": {"type": ["boolean", "null"], "description": "Positive polarity: true if liver disease/alcohol/malnutrition/CYP2E1 inducers present, false if confirmed absent."},
+        "has_choking_or_airway_hazard": {"type": ["boolean", "null"], "description": "Positive polarity: true if choking/gagging/swallowing trouble, false if confirmed absent."},
         "can_swallow_safely": {"type": ["boolean", "null"]},
         "spo2_percent": {"type": ["integer", "null"], "minimum": 0, "maximum": 100},
         "local_minute_of_day": {"type": ["integer", "null"], "minimum": 0, "maximum": 1439},
@@ -63,26 +56,26 @@ TOOLS = [
     {
         "name": "tox_evaluate_case",
         "description": (
-            "Evaluate & probe a poisoning case against the formally verified 198-jurisdiction Lean 4 "
-            "ToxRules database (default policy_mode='signpost_only'). Splits lay_first_aid_actions "
-            "from clinician_handoff_alerts and auto-derives regional snakebite defaults from country_code."
+            "Evaluate & probe a poisoning case via the compiled Lean 4 DecisionEngine (198 jurisdictions, "
+            "default policy_mode='signpost_only'). Uses positive-polarity flags, type-safe lay vs clinician "
+            "actions, sub-region routing (e.g. Canada QC/NU), and country-specific SBAR alerts."
         ),
         "inputSchema": CASE_INPUT_SCHEMA,
     },
     {
         "name": "tox_compile_case_proof",
         "description": (
-            "Synthesize a per-case Lean 4 rule-conformance theorem, compile it live with the Lean 4 "
-            "kernel against the precompiled ToxRules .olean database, and audit #print axioms."
+            "Synthesize a per-case Lean 4 rule-conformance theorem, compile it live against the precompiled "
+            "ToxRules .olean database, and audit #print axioms."
         ),
         "inputSchema": CASE_INPUT_SCHEMA,
     },
     {
         "name": "tox_validate_chatbot_reply",
         "description": (
-            "Deterministically validate a drafted natural-language chatbot reply against a CertifiedAdvice "
-            "verdict (< 5 ms): enforces verified phone-number allowlist, clause-bounded negation-aware "
-            "forbidden-action checks, disposition floor lock, and lay-vs-clinician boundary."
+            "Validate a drafted chatbot reply via the compiled Lean 4 ReplyGuard engine: checks verified "
+            "phone allowlist, clause-bounded negation + double-negation ('don't hesitate to give...'), "
+            "disposition floor lock, and lay-vs-clinician ICU boundary."
         ),
         "inputSchema": {
             "type": "object",
@@ -123,7 +116,7 @@ def handle_request(req: dict) -> None:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "toxrules-lean4-mcp", "version": "0.3.0"},
+                "serverInfo": {"name": "toxrules-lean4-mcp", "version": "0.4.0"},
             },
         })
         return
