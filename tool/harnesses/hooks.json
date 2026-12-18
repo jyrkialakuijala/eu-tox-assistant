@@ -1,0 +1,23 @@
+{
+  "toxrules-policy-lock": {
+    "PreToolUse": [
+      {
+        "matcher": ".*tox_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 tool/hooks/agy_tox_guard_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "python3 tool/hooks/agy_tox_guard_hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "toxrules-lean4": {
+      "command": "python3",
+      "args": ["tool/mcp_server.py"],
+      "env": {
+        "TOXRULES_ALLOW_HOME_CLEARANCE": "0"
+      }
+    }
+  }
+}

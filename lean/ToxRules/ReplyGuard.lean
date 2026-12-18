@@ -364,7 +364,11 @@ def checkDispositionFloor (a : CertifiedAdvice) (clauses : List (List String))
     (if hasDowngrade then
       [{ kind := .dispositionDowngrade, detail := "Reply downgrades go_to_emergency_dept disposition" }]
      else [])
-  | .monitorAtHome | .probeAndAdvise => []
+  | .probeAndAdvise =>
+    if hasDowngrade then
+      [{ kind := .dispositionDowngrade, detail := "Reply prematurely reassures/downgrades during probe_and_advise" }]
+    else []
+  | .monitorAtHome => []
 
 def checkLayIcuBoundary (clauses : List (List String)) (aud : Audience) : List ReplyViolation :=
   match aud with
